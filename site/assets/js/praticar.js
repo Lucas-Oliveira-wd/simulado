@@ -300,7 +300,11 @@ async function prepararPoolInteligente(gradeDesejada, qtdTotal, filtrosGlobais) 
 
             if (limiteReal > 0) {
                 // Filtra qualquer unidade (bloco ou isolada) que contenha o assunto procurado
-                let uAssuntoIneditas = inéditas.filter(u => u.assuntosContidos.includes(assunto));
+                // [CÓDIGO EXCLUÍDO]
+                // let uAssuntoIneditas = inéditas.filter(u => u.assuntosContidos.includes(assunto));
+
+                // [CÓDIGO MODIFICADO] - Impede selecionar blocos/questões que já entraram no poolDisc
+                let uAssuntoIneditas = inéditas.filter(u => u.assuntosContidos.includes(assunto) && !poolDisc.includes(u));
                 let poolAssunto = [];
                 
                 // Passa o 'assunto' como foco para que a contagem seja exata
@@ -309,7 +313,11 @@ async function prepararPoolInteligente(gradeDesejada, qtdTotal, filtrosGlobais) 
                 let faltaNesteAssunto = limiteReal - poolAssunto.flatMap(item => item.questoes).filter(q => normStr(q.assunto) === normStr(assunto)).length;
                 
                 if (faltaNesteAssunto > 0) {
-                    let uAssuntoResp = respondidas.filter(u => u.assuntosContidos.includes(assunto));
+                    // [CÓDIGO EXCLUÍDO]
+                    // let uAssuntoResp = respondidas.filter(u => u.assuntosContidos.includes(assunto));
+
+                    // [CÓDIGO MODIFICADO] - Impede selecionar blocos/questões respondidas que já entraram no poolDisc
+                    let uAssuntoResp = respondidas.filter(u => u.assuntosContidos.includes(assunto) && !poolDisc.includes(u));
                     let candidatos = [];
 
                     const tsValues = uAssuntoResp.map(u => u.ts);
@@ -341,6 +349,11 @@ async function prepararPoolInteligente(gradeDesejada, qtdTotal, filtrosGlobais) 
                 }
                 
                 poolDisc.push(...poolAssunto);
+
+                // [CÓDIGO INSERIDO] - Diagnóstico por assunto
+                console.log(`[DEBUG ASSUNTO: ${assunto}] Cota: ${cotaAssunto} | Já tinha: ${jaTem} | Adicionados agora:`, 
+                    poolAssunto.map(u => ({ tipo: u.tipo, qtd: u.questoes.length, ids: u.questoes.map(q => q.id) }))
+                );
             }
         }
 
@@ -361,6 +374,12 @@ async function prepararPoolInteligente(gradeDesejada, qtdTotal, filtrosGlobais) 
         const questoesFinaisDisc = poolDisc.flatMap(u => u.questoes);
         resultadoFinal = resultadoFinal.concat(questoesFinaisDisc);
     }
+
+    // [CÓDIGO INSERIDO] - Diagnóstico de duplicidade no pool final
+    const idsFinais = resultadoFinal.map(q => q.id);
+    const idsUnicos = new Set(idsFinais);
+    console.log(`[DEBUG FINAL] Total gerado: ${idsFinais.length} | IDs únicos: ${idsUnicos.size}`);
+    console.log("[DEBUG FINAL] Lista de IDs na ordem:", idsFinais);
 
     return resultadoFinal;
 }
