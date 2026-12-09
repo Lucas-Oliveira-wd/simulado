@@ -1,6 +1,4 @@
 from flask import Flask, render_template, redirect, request, url_for, jsonify, send_from_directory
-from flask_sqlalchemy import SQLAlchemy
-from openpyxl import load_workbook, Workbook
 from flask_cors import CORS
 import os
 import pdfplumber
@@ -8,27 +6,63 @@ import re
 import uuid
 import json
 import numpy as np
-from threading import Lock
 
 # [CÓDIGO INSERIDO] - Importação necessária no topo do arquivo server.py
 import html
 
-# [CÓDIGO INSERIDO] - Trava global para impedir leitura e escrita simultâneas no Excel
-db_lock = Lock()
+# [CÓDIGO INSERIDO] - Importação do módulo SQLite
+from database import (
+    inicializar_banco,
+    normalizar_texto_para_banco,
+    carregar_questoes_db,
+    inserir_questao_db,
+    atualizar_questao_db,
+    salvar_lista_questoes_db,
+    excluir_questao_db,
+    carregar_textos_db,
+    salvar_texto_db,
+    atualizar_texto_db,
+    excluir_texto_db,
+    carregar_flashcards_db,
+    inserir_flashcard_db,
+    atualizar_flashcard_db,
+    excluir_flashcard_db,
+    registrar_resposta_db,
+    listar_historico_db,
+    salvar_anotacao_db,
+    atualizar_anotacao_db,
+    excluir_anotacao_db,
+    listar_anotacoes_db,
+    extrair_opcoes_db,
+    listar_editais_db,
+    criar_edital_db,
+    ativar_edital_db,
+    listar_assuntos_edital_db,
+    vincular_assunto_edital_db,
+    desvincular_assunto_edital_db,
+
+# [CÓDIGO INSERIDO] - Funções de taxonomia (Disciplinas e Assuntos Pai/Filho)
+    listar_disciplinas_db,
+    criar_disciplina_db,
+    renomear_disciplina_db,
+    excluir_disciplina_db,
+    listar_assuntos_db,
+    criar_assunto_db,
+    atualizar_assunto_db,
+    excluir_assunto_db,
+)
 
 app = Flask(__name__)
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///banco_estudos.db'
-db = SQLAlchemy(app)
 CORS(app)
+
+# [CÓDIGO INSERIDO] - Inicializa o banco SQLite ao iniciar o servidor
+inicializar_banco()
+
 
 # --- CONFIGURAÇÕES ---
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_DIR = os.path.join(BASE_DIR, "../banco_de_dados")
 UPLOAD_FOLDER = os.path.join(DB_DIR, "img", "q_img")
-ARQ_QUESTOES = os.path.join(DB_DIR, "questoes_concurso.xlsx")
-ARQ_FLASHCARDS = os.path.join(DB_DIR, "flashcards.xlsx")
-ARQ_ANOTACOES = os.path.join(DB_DIR, "caderno_anotacoes.xlsx")
-ARQ_HISTORICO = os.path.join(DB_DIR, "historico_respostas.xlsx")
 ARQ_CONFIG = os.path.join(DB_DIR, "config_sistema.json")
 # [CÓDIGO INSERIDO] - Arquivo para salvar o plano de estudos montado
 ARQ_PLANO = os.path.join(DB_DIR, "plano_estudos.json")
@@ -1067,276 +1101,52 @@ def extrair_texto_pdf(caminho_arquivo, modo_prova=False):
 
 # --- CRUD BASE ---
 def verificar_questoes():
-    garantir_diretorio()
-    if not os.path.exists(ARQ_QUESTOES):
-        wb = Workbook();
-        ws = wb.active;
-        ws.title = "questoes"
-        ws.append(
-            ["id", "banca", "instituicao", "ano", "enunciado", "disciplina", "assunto", "dificuldade", "tipo", "alt_a",
-             "alt_b", "alt_c", "alt_d", "alt_e", "gabarito", "respondidas", "acertos", "imagem", "comentarios",
-             "texto_apoio", "data_insercao"
-             ])
-        wb.save(ARQ_QUESTOES)
+    inicializar_banco()
 
+# [CÓDIGO INSERIDO] - Wrapper usada pela rota /upload-pdf
+def carregar_questoes(edital_id=None, filtros=None):
+    return carregar_questoes_db(edital_id=edital_id, filtros=filtros)
 
-def carregar_questoes():
-    verificar_questoes();
-
-    # [CÓDIGO INSERIDO] - Aguarda a liberação do arquivo antes de ler
-    with db_lock:
-        try:
-            wb = load_workbook(ARQ_QUESTOES);
-            ws = wb.active;
-            dados = []
-            for row in ws.iter_rows(min_row=2, values_only=True):
-                if row[0] is None: continue
-
-                img = row[17] if len(row) > 17 else ""
-                coment = row[18] if len(row) > 18 else ""
-                txt_apoio = row[19] if len(row) > 19 else ""
-
-                dados.append({
-                    "id": row[0], "banca": row[1], "instituicao": row[2], "ano": row[3],
-                    "enunciado": row[4], "disciplina": row[5], "assunto": row[6],
-                    "dificuldade": row[7], "tipo": row[8], "alt_a": row[9],
-                    "alt_b": row[10], "alt_c": row[11], "alt_d": row[12], "alt_e": row[13],
-                    "gabarito": row[14], "respondidas": row[15] or 0, "acertos": row[16] or 0,
-                    "imagem": row[17] if len(row) > 17 else "",
-                    "comentarios": row[18] if len(row) > 18 else "",
-                    "texto_apoio": row[19] if len(row) > 19 else "",
-                    "data_insercao": row[20] if len(row) > 20 else ""  # Nova Coluna
-                })
-            return dados
-        except Exception as e:
-            return []
 
 def salvar_questoes(dados):
-    if os.path.exists(ARQ_QUESTOES):
-        try:
-            wb = load_workbook(ARQ_QUESTOES)
-        except:
-            wb = Workbook()  # Se o arquivo estiver corrompido, cria novo
-    else:
-        wb = Workbook()
-
-    # 2. Gerencia a aba 'questoes'
-    if "questoes" in wb.sheetnames:
-        # Pega o índice para recriar na mesma posição visual
-        idx = wb.sheetnames.index("questoes")
-        wb.remove(wb["questoes"])
-        ws = wb.create_sheet("questoes", idx)
-    else:
-        # Se não existe, cria como a primeira
-        ws = wb.create_sheet("questoes", 0)
-
-    # Remove aba padrão "Sheet" se ela foi criada automaticamente e está sobrando
-    if "Sheet" in wb.sheetnames and len(wb.sheetnames) > 1:
-        del wb["Sheet"]
-
-    ws.append([
-        "id", "banca", "instituicao", "ano", "enunciado", "disciplina", "assunto",
-        "dificuldade", "tipo", "alt_a", "alt_b", "alt_c", "alt_d", "alt_e",
-        "gabarito", "respondidas", "acertos", "imagem", "comentarios",
-        "texto_apoio", "data_insercao"
-    ])
-
-    for i in dados:
-        ws.append([
-            i["id"], i.get("banca"), i.get("instituicao"), i.get("ano"),
-            normalizar_texto_para_banco(i.get("enunciado", "")),
-            i["disciplina"], i["assunto"], i["dificuldade"], i["tipo"],
-            normalizar_texto_para_banco(i.get("alt_a", "")),
-            normalizar_texto_para_banco(i.get("alt_b", "")),
-            normalizar_texto_para_banco(i.get("alt_c", "")),
-            normalizar_texto_para_banco(i.get("alt_d", "")),
-            normalizar_texto_para_banco(i.get("alt_e", "")),
-            i["gabarito"], i["respondidas"], i["acertos"],
-            i.get("imagem", ""),
-            normalizar_texto_para_banco(i.get("comentarios", "")),
-            i.get("texto_apoio", ""),
-            i.get("data_insercao", "")
-        ])
-
-    try:
-        wb.save(ARQ_QUESTOES)
-    except PermissionError:
-        print("--- ERRO: Excel aberto. Não foi possível salvar as questões. ---")
+    salvar_lista_questoes_db(dados)
 
 
-# [CÓDIGO INSERIDO] - Função otimizada para anexar apenas uma linha ao final da planilha
-def inserir_questao(nova):
-    if not os.path.exists(ARQ_QUESTOES):
-        verificar_questoes()
-
-    # [CÓDIGO INSERIDO] - Tranca o arquivo para impedir leitura durante a escrita
-    with db_lock:
-        try:
-            wb = load_workbook(ARQ_QUESTOES)
-
-            # Garante que a aba correta seja selecionada sem excluí-la
-            if "questoes" in wb.sheetnames:
-                ws = wb["questoes"]
-            else:
-                ws = wb.active
-
-            ws.append([
-                nova["id"], nova.get("banca"), nova.get("instituicao"), nova.get("ano"),
-                normalizar_texto_para_banco(nova.get("enunciado", "")),
-                nova["disciplina"], nova["assunto"], nova["dificuldade"], nova["tipo"],
-                normalizar_texto_para_banco(nova.get("alt_a", "")),
-                normalizar_texto_para_banco(nova.get("alt_b", "")),
-                normalizar_texto_para_banco(nova.get("alt_c", "")),
-                normalizar_texto_para_banco(nova.get("alt_d", "")),
-                normalizar_texto_para_banco(nova.get("alt_e", "")),
-                nova["gabarito"], nova["respondidas"], nova["acertos"],
-                nova.get("imagem", ""),
-                normalizar_texto_para_banco(nova.get("comentarios", "")),
-                nova.get("texto_apoio", ""),
-                nova.get("data_insercao", "")
-            ])
-
-            wb.save(ARQ_QUESTOES)
-        except PermissionError:
-            print("--- ERRO: Excel aberto. Não foi possível salvar a nova questão. ---")
+def inserir_questao(nova, edital_id=None):
+    return inserir_questao_db(nova, edital_id=edital_id)
 
 
-# --- GERENCIAMENTO DE TEXTOS DE APOIO ---
 def verificar_tabela_textos():
-    garantir_diretorio()
-    if not os.path.exists(ARQ_QUESTOES):
-        return  # Se não existe o arquivo, a função verificar_questoes vai criar
-
-    wb = load_workbook(ARQ_QUESTOES)
-    if "textos" not in wb.sheetnames:
-        ws = wb.create_sheet("textos")
-        ws.append(["id", "titulo", "conteudo"])  # Cabeçalho
-        wb.save(ARQ_QUESTOES)
+    inicializar_banco()
 
 
 def carregar_todos_textos():
-    verificar_tabela_textos()
-
-    # [CÓDIGO INSERIDO] - Impede que os textos sejam lidos enquanto a questão é salva
-    with db_lock:
-        try:
-            wb = load_workbook(ARQ_QUESTOES)
-            if "textos" not in wb.sheetnames: return []
-            ws = wb["textos"]
-            textos = []
-            for row in ws.iter_rows(min_row=2, values_only=True):
-                if row[0]:
-                    textos.append({"id": row[0], "titulo": row[1], "conteudo": row[2]})
-            return textos
-        except Exception as e:
-            return []
+    return carregar_textos_db()
 
 
 def salvar_novo_texto(novo_texto):
     try:
-        verificar_tabela_textos()
-        wb = load_workbook(ARQ_QUESTOES)
-        ws = wb["textos"]
-
-        ws.append([novo_texto["id"], novo_texto["titulo"], novo_texto["conteudo"]])
-        wb.save(ARQ_QUESTOES)
-        return True
-    except PermissionError:
-        print("--- ERRO CRÍTICO: Arquivo Excel aberto. Feche para salvar. ---")
-        return False  # Retorna Falha
+        return salvar_texto_db(novo_texto)
     except Exception as e:
-        print(f"--- ERRO DESCONHECIDO: {e} ---")
+        print(f"--- ERRO AO SALVAR TEXTO NO SQLITE: {e} ---")
         return False
 
+
 def verificar_flashcards():
-    garantir_diretorio()
-    if not os.path.exists(ARQ_FLASHCARDS):
-        wb = Workbook();
-        ws = wb.active;
-        ws.title = "flashcards"
-        ws.append(["id", "disciplina", "assunto", "frente", "verso", "acertos", "erros"]);
-        wb.save(ARQ_FLASHCARDS)
+    inicializar_banco()
 
 
-def carregar_flashcards():
-    verificar_flashcards();
-    wb = load_workbook(ARQ_FLASHCARDS);
-    ws = wb.active;
-    dados = []
-    for r in ws.iter_rows(min_row=2, values_only=True):
-        if r[0]: dados.append(
-            {"id": r[0], "disciplina": r[1], "assunto": r[2], "frente": r[3], "verso": r[4], "acertos": r[5] or 0,
-             "erros": r[6] or 0})
-    return dados
+def carregar_flashcards(edital_id=None):
+    return carregar_flashcards_db(edital_id=edital_id)
 
 
-def salvar_flashcards_dados(dados):
-    wb = Workbook();
-    ws = wb.active;
-    ws.append(["id", "disciplina", "assunto", "frente", "verso", "acertos", "erros"])
-    for i in dados: ws.append(
-        [i["id"], i["disciplina"], i["assunto"], i["frente"], i["verso"], i["acertos"], i["erros"]])
-    wb.save(ARQ_FLASHCARDS)
-
-
-def extrair_opcoes_do_banco():
-    questoes = carregar_questoes()
-
-    # [CÓDIGO INSERIDO] - Chamada para ler também os dados da planilha de flashcards
-    flashcards = carregar_flashcards()
-
-    bancas = set()
-    instituicoes = set()
-    disciplinas = set()
-    assuntos_map = {}
-
-    for q in questoes:
-        if q['banca']: bancas.add(str(q['banca']).strip().upper())
-        if q['instituicao']: instituicoes.add(str(q['instituicao']).strip().upper())
-        disc_raw = str(q['disciplina']).strip()
-        disc_norm = disc_raw.title() if disc_raw else ""
-        assunto_raw = str(q['assunto']).strip()
-
-        if disc_norm:
-            disciplinas.add(disc_norm)
-            if disc_norm not in assuntos_map: assuntos_map[disc_norm] = set()
-            if assunto_raw: assuntos_map[disc_norm].add(assunto_raw)
-
-    # [CÓDIGO INSERIDO] - Nova varredura exclusiva para os Flashcards
-    for f in flashcards:
-        disc_raw = str(f.get('disciplina', '')).strip()
-        disc_norm = disc_raw.title() if disc_raw else ""
-        assunto_raw = str(f.get('assunto', '')).strip()
-
-        if disc_norm:
-            disciplinas.add(disc_norm)
-            if disc_norm not in assuntos_map: assuntos_map[disc_norm] = set()
-            if assunto_raw: assuntos_map[disc_norm].add(assunto_raw)
-
-    assuntos_final = []
-    for disc, lista_assuntos in assuntos_map.items():
-        for a in sorted(list(lista_assuntos), key=str.lower):
-            assuntos_final.append({'nome': a, 'disciplina': disc})
-
-    if not disciplinas: disciplinas.add("Geral")
-    if not bancas: bancas.add("BANCA PADRÃO")
-
-    return {
-        "bancas": sorted(list(bancas)),
-        "instituicoes": sorted(list(instituicoes)),
-        "disciplinas": sorted(list(disciplinas)),
-        "assuntos": assuntos_final
-    }
+def extrair_opcoes_do_banco(edital_id=None):
+    return extrair_opcoes_db(edital_id=edital_id)
 
 
 def verificar_caderno_anotacoes():
-    garantir_diretorio()
-    if not os.path.exists(ARQ_ANOTACOES):
-        wb = Workbook()
-        ws = wb.active
-        ws.title = "anotacoes"
-        ws.append(["id", "data", "questao_id", "disciplina", "assunto", "anotacao"])
-        wb.save(ARQ_ANOTACOES)
+    inicializar_banco()
+
 
 #Função para gerar id automático
 def obter_proximo_id(valores):
@@ -1352,45 +1162,7 @@ def obter_proximo_id(valores):
 
 
 def verificar_historico():
-    garantir_diretorio()
-    if not os.path.exists(ARQ_HISTORICO):
-        wb = Workbook()
-        ws = wb.active
-        ws.title = "historico"
-
-        # CÓDIGO EXCLUÍDO
-        # Estrutura solicitada: ID, Data, Q-ID, Disciplina, Assunto, Resultado
-        # ws.append(["id", "data", "questao_id", "disciplina", "assunto", "resultado"])
-
-        # CÓDIGO INSERIDO
-        ws.append(["id", "data", "questao_id", "alternativa_marcada"])
-        wb.save(ARQ_HISTORICO)
-
-
-# CODIGO INSERIDO: Necessário para atualizar o arquivo após edições ou exclusões
-def reescrever_todos_textos(dados):
-    try:
-        verificar_tabela_textos()
-        wb = load_workbook(ARQ_QUESTOES)
-
-        # Se a aba já existe, removemos para recriar com os dados atualizados
-        if "textos" in wb.sheetnames:
-            wb.remove(wb["textos"])
-
-        ws = wb.create_sheet("textos")
-        ws.append(["id", "titulo", "conteudo"])
-
-        for t in dados:
-            ws.append([t["id"], t["titulo"], t["conteudo"]])
-
-        wb.save(ARQ_QUESTOES)
-        return True
-    except PermissionError:
-        print("--- ERRO: Excel aberto. Não foi possível salvar os textos. ---")
-        return False
-    except Exception as e:
-        print(f"--- ERRO AO REESCREVER TEXTOS: {e} ---")
-        return False
+    inicializar_banco()
 
 
 def gerar_cronograma_inteligente(disciplinas_df, slots_disponiveis):
@@ -1456,66 +1228,39 @@ def calculate_plan_hours():
     try:
         data = request.json
         horas_totais = float(data["horas_semanais"])
-        criterios_user = data["criterios"]  # List of dicts: {disciplina, peso_prova, tipo}
-        # Captura os pesos globais das preferências do modelo vindos do JS
+        criterios_user = data["criterios"]
         pesos_globais = data["pesos_globais"]
+        edital_id = data.get("edital_id")
 
-        # Busca desempenho real do banco
-        verificar_historico()
+        # [CÓDIGO EXCLUÍDO] - Leitura antiga via openpyxl (ARQ_HISTORICO)
+        # verificar_historico()
+        # questoes_db = carregar_questoes()
+        # mapa_questoes = {str(q['id']): q for q in questoes_db if q['id'] is not None}
+        # wb = load_workbook(ARQ_HISTORICO, data_only=True);
+        # ws = wb.active
+        # hist = [] ...
 
-        # --- ADICIONA ESTAS DUAS LINHAS AQUI ---
-        questoes_db = carregar_questoes()
-        mapa_questoes = {str(q['id']): q for q in questoes_db if q['id'] is not None}
-        # ---------------------------------------
-
-        wb = load_workbook(ARQ_HISTORICO, data_only=True);
-        ws = wb.active
-        hist = []
-        for r in ws.iter_rows(min_row=2, values_only=True):
-            if r[0] is not None:
-                # O ID da questão está no índice 2 e a alternativa no índice 3
-                questao_id = str(r[2]) if r[2] is not None else ""
-                alt_marcada = str(r[3]) if len(r) > 3 and r[3] is not None else ""
-
-                # Busca as informações da questão no mapa
-                q_info = mapa_questoes.get(questao_id, {})
-                disciplina_cruzada = q_info.get("disciplina", "")
-                gabarito = str(q_info.get("gabarito", "")).strip().upper()
-
-                # Camada de compatibilidade para histórico antigo (0 e 1)
-                if alt_marcada in ['0', '1']:
-                    res = int(alt_marcada)
-                else:
-                    res = 1 if alt_marcada.upper() == gabarito and gabarito != "" else 0
-
-                # Adiciona apenas se conseguiu identificar a disciplina da questão
-                if disciplina_cruzada:
-                    hist.append({"disc": disciplina_cruzada, "res": res})
+        # [CÓDIGO INSERIDO] - Busca histórico já cruzado com disciplinas via SQLite
+        hist = listar_historico_db(edital_id=edital_id)
 
         disciplinas, matriz = [], []
 
         for c in criterios_user:
             d = c['disciplina']
             disciplinas.append(d)
-            # 1. Peso na Prova (Normalizado 0-1)
             peso_prova = float(c['valor_prova'])
 
-            # 2. Desempenho (Dificuldade = 1 - Taxa de Acerto)
-            tentativas = [h['res'] for h in hist if h['disc'] == d]
+            # [CÓDIGO MODIFICADO] - Usa as chaves 'resultado' e 'disciplina' retornadas por listar_historico_db
+            # tentativas = [h['res'] for h in hist if h['disc'] == d]
+            tentativas = [h['resultado'] for h in hist if h['disciplina'] == d]
             taxa_acerto = sum(tentativas) / len(tentativas) if tentativas else 0.5
 
-            # 3. Tipo (Eliminatório=0.0, Classificatório=1.0)
             valor_tipo = float(c['valor_tipo'])
-
             matriz.append([peso_prova, taxa_acerto, valor_tipo])
 
-        # Definição dos objetivos para o SAW
         objetivos = ["maximizacao", "minimizacao", "maximizacao"]
-
-        # Chamada do motor SAW com todos os argumentos necessários
         scores = calcular_saw(np.array(matriz), pesos_globais, objetivos)
 
-        # Distribuição proporcional das horas
         total_score = sum(scores)
         resultado = {}
         for i, d in enumerate(disciplinas):
@@ -1546,105 +1291,40 @@ def handle_config():
 
 @app.route("/historico", methods=["POST"])
 def registrar_resposta():
-    verificar_historico()
     data = request.json
     try:
-        wb = load_workbook(ARQ_HISTORICO)
-        ws = wb.active
+        # [CÓDIGO EXCLUÍDO] - Gravação antiga via openpyxl (ARQ_HISTORICO)
+        # verificar_historico()
+        # wb = load_workbook(ARQ_HISTORICO)
+        # ws = wb.active
+        # valores_id = [r[0].value for r in ws.iter_rows(min_row=2)]
+        # proximo_id = obter_proximo_id(valores_id)
+        # ws.append([proximo_id, data_atual, data.get("questao_id"), data.get("alternativa_marcada")])
+        # wb.save(ARQ_HISTORICO)
 
-        # Coleta IDs para gerar o próximo
-        valores_id = [r[0].value for r in ws.iter_rows(min_row=2)]
-        proximo_id = obter_proximo_id(valores_id)
-
-        from datetime import datetime
-        data_atual = datetime.now().strftime("%d/%m/%Y %H:%M")
-
-        # 'resultado' será "Acertou" ou "Errou"
-        resultado = 1 if data.get("acertou") else 0
-
-        # CÓDIGO EXCLUÍDO
-        # resultado = 1 if data.get("acertou") else 0
-        # ws.append([
-        #     proximo_id,
-        #     data_atual,
-        #     data.get("questao_id"),
-        #     data.get("disciplina"),
-        #     data.get("assunto"),
-        #     resultado
-        # ])
-
-        # CÓDIGO INSERIDO
-        ws.append([
-            proximo_id,
-            data_atual,
+        # [CÓDIGO INSERIDO] - Gravação direta no SQLite
+        proximo_id = registrar_resposta_db(
             data.get("questao_id"),
-            data.get("alternativa_marcada"),
-        ])
-
-        wb.save(ARQ_HISTORICO)
+            data.get("alternativa_marcada")
+        )
         return jsonify({"status": "Resposta logada!", "id": proximo_id}), 201
-    except PermissionError:
-        return jsonify({"erro": "Arquivo de histórico aberto no Excel"}), 500
     except Exception as e:
         return jsonify({"erro": str(e)}), 500
 
+
 @app.route("/historico", methods=["GET"])
 def listar_historico():
-    verificar_historico()
     try:
+        # [CÓDIGO EXCLUÍDO] - Leitura antiga via openpyxl (ARQ_HISTORICO)
+        # verificar_historico()
+        # questoes_db = carregar_questoes()
+        # mapa_questoes = {str(q['id']): q for q in questoes_db if q['id'] is not None}
+        # wb = load_workbook(ARQ_HISTORICO, data_only=True)
+        # ws = wb.active ...
 
-        # CÓDIGO INSERIDO: Carrega as questões para cruzar o gabarito
-        questoes_db = carregar_questoes()
-
-        # Cria um dicionário rápido para buscar o gabarito pelo ID da questão
-        # CÓDIGO MODIFICADO: Em vez de mapear só o gabarito, mapeia a questão inteira
-        mapa_questoes = {str(q['id']): q for q in questoes_db if q['id'] is not None}
-
-        # data_only=True para ler o valor 0/1 sem erros
-        wb = load_workbook(ARQ_HISTORICO, data_only=True)
-        ws = wb.active
-        logs = []
-        for r in ws.iter_rows(min_row=2, values_only=True):
-            if r[0] is not None:
-                # O ID da questão está na coluna 2 (índice 2)
-                questao_id = str(r[2]) if r[2] is not None else ""
-                # Captura os dados novos, com segurança caso as colunas estejam vazias
-                alt_marcada = str(r[3]) if len(r) > 3 and r[3] is not None else ""
-
-                # CÓDIGO INSERIDO: Busca as informações da questão no mapa
-                q_info = mapa_questoes.get(questao_id, {})
-                gabarito = str(q_info.get("gabarito", "")).strip().upper()
-                disciplina_cruzada = q_info.get("disciplina", "Desconhecida")
-                assunto_cruzado = q_info.get("assunto", "Desconhecido")
-
-                # Camada de compatibilidade com o formato antigo (onde r[5] era 0 ou 1)
-                if alt_marcada in ['0', '1']:
-                    resultado_int = int(alt_marcada)
-                else:
-                    # Calcula o resultado (1 ou 0) na hora comparando a alternativa e o gabarito
-                    resultado_int = 1 if alt_marcada.upper() == gabarito.upper() and gabarito != "" else 0
-
-                # CÓDIGO EXCLUÍDO
-                # logs.append({
-                #     "id": r[0],
-                #     "data": r[1],
-                #     "q_id": r[2],
-                #     "disciplina": r[3],
-                #     "assunto": r[4],
-                #     "resultado": int(r[5]) # 0 ou 1
-                # })
-
-                # CÓDIGO INSERIDO
-                logs.append({
-                    "id": r[0],
-                    "data": r[1],
-                    "q_id": r[2],
-                    "disciplina": disciplina_cruzada,
-                    "assunto": assunto_cruzado,
-                    "alternativa_marcada": alt_marcada,
-                    "resultado": resultado_int
-                })
-
+        # [CÓDIGO INSERIDO] - Leitura via LEFT JOIN SQLite
+        edital_id = request.args.get("edital_id")
+        logs = listar_historico_db(edital_id=edital_id)
         return jsonify(logs)
     except Exception as e:
         return jsonify({"erro": str(e)}), 500
@@ -1656,27 +1336,21 @@ def serve_image(filename): return send_from_directory(UPLOAD_FOLDER, filename)
 
 @app.route("/anotacoes", methods=["POST"])
 def salvar_anotacao():
-    verificar_caderno_anotacoes()
     data = request.json
     try:
-        wb = load_workbook(ARQ_ANOTACOES)
-        ws = wb.active
+        # [CÓDIGO EXCLUÍDO] - Gravação antiga via openpyxl (ARQ_ANOTACOES)
+        # verificar_caderno_anotacoes()
+        # wb = load_workbook(ARQ_ANOTACOES)
+        # ws = wb.active ...
+        # wb.save(ARQ_ANOTACOES)
 
-        from datetime import datetime
-        data_atual = datetime.now().strftime("%d/%m/%Y %H:%M")
-
-        valores_coluna_id = [r[0].value for r in ws.iter_rows(min_row=2)]
-        proximo_id = obter_proximo_id(valores_coluna_id)
-
-        ws.append([
-            proximo_id,
-            data_atual,
+        # [CÓDIGO INSERIDO] - Inserção direta no SQLite
+        proximo_id = salvar_anotacao_db(
             data.get("questao_id"),
             data.get("disciplina"),
             data.get("assunto"),
             data.get("anotacao")
-        ])
-        wb.save(ARQ_ANOTACOES)
+        )
         return jsonify({"status": "Anotação salva!", "id": proximo_id}), 201
     except Exception as e:
         return jsonify({"erro": str(e)}), 500
@@ -1685,114 +1359,61 @@ def salvar_anotacao():
 @app.route("/anotacoes", methods=["PUT", "DELETE"])
 def gerenciar_anotacoes():
     data = request.json
-    alvo_id = data.get("id")  # Agora usamos APENAS o ID único para localizar
-    alvo_id_str = str(alvo_id).strip() if alvo_id else ""
+    alvo_id = data.get("id")
+    if not alvo_id:
+        return jsonify({"erro": "ID não informado"}), 400
 
     try:
-        wb = load_workbook(ARQ_ANOTACOES)
-        ws = wb.active
+        # [CÓDIGO EXCLUÍDO] - Edição/Exclusão antiga via openpyxl (ARQ_ANOTACOES)
+        # wb = load_workbook(ARQ_ANOTACOES)
+        # ws = wb.active ...
+        # wb.save(ARQ_ANOTACOES)
 
+        # [CÓDIGO INSERIDO] - Atualização/Exclusão direta no SQLite
         if request.method == "DELETE":
-            encontrou = False
-
-            # Itera de baixo para cima para evitar problemas de deslocamento de índice
-            for i in range(ws.max_row, 1, -1):
-                celula_id = ws.cell(row=i, column=1).value
-                if celula_id is not None and str(celula_id).strip() == alvo_id_str:
-                    ws.delete_rows(i)
-                    encontrou = True
-                    break  # ID é único, pode parar
-
-            if encontrou:
-                wb.save(ARQ_ANOTACOES)
+            if excluir_anotacao_db(alvo_id):
                 return jsonify({"status": "Removido"})
-            else:
-                return jsonify({"erro": "Anotação não encontrada no banco"}), 404
+            return jsonify({"erro": "Anotação não encontrada no banco"}), 404
 
         if request.method == "PUT":
-            for r in ws.iter_rows(min_row=2):
-                if r[0].value is not None and str(r[0].value).strip() == alvo_id_str:
-                    r[5].value = data.get("anotacao")  # Atualiza coluna F
-                    break
-            wb.save(ARQ_ANOTACOES)
-            return jsonify({"status": "Atualizado"})
-    except PermissionError:
-        return jsonify({"erro": "O Excel está aberto. Feche-o para permitir a exclusão."}), 500
+            if atualizar_anotacao_db(alvo_id, data.get("anotacao")):
+                return jsonify({"status": "Atualizado"})
+            return jsonify({"erro": "Anotação não encontrada no banco"}), 404
     except Exception as e:
         return jsonify({"erro": str(e)}), 500
 
+
 @app.route("/anotacoes", methods=["GET"])
 def listar_anotacoes():
-    verificar_caderno_anotacoes()
     try:
-        wb = load_workbook(ARQ_ANOTACOES, data_only=True)
-        ws = wb.active
-        anotacoes = []
-        # Percorre as linhas a partir da segunda (pula o cabeçalho)
-        for r in ws.iter_rows(min_row=2, values_only=True):
-            if r[0] is not None:
-                anotacoes.append({
-                    "id": r[0],
-                    "data": r[1],
-                    "q_id": r[2],
-                    "disciplina": r[3],
-                    "assunto": r[4],
-                    "texto": r[5]
-                })
-        # Inverte para mostrar as mais recentes primeiro
-        anotacoes.reverse()
-        return jsonify(anotacoes)
-    except PermissionError:
-        # Tratamento específico para arquivo travado pelo Excel
-        return jsonify({"erro": "O arquivo de anotações está aberto. Feche o Excel para carregar o quadro."}), 500
+        # [CÓDIGO EXCLUÍDO] - Leitura antiga via openpyxl (ARQ_ANOTACOES)
+        # verificar_caderno_anotacoes()
+        # wb = load_workbook(ARQ_ANOTACOES, data_only=True)
+        # ws = wb.active ...
+
+        # [CÓDIGO INSERIDO] - Leitura direta no SQLite
+        return jsonify(listar_anotacoes_db())
     except Exception as e:
         return jsonify({"erro": f"Falha ao ler anotações: {str(e)}"}), 500
 
 @app.route("/questoes", methods=["GET"])
 def get_q():
-    dados = carregar_questoes()
-    textos = carregar_todos_textos()
-    mapa_textos = {t["id"]: t for t in textos}
-    dados.reverse()  # Mais recentes primeiro
+    # [CÓDIGO MODIFICADO] - Filtragem, hidratação de texto_apoio e ordenação executadas via SQLite
+    edital_id = request.args.get('edital_id')
+    filtros = {
+        "id": request.args.get('id', '').strip(),
+        "texto": request.args.get('texto', '').strip(),
+        "banca": request.args.get('banca', '').strip(),
+        "instituicao": request.args.get('instituicao', '').strip(),
+        "disciplina": request.args.get('disciplina', '').strip(),
+        "assunto": request.args.get('assunto', '').strip(),
+        "dificuldade": request.args.get('dificuldade', '').strip(),
+        "sort_by": request.args.get('sort_by', 'id').strip(),
+        "sort_dir": request.args.get('sort_dir', 'DESC').strip(),
+    }
 
-    # --- 1. FILTRAGEM (Server-Side) ---
-    # Captura os parâmetros da URL
-    texto = request.args.get('texto', '').lower()
-    banca = request.args.get('banca', '')
-    instituicao = request.args.get('instituicao', '')
-    disciplina = request.args.get('disciplina', '')
-    assunto = request.args.get('assunto', '')
-    dificuldade = request.args.get('dificuldade', '')
+    dados = carregar_questoes_db(edital_id=edital_id, filtros=filtros)
 
-    # Se houver algum filtro, aplicamos antes de paginar
-    if any([texto, banca, instituicao, disciplina, assunto, dificuldade]):
-        filtrados = []
-        for q in dados:
-            # Filtro Texto (Enunciado)
-            if texto and texto not in (str(q.get('enunciado') or '')).lower(): continue
-
-            # [CÓDIGO INSERIDO] - Comparação robusta que ignora divergências de espaços e de maiúsculas/minúsculas
-            if banca and str(q.get('banca') or '').strip().upper() != banca.strip().upper(): continue
-            if instituicao and str(q.get('instituicao') or '').strip().upper() != instituicao.strip().upper(): continue
-            if disciplina and str(q.get('disciplina') or '').strip().title() != disciplina.strip().title(): continue
-            if assunto and str(q.get('assunto') or '').strip().lower() != assunto.strip().lower(): continue
-            if dificuldade and str(q.get('dificuldade') or '').strip().lower() != dificuldade.strip().lower(): continue
-
-            filtrados.append(q)
-        dados = filtrados
-
-    # Antes de paginar ou retornar, "hidrata" as questões com o texto real
-    for q in dados:
-
-        id_vinculo = q.get("texto_apoio")
-        if id_vinculo and id_vinculo in mapa_textos:
-            q["texto_titulo"] = mapa_textos[id_vinculo]["titulo"]
-            q["texto_conteudo"] = mapa_textos[id_vinculo]["conteudo"]
-        else:
-            q["texto_titulo"] = ""
-            q["texto_conteudo"] = ""
-
-    # --- 2. PAGINAÇÃO ---
     page = request.args.get('page')
     if page:
         try:
@@ -1801,9 +1422,10 @@ def get_q():
             total_items = len(dados)
             total_pages = (total_items + per_page - 1) // per_page
 
-            # Proteção: Se a página pedida for maior que o total, devolve a última
-            if page > total_pages and total_pages > 0: page = total_pages
-            if page < 1: page = 1
+            if page > total_pages and total_pages > 0:
+                page = total_pages
+            if page < 1:
+                page = 1
 
             start = (page - 1) * per_page
             end = start + per_page
@@ -1817,168 +1439,127 @@ def get_q():
         except ValueError:
             pass
 
-            # Retorno padrão (sem paginação, ex: para o modo Simulado)
     return jsonify(dados)
-
 
 @app.route("/questoes", methods=["POST"])
 def post_q():
-    # [CÓDIGO INSERIDO] - Importação do módulo datetime para o log de performance
     from datetime import datetime
-    print(f"[{datetime.now().strftime('%H:%M:%S')}] 1. Iniciando rota POST /questoes")
 
-    nova = {};
+    nova = {}
     arq = None
-    if request.content_type.startswith('multipart'):
-        nova = request.form.to_dict();
+    if request.content_type and request.content_type.startswith('multipart'):
+        nova = request.form.to_dict()
         arq = request.files.get('imagem_file')
     else:
         nova = request.json
 
-    print(f"[{datetime.now().strftime('%H:%M:%S')}] 2. Início do carregar_questoes() (LEITURA DO EXCEL PARA VALIDAÇÃO)")
-    dados = carregar_questoes()
-    print(f"[{datetime.now().strftime('%H:%M:%S')}] 3. Fim do carregar_questoes()")
+    edital_id = nova.get("edital_id") or request.args.get("edital_id")
+    dados = carregar_questoes_db()
 
     if arq and arq.filename:
-        ext = arq.filename.rsplit('.', 1)[1].lower();
-        nome_img = f"{uuid.uuid4()}.{ext}";
-        arq.save(os.path.join(UPLOAD_FOLDER, nome_img));
+        ext = arq.filename.rsplit('.', 1)[1].lower()
+        nome_img = f"{uuid.uuid4()}.{ext}"
+        arq.save(os.path.join(UPLOAD_FOLDER, nome_img))
         nova["imagem"] = nome_img
     else:
         nova["imagem"] = nova.get("imagem", "")
 
-    # Gerar Data de Inserção automática
-    from datetime import datetime
     if not nova.get("data_insercao"):
         nova["data_insercao"] = datetime.now().strftime("%d/%m/%Y %H:%M")
 
-    print(f"[{datetime.now().strftime('%H:%M:%S')}] 4. Verificando assinaturas e duplicidade")
     sig = gerar_assinatura(nova)
-    if any(gerar_assinatura(q) == sig for q in dados): return jsonify({"erro": "Duplicada"}), 409
+    if any(gerar_assinatura(q) == sig for q in dados):
+        return jsonify({"erro": "Duplicada"}), 409
 
-    if not nova.get("id"):
-        nova["id"] = obter_proximo_id([q.get("id") for q in dados])
-    nova.update({"respondidas": 0, "acertos": 0});
-    # [CÓDIGO EXCLUÍDO]
-    # dados.append(nova);
-    # salvar_questoes(dados)
+    nova.update({"respondidas": 0, "acertos": 0})
+    # [CÓDIGO MODIFICADO] - Inserção instantânea no SQLite
+    novo_id = inserir_questao_db(nova, edital_id=edital_id)
 
-    # [CÓDIGO INSERIDO] - Chama a nova função otimizada de anexo direto
-    print(f"[{datetime.now().strftime('%H:%M:%S')}] 5. Início do inserir_questao() (ABERTURA E ESCRITA DO EXCEL)")
-    # [CÓDIGO INSERIDO] - Chama a nova função otimizada de anexo direto
-    inserir_questao(nova)
-    print(f"[{datetime.now().strftime('%H:%M:%S')}] 6. Fim do inserir_questao() - Finalizando rota")
-
-    return jsonify({"mensagem": "Salvo", "id": nova["id"]}), 201
+    return jsonify({"mensagem": "Salvo", "id": novo_id}), 201
 
 
 @app.route("/questoes", methods=["PUT"])
 def put_q():
-    load = {};
+    load = {}
     arq = None
     if request.content_type and request.content_type.startswith('multipart'):
-        load = request.form.to_dict();
+        load = request.form.to_dict()
         arq = request.files.get('imagem_file')
     else:
-        load = request.json;
-    if isinstance(load, list): salvar_questoes(load); return jsonify({"status": "ok"})
-    dados = carregar_questoes()
-    for i, q in enumerate(dados):
+        load = request.json
+
+    if isinstance(load, list):
+        salvar_lista_questoes_db(load)
+        return jsonify({"status": "ok"})
+
+    dados = carregar_questoes_db()
+    for q in dados:
         if str(q["id"]) == str(load["id"]):
-            img_antiga = q.get("imagem", "");
+            img_antiga = q.get("imagem", "")
             q.update(load)
             if arq and arq.filename:
-                ext = arq.filename.rsplit('.', 1)[1].lower();
-                nome_img = f"{uuid.uuid4()}.{ext}";
-                arq.save(os.path.join(UPLOAD_FOLDER, nome_img));
+                ext = arq.filename.rsplit('.', 1)[1].lower()
+                nome_img = f"{uuid.uuid4()}.{ext}"
+                arq.save(os.path.join(UPLOAD_FOLDER, nome_img))
                 q["imagem"] = nome_img
             else:
-                if not load.get("imagem"): q["imagem"] = img_antiga
-            dados[i] = q;
-            salvar_questoes(dados);
+                if not load.get("imagem"):
+                    q["imagem"] = img_antiga
+
+            # [CÓDIGO MODIFICADO] - Update direto por ID no SQLite
+            atualizar_questao_db(q)
             return jsonify({"status": "Atualizado"})
     return jsonify({"erro": "404"}), 404
 
-
 @app.route("/check-duplicidade", methods=["POST"])
 def check_dup():
-    payload = request.json;
+    payload = request.json
     sig = gerar_assinatura(payload)
-    if not payload.get("enunciado"): return jsonify({"existe": False})
-    dados = carregar_questoes();
+    if not payload.get("enunciado"):
+        return jsonify({"existe": False})
+    dados = carregar_questoes_db()
     return jsonify({"existe": any(gerar_assinatura(q) == sig for q in dados)})
 
 
 @app.route("/questoes/<string:id>", methods=["DELETE"])
 def del_q(id):
     try:
-        dados_atuais = carregar_questoes()
-        novos_dados = [q for q in dados_atuais if str(q["id"]) != str(id)]
-
-        # Se o tamanho for igual, não achou a questão (evita reescrever o arquivo à toa)
-        if len(novos_dados) == len(dados_atuais):
+        # [CÓDIGO MODIFICADO] - Delete direto por ID no SQLite
+        if not excluir_questao_db(id):
             return jsonify({"status": "Questão não encontrada"}), 404
-
-        salvar_questoes(novos_dados)
         return jsonify({"status": "Removido"})
-    except PermissionError:
-        return jsonify({"erro": "Arquivo Excel aberto. Feche para excluir."}), 500
     except Exception as e:
         print(f"Erro ao excluir: {e}")
         return jsonify({"erro": str(e)}), 500
 
-
 @app.route("/flashcards", methods=["GET", "POST", "PUT"])
 def handle_fc():
     try:
-        # Se for apenas leitura
         if request.method == "GET":
-            return jsonify(carregar_flashcards())
+            # [CÓDIGO MODIFICADO] - Leitura SQLite com filtro opcional de edital
+            edital_id = request.args.get("edital_id")
+            return jsonify(carregar_flashcards_db(edital_id=edital_id))
 
-        # Carrega dados para operações de escrita
-        dados = carregar_flashcards();
         load = request.json
         if request.method == "POST":
-            # Gera ID novo se não vier
-            if not load.get("id"):
-                load["id"] = obter_proximo_id([f.get("id") for f in dados])
-
-            # Inicializa contadores
-            load.update({"acertos": 0, "erros": 0});
-            dados.append(load);
-
-            salvar_flashcards_dados(dados);
-            return jsonify({"mensagem": "Salvo", "id": load["id"]}), 201
+            edital_id = load.get("edital_id") or request.args.get("edital_id")
+            novo_id = inserir_flashcard_db(load, edital_id=edital_id)
+            return jsonify({"mensagem": "Salvo", "id": novo_id}), 201
 
         if request.method == "PUT":
-            found = False
-            for i, f in enumerate(dados):
-                if str(f["id"]) == str(load["id"]):
-                    # Isso garante que campos não enviados (como acertos/erros) sejam mantidos
-                    dados[i].update(load);
-
-                    if "acertos" not in dados[i]: dados[i]["acertos"] = 0
-                    if "erros" not in dados[i]: dados[i]["erros"] = 0
-
-                    found = True
-                    break
-
-            if found:
-                salvar_flashcards_dados(dados)
+            if atualizar_flashcard_db(load):
                 return jsonify({"status": "Atualizado"})
-            else:
-                return jsonify({"erro": "404"}), 404
+            return jsonify({"erro": "404"}), 404
 
-    except PermissionError:
-        return jsonify({"erro": "O Excel de Flashcards está aberto. Feche-o."}), 500
     except Exception as e:
         print(f"Erro Flashcards: {e}")
         return jsonify({"erro": str(e)}), 500
 
 
 @app.route("/flashcards/<string:id>", methods=["DELETE"])
-def del_fc(id): dados = [f for f in carregar_flashcards() if str(f["id"]) != str(id)]; salvar_flashcards_dados(
-    dados); return jsonify({"status": "Ok"})
+def del_fc(id):
+    excluir_flashcard_db(id)
+    return jsonify({"status": "Ok"})
 
 
 @app.route("/upload-pdf", methods=["POST"])
@@ -2024,55 +1605,162 @@ def upload_pdf():
 
 @app.route("/opcoes-dinamicas", methods=["GET"])
 def get_opcoes():
-    return jsonify(extrair_opcoes_do_banco())
+    # [CÓDIGO MODIFICADO] - Passa edital_id opcional para filtrar disciplinas e assuntos
+    edital_id = request.args.get("edital_id")
+    return jsonify(extrair_opcoes_db(edital_id=edital_id))
 
 
 @app.route("/textos", methods=["GET", "POST", "PUT", "DELETE"])
 def handle_textos():
     if request.method == "GET":
-        return jsonify(carregar_todos_textos())
+        return jsonify(carregar_textos_db())
 
     if request.method == "POST":
         data = request.json
-        if not data.get("conteudo"): return jsonify({"erro": "Vazio"}), 400
+        if not data.get("conteudo"):
+            return jsonify({"erro": "Vazio"}), 400
 
         novo = {
             "id": str(uuid.uuid4()),
             "titulo": data.get("titulo", "Sem Título"),
-            "conteudo": normalizar_texto_para_banco(data.get("conteudo"))
+            "conteudo": data.get("conteudo")
         }
-        if salvar_novo_texto(novo):
+        if salvar_texto_db(novo):
             return jsonify(novo), 201
-        return jsonify({"erro": "Erro ao salvar no Excel"}), 500
+        return jsonify({"erro": "Erro ao salvar no banco"}), 500
 
-    # CODIGO INSERIDO: Lógica para Editar Texto existente
     if request.method == "PUT":
         data = request.json
-        textos = carregar_todos_textos()
-        encontrou = False
-        for t in textos:
-            if str(t["id"]) == str(data.get("id")):
-                t["titulo"] = data.get("titulo")
-                t["conteudo"] = normalizar_texto_para_banco(data.get("conteudo"))
-                encontrou = True
-                break
-
-        if encontrou and reescrever_todos_textos(textos):
+        if atualizar_texto_db(data.get("id"), data.get("titulo"), data.get("conteudo")):
             return jsonify({"status": "Atualizado"})
-        return jsonify({"erro": "Texto não encontrado ou erro no arquivo"}), 404
+        return jsonify({"erro": "Texto não encontrado"}), 404
 
-    # CODIGO INSERIDO: Lógica para Remover Texto
     if request.method == "DELETE":
         data = request.json
-        id_alvo = str(data.get("id"))
-        textos_atuais = carregar_todos_textos()
-        novos_textos = [t for t in textos_atuais if str(t["id"]) != id_alvo]
-
-        if len(novos_textos) < len(textos_atuais):
-            if reescrever_todos_textos(novos_textos):
-                return jsonify({"status": "Excluído"})
-            return jsonify({"erro": "Erro ao salvar arquivo"}), 500
+        if excluir_texto_db(data.get("id")):
+            return jsonify({"status": "Excluído"})
         return jsonify({"erro": "ID não encontrado"}), 404
+
+
+# [CÓDIGO INSERIDO] - Rotas para gerenciamento de Editais e árvore Edital > Disciplina > Assuntos
+@app.route("/editais", methods=["GET", "POST"])
+def handle_editais():
+    if request.method == "GET":
+        return jsonify(listar_editais_db())
+
+    data = request.json
+    nome = (data.get("nome") or "").strip()
+    if not nome:
+        return jsonify({"erro": "Nome do edital é obrigatório"}), 400
+
+    try:
+        novo_id = criar_edital_db(
+            nome=nome,
+            titulo_sistema=data.get("titulo_sistema", ""),
+            banca_padrao=data.get("banca_padrao", ""),
+            clonar_de_id=data.get("clonar_de_id")
+        )
+        return jsonify({"status": "Criado", "id": novo_id}), 201
+    except Exception as e:
+        return jsonify({"erro": str(e)}), 400
+
+
+@app.route("/editais/<int:edital_id>/ativar", methods=["PUT"])
+def ativar_edital(edital_id):
+    if ativar_edital_db(edital_id):
+        return jsonify({"status": "Edital ativado"})
+    return jsonify({"erro": "Edital não encontrado"}), 404
+
+
+@app.route("/editais/<int:edital_id>/assuntos", methods=["GET", "POST", "DELETE"])
+def handle_edital_assuntos(edital_id):
+    if request.method == "GET":
+        return jsonify(listar_assuntos_edital_db(edital_id))
+
+    data = request.json
+    disciplina = (data.get("disciplina") or "").strip()
+    assunto = (data.get("assunto") or "").strip()
+    if not disciplina or not assunto:
+        return jsonify({"erro": "Disciplina e assunto são obrigatórios"}), 400
+
+    if request.method == "POST":
+        vincular_assunto_edital_db(edital_id, disciplina, assunto)
+        return jsonify({"status": "Vinculado"}), 201
+
+    if request.method == "DELETE":
+        desvincular_assunto_edital_db(edital_id, disciplina, assunto)
+        return jsonify({"status": "Desvinculado"})
+
+# [CÓDIGO INSERIDO] - Rotas de Taxonomia (Disciplinas e Assuntos Pai/Filho)
+@app.route("/disciplinas", methods=["GET", "POST"])
+def handle_disciplinas():
+    if request.method == "GET":
+        return jsonify(listar_disciplinas_db())
+
+    data = request.json
+    nome = (data.get("nome") or "").strip()
+    if not nome:
+        return jsonify({"erro": "Nome da disciplina é obrigatório"}), 400
+    try:
+        novo_id = criar_disciplina_db(nome)
+        return jsonify({"status": "Criada", "id": novo_id}), 201
+    except Exception as e:
+        return jsonify({"erro": str(e)}), 400
+
+
+@app.route("/disciplinas/<int:disc_id>", methods=["PUT", "DELETE"])
+def handle_disciplina_item(disc_id):
+    if request.method == "DELETE":
+        if excluir_disciplina_db(disc_id):
+            return jsonify({"status": "Excluída"})
+        return jsonify({"erro": "Disciplina não encontrada"}), 404
+
+    data = request.json
+    nome = (data.get("nome") or "").strip()
+    if not nome:
+        return jsonify({"erro": "Novo nome é obrigatório"}), 400
+    if renomear_disciplina_db(disc_id, nome):
+        return jsonify({"status": "Atualizada"})
+    return jsonify({"erro": "Disciplina não encontrada"}), 404
+
+
+@app.route("/assuntos", methods=["GET", "POST"])
+def handle_assuntos():
+    if request.method == "GET":
+        return jsonify(listar_assuntos_db())
+
+    data = request.json
+    nome = (data.get("nome") or "").strip()
+    if not nome:
+        return jsonify({"erro": "Nome do assunto é obrigatório"}), 400
+    try:
+        novo_id = criar_assunto_db(
+            nome=nome,
+            parent_id=data.get("parent_id"),
+            disciplinas_ids=data.get("disciplinas_ids", [])
+        )
+        return jsonify({"status": "Criado", "id": novo_id}), 201
+    except Exception as e:
+        return jsonify({"erro": str(e)}), 400
+
+
+@app.route("/assuntos/<int:assunto_id>", methods=["PUT", "DELETE"])
+def handle_assunto_item(assunto_id):
+    if request.method == "DELETE":
+        if excluir_assunto_db(assunto_id):
+            return jsonify({"status": "Excluído"})
+        return jsonify({"erro": "Assunto não encontrado"}), 404
+
+    data = request.json
+    ok, msg = atualizar_assunto_db(
+        assunto_id=assunto_id,
+        nome=data.get("nome"),
+        parent_id=data.get("parent_id", "MANTER"),
+        disciplinas_ids=data.get("disciplinas_ids")
+    )
+    if ok:
+        return jsonify({"status": msg})
+    return jsonify({"erro": msg}), 400
 
 
 if __name__ == "__main__":

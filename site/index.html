@@ -34,7 +34,9 @@
     <header id="main-header">
         <div class="container flex">
             <div class="logo">
-                <h4>Concurso Petrobras/Traspetro</h4>
+                <!-- [CÓDIGO MODIFICADO] - Adicionado id para atualizar o título conforme o edital ativo -->
+                <!-- [CÓDIGO EXCLUÍDO] <h4>Concurso Petrobras/Traspetro</h4> -->
+                <h4 id="titulo-sistema-header">Concurso Petrobras/Traspetro</h4>
             </div>
 
             <div class="hamburger" id="hamburger">
@@ -52,6 +54,8 @@
                 <button id="nav-estatisticas" onclick="nav('estatisticas')">Estatísticas</button>
                 <button id="nav-plano" onclick="nav('plano')">Plano de Estudos</button>
                 <button id="nav-importar" onclick="nav('importar')">Importar PDF</button>
+                <!-- [CÓDIGO INSERIDO] - Botão da aba de Configurações -->
+                <button id="nav-configuracoes" onclick="nav('configuracoes')" title="Configurações">⚙️</button>
                 <button id="btn-tema" onclick="toggleTema()" title="Alternar Tema (Claro/Escuro)"></button>
             </nav>
         </div>
@@ -563,6 +567,94 @@
         
     </section>
 
+
+    <!-- [CÓDIGO INSERIDO] - Nova seção de Configurações (Editais e Taxonomia) -->
+    <section id="secao-configuracoes" class="secao" style="display:none;">
+        <div class="container">
+            <div class="flex" style="justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h2>⚙️ Configurações do Sistema</h2>
+                <div style="display:flex; gap:10px;">
+                    <button class="btn-padrao active" id="btn-cfg-editais" onclick="alternarSubAbaConfig('editais')">🎯 Editais e Escopo</button>
+                    <button class="btn-padrao" id="btn-cfg-taxonomia" onclick="alternarSubAbaConfig('taxonomia')" style="background: var(--purple); color: white;">🏷️ Disciplinas e Assuntos</button>
+                </div>
+            </div>
+
+            <!-- SUB-ABA 1: EDITAIS E ESCOPO -->
+            <div id="cfg-painel-editais">
+                <div class="card" style="padding:15px; margin-bottom:20px; border:1px solid #ddd; border-radius:8px;">
+                    <h3 style="margin-top:0;">Edital Ativo</h3>
+                    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                        <select id="cfg-select-edital" style="flex:1; min-width:220px; padding:8px;"></select>
+                        <button class="btn-acao" style="width:auto; margin:0;" onclick="aplicarEditalAtivo()">Aplicar Edital</button>
+                    </div>
+                    <small style="color:#666; display:block; margin-top:8px;">
+                        Selecionar "Todos os Editais" exibe o acervo completo sem filtro.
+                    </small>
+                </div>
+
+                <div class="card" style="padding:15px; margin-bottom:20px; border:1px solid #ddd; border-radius:8px;">
+                    <h3 style="margin-top:0;">+ Criar Novo Edital</h3>
+                    <div class="filtro-grid">
+                        <input type="text" id="cfg-novo-edital-nome" placeholder="Nome (Ex: Petrobras 2026)">
+                        <input type="text" id="cfg-novo-edital-titulo" placeholder="Título no Cabeçalho (Ex: Concurso Petrobras)">
+                        <input type="text" id="cfg-novo-edital-banca" placeholder="Banca Padrão (Ex: CESGRANRIO)">
+                        <select id="cfg-novo-edital-clone">
+                            <option value="">Começar vazio...</option>
+                        </select>
+                    </div>
+                    <button class="btn-acao" style="width:auto; margin-top:10px; background:#27ae60;" onclick="criarNovoEdital()">Criar Edital</button>
+                </div>
+
+                <div class="card" style="padding:15px; border:1px solid #ddd; border-radius:8px;">
+                    <div class="flex" style="justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <h3 style="margin:0;">Assuntos no Escopo do Edital Selecionado</h3>
+                        <input type="text" id="cfg-busca-escopo" placeholder="Filtrar disciplina ou assunto..." oninput="renderEscopoEdital()" style="max-width:260px;">
+                    </div>
+                    <div id="cfg-lista-escopo" style="max-height:420px; overflow-y:auto;"></div>
+                </div>
+            </div>
+
+            <!-- SUB-ABA 2: TAXONOMIA (DISCIPLINAS E ASSUNTOS PAI/FILHO) -->
+            <div id="cfg-painel-taxonomia" style="display:none;">
+                <div style="display:grid; grid-template-columns: 1fr 2fr; gap:20px; align-items:start;">
+                    <!-- Coluna Disciplinas -->
+                    <div class="card" style="padding:15px; border:1px solid #ddd; border-radius:8px;">
+                        <h3 style="margin-top:0;">📚 Disciplinas</h3>
+                        <div style="display:flex; gap:8px; margin-bottom:15px;">
+                            <input type="text" id="cfg-nova-disciplina" placeholder="Nova disciplina..." style="flex:1;">
+                            <button class="btn-acao" style="width:auto; margin:0; background:#27ae60;" onclick="criarDisciplina()">+</button>
+                        </div>
+                        <div id="cfg-lista-disciplinas" style="max-height:480px; overflow-y:auto;"></div>
+                    </div>
+
+                    <!-- Coluna Assuntos (Tags e Pai/Filho) -->
+                    <div class="card" style="padding:15px; border:1px solid #ddd; border-radius:8px;">
+                        <h3 style="margin-top:0;">🏷️ Assuntos (Hierarquia Pai/Filho e Vínculos)</h3>
+                        <div style="background:#f8f9fa; padding:12px; border-radius:6px; margin-bottom:15px;">
+                            <input type="hidden" id="cfg-assunto-id">
+                            <div class="filtro-grid">
+                                <input type="text" id="cfg-assunto-nome" placeholder="Nome do assunto...">
+                                <select id="cfg-assunto-pai">
+                                    <option value="">-- Sem Assunto Pai (Raiz) --</option>
+                                </select>
+                            </div>
+                            <label style="display:block; margin:10px 0 5px; font-weight:bold; font-size:0.85rem;">Vincular às Disciplinas:</label>
+                            <div id="cfg-assunto-discs-checks" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px;"></div>
+                            <div style="display:flex; gap:10px;">
+                                <button class="btn-acao" id="btn-salvar-assunto" style="width:auto; margin:0;" onclick="salvarAssunto()">Salvar Assunto</button>
+                                <button class="btn-padrao" style="width:auto; margin:0;" onclick="limparFormAssunto()">Limpar</button>
+                            </div>
+                        </div>
+
+                        <input type="text" id="cfg-busca-assunto" placeholder="Buscar assunto..." oninput="renderListaAssuntos()" style="width:100%; margin-bottom:10px;">
+                        <div id="cfg-lista-assuntos" style="max-height:420px; overflow-y:auto;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
     <div id="modal-edicao" class="modal">
         <div class="modal-content"><span class="close-modal"
                 onclick="el('modal-edicao').style.display='none'">&times;</span>
@@ -700,6 +792,8 @@
     <script src="assets/js/caderno.js"></script>
     <script src="assets/js/estatisticas.js"></script>
     <script src="assets/js/plano_estudos.js"></script>
+    <!-- [CÓDIGO INSERIDO] - Script da aba de Configurações -->
+    <script src="assets/js/configuracoes.js"></script>
 
     <!-- CÓDIGO INSERIDO -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-polyfill/7.12.1/polyfill.min.js"></script>

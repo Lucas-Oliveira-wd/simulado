@@ -12,6 +12,8 @@ async function carrTab(pagina = 1) {
   // Monta Query String
   let params = new URLSearchParams({
       page: pagina,
+      // [CÓDIGO INSERIDO] - Envia o edital ativo para filtrar a tabela do banco
+      edital_id: window.editalAtivoId || "",
       texto: txt,
       banca: ban,
       instituicao: inst,

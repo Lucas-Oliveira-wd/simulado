@@ -1,3 +1,6 @@
+window.flashIdx = 0;
+// [CÓDIGO INSERIDO] - Guarda o ID do edital ativo (vazio = Todos os Editais)
+window.editalAtivoId = localStorage.getItem("editalAtivoId") || "";
 
 window.API = "http://127.0.0.1:5000";
 
@@ -32,6 +35,8 @@ const nav = n => {
     } 
     if (n === 'flashcards') initFC();
     if (n === 'plano' && typeof initPlanoEstudos === 'function') initPlanoEstudos();
+    // [CÓDIGO INSERIDO] - Inicializa a aba de Configurações
+    if (n === 'configuracoes' && typeof initConfiguracoes === 'function') initConfiguracoes();
     el("floating-toolbar").style.display = "none";
     window.scrollTo(0, 0);
 };
@@ -79,19 +84,36 @@ if (localStorage.getItem("temaEscuro") === "true") document.body.classList.add("
 
 async function init() {
     try {
-        let [r1, r2, r3] = await Promise.all([fetch(`${API}/questoes`), fetch(`${API}/opcoes-dinamicas`), fetch(`${API}/flashcards`)]);
+        // [CÓDIGO INSERIDO] - Carrega editais e atualiza título do sistema conforme o edital ativo
+        const rEd = await fetch(`${API}/editais`);
+        window.editaisDb = await rEd.json();
+        if (localStorage.getItem("editalAtivoId") === null) {
+            const ativo = window.editaisDb.find(e => e.ativo === 1);
+            window.editalAtivoId = ativo ? String(ativo.id) : "";
+        }
+        const edAtual = window.editaisDb.find(e => String(e.id) === String(window.editalAtivoId));
+        if (el("titulo-sistema-header")) {
+            el("titulo-sistema-header").innerText = edAtual ? (edAtual.titulo_sistema || edAtual.nome) : "Todos os Editais";
+        }
+        const qsEdital = window.editalAtivoId ? `?edital_id=${window.editalAtivoId}` : "";
+
+        // [CÓDIGO MODIFICADO] - Requisições agora respeitam o edital ativo
+        // [CÓDIGO EXCLUÍDO]
+        // let [r1, r2, r3] = await Promise.all([fetch(`${API}/questoes`), fetch(`${API}/opcoes-dinamicas`), fetch(`${API}/flashcards`)]);
+        let [r1, r2, r3] = await Promise.all([
+            fetch(`${API}/questoes${qsEdital}`),
+            fetch(`${API}/opcoes-dinamicas${qsEdital}`),
+            fetch(`${API}/flashcards${qsEdital}`)
+        ]);
         db = await r1.json(); opcoes = await r2.json(); flashDb = await r3.json();
         popSelGeral();
         altTipo('cad');
 
-        // [CÓDIGO INSERIDO] Inicializa os filtros múltiplos agora que 'opcoes' existe
         if (typeof initPraticarFiltros === 'function') {
             initPraticarFiltros();
         }
 
-        // Se estiver na tela de banco, atualiza a tabela automaticamente
         if (el('secao-banco').style.display === 'block') carrTab();
-        // Se estiver gerenciando flashcards, atualiza a lista
         if (el('fc-modo-gerenciar').style.display === 'block') renderListaFC();
 
     } catch (e) { console.error(e); alert("Erro ao carregar dados."); }
