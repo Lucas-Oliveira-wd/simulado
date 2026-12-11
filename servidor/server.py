@@ -50,6 +50,13 @@ from database import (
     criar_assunto_db,
     atualizar_assunto_db,
     excluir_assunto_db,
+
+# [CÓDIGO INSERIDO] - Funções de Resumos
+    carregar_resumos_db,
+    inserir_resumo_db,
+    atualizar_resumo_db,
+    registrar_leitura_resumo_db,
+    excluir_resumo_db,
 )
 
 app = Flask(__name__)
@@ -1410,6 +1417,10 @@ def get_q():
         "dificuldade": request.args.get('dificuldade', '').strip(),
         "sort_by": request.args.get('sort_by', 'id').strip(),
         "sort_dir": request.args.get('sort_dir', 'DESC').strip(),
+
+        # [CÓDIGO INSERIDO] - Parâmetros de ordenação
+        "order_by": request.args.get("order_by", "").strip(),
+        "order_dir": request.args.get("order_dir", "desc").strip().lower(),
     }
 
     dados = carregar_questoes_db(edital_id=edital_id, filtros=filtros)
@@ -1506,7 +1517,12 @@ def put_q():
                 if not load.get("imagem"):
                     q["imagem"] = img_antiga
 
-            # [CÓDIGO MODIFICADO] - Update direto por ID no SQLite
+            # [CÓDIGO INSERIDO] - Garante que assuntos_ids e edital_id cheguem ao database.py
+            if "assuntos_ids" in request.form:
+                q["assuntos_ids"] = request.form.get("assuntos_ids")
+            if "edital_id" in request.form:
+                q["edital_id"] = request.form.get("edital_id")
+
             atualizar_questao_db(q)
             return jsonify({"status": "Atualizado"})
     return jsonify({"erro": "404"}), 404
@@ -1560,6 +1576,37 @@ def handle_fc():
 def del_fc(id):
     excluir_flashcard_db(id)
     return jsonify({"status": "Ok"})
+
+
+# [CÓDIGO INSERIDO] - Rotas de Resumos
+@app.route("/resumos", methods=["GET", "POST", "PUT"])
+def rota_resumos():
+    if request.method == "GET":
+        edital_id = request.args.get("edital_id", "").strip()
+        return jsonify(carregar_resumos_db(edital_id=edital_id or None))
+
+    dados = request.json or {}
+    if request.method == "POST":
+        novo_id = inserir_resumo_db(dados, edital_id=dados.get("edital_id"))
+        return jsonify({"status": "Criado", "id": novo_id})
+
+    if request.method == "PUT":
+        ok = atualizar_resumo_db(dados)
+        return jsonify({"status": "Atualizado"}) if ok else (jsonify({"erro": "404"}), 404)
+
+
+@app.route("/resumos/<int:rid>", methods=["DELETE"])
+def rota_del_resumo(rid):
+    excluir_resumo_db(rid)
+    return jsonify({"status": "Excluído"})
+
+
+@app.route("/resumos/<int:rid>/leitura", methods=["POST"])
+def rota_leitura_resumo(rid):
+    ok, leituras = registrar_leitura_resumo_db(rid)
+    if not ok:
+        return jsonify({"erro": "404"}), 404
+    return jsonify({"status": "OK", "leituras": leituras})
 
 
 @app.route("/upload-pdf", methods=["POST"])

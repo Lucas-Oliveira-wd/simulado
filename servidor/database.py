@@ -4,7 +4,13 @@ import re
 import sqlite3
 from datetime import datetime
 from threading import Lock
+# [CÓDIGO INSERIDO] - Remove tags HTML para busca limpa no SQLite
+import re
 
+def _strip_html(texto):
+    if not texto:
+        return ""
+    return re.sub(r"<[^>]+>", "", str(texto))
 
 # [CÓDIGO INSERIDO] - Auxiliares de taxonomia (tags N:N e hierarquia recursiva)
 import json
@@ -20,6 +26,8 @@ def get_conn():
     os.makedirs(DB_DIR, exist_ok=True)
     conn = sqlite3.connect(ARQ_SQLITE, timeout=10)
     conn.row_factory = sqlite3.Row
+    # [CÓDIGO INSERIDO] - Disponibiliza strip_html() dentro das queries SQL
+    conn.create_function("strip_html", 1, _strip_html)
     conn.execute("PRAGMA journal_mode=WAL;")
     conn.execute("PRAGMA foreign_keys=ON;")
     return conn
@@ -317,9 +325,21 @@ def carregar_questoes_db(edital_id=None, filtros=None):
         if filtros.get("id") and str(filtros["id"]).isdigit():
             query += " AND q.id = ?"
             params.append(int(filtros["id"]))
+        # [CÓDIGO EXCLUÍDO]
+        # if filtros.get("texto"):
+        #     query += " AND LOWER(q.enunciado) LIKE ?"
+        #     params.append(f"%{filtros['texto'].lower()}%")
+
+        # [CÓDIGO MODIFICADO] - Se for número, busca por ID exato OU no texto; ignora tags HTML (<b>, <i>, etc.)
         if filtros.get("texto"):
-            query += " AND LOWER(q.enunciado) LIKE ?"
-            params.append(f"%{filtros['texto'].lower()}%")
+            termo = filtros["texto"].strip()
+            if termo.isdigit():
+                query += " AND (q.id = ? OR LOWER(strip_html(q.enunciado)) LIKE ?)"
+                params.extend([int(termo), f"%{termo.lower()}%"])
+            else:
+                query += " AND LOWER(strip_html(q.enunciado)) LIKE ?"
+                params.append(f"%{termo.lower()}%")
+
         if filtros.get("banca"):
             query += " AND UPPER(TRIM(q.banca)) = ?"
             params.append(filtros["banca"].strip().upper())
@@ -370,15 +390,25 @@ def carregar_questoes_db(edital_id=None, filtros=None):
             query += " AND LOWER(TRIM(q.dificuldade)) = ?"
             params.append(filtros["dificuldade"].strip().lower())
 
-    colunas_validas = {"id", "banca", "instituicao", "ano", "dificuldade", "data_insercao"}
-    sort_by = (filtros or {}).get("sort_by", "id")
-    sort_dir = (filtros or {}).get("sort_dir", "DESC").upper()
-    if sort_by not in colunas_validas:
-        sort_by = "id"
-    if sort_dir not in ("ASC", "DESC"):
-        sort_dir = "DESC"
+    # [CÓDIGO MODIFICADO] - Ordenação dinâmica com whitelist de colunas seguras
+    colunas_permitidas = {
+        "id": "q.id",
+        "data_insercao": "q.data_insercao",
+        "banca": "LOWER(q.banca)",
+        "instituicao": "LOWER(q.instituicao)",
+        "ano": "CAST(q.ano AS INTEGER)",
+        "dificuldade": "CASE q.dificuldade WHEN 'Fácil' THEN 1 WHEN 'Médio' THEN 2 WHEN 'Difícil' THEN 3 ELSE 4 END",
+    }
+    # [CÓDIGO EXCLUÍDO]
+    # col_ord = colunas_permitidas.get(filtros.get("order_by"), "q.id")
+    # dir_ord = "ASC" if filtros.get("order_dir") == "asc" else "DESC"
 
-    query += f" ORDER BY q.{sort_by} {sort_dir}"
+    # [CÓDIGO MODIFICADO] - Evita erro quando filtros for None
+    f_dict = filtros or {}
+    col_ord = colunas_permitidas.get(f_dict.get("order_by"), "q.id")
+    dir_ord = "ASC" if f_dict.get("order_dir") == "asc" else "DESC"
+
+    query += f" ORDER BY {col_ord} {dir_ord}, q.id DESC"
 
     rows = [dict(r) for r in cur.execute(query, params).fetchall()]
     # [CÓDIGO MODIFICADO] - Passa edital_id para não puxar disciplinas desativadas no edital
@@ -783,6 +813,115 @@ def listar_historico_db(edital_id=None):
         })
     return logs
 
+
+
+# [CÓDIGO INSERIDO] - CRUD de Resumos (migrados da antiga tabela flashcards)
+def carregar_resumos_db(edital_id=None):
+    conn = get_conn()
+    cur = conn.cursor()
+    query = "SELECT DISTINCT r.* FROM resumos r WHERE 1=1"
+    params = []
+
+    if edital_id and str(edital_id).lower() not in ("", "todos", "none", "null"):
+        query += """
+            AND EXISTS (
+                SELECT 1
+                FROM resumo_assuntos ra
+                JOIN assuntos a ON a.id = ra.assunto_id
+                JOIN disciplina_assuntos da ON da.assunto_id = a.id
+                JOIN disciplinas d ON d.id = da.disciplina_id
+                JOIN edital_assuntos ea
+                  ON ea.edital_id = ?
+                 AND LOWER(TRIM(ea.disciplina)) = LOWER(TRIM(d.nome))
+                 AND LOWER(TRIM(ea.assunto)) = LOWER(TRIM(a.nome))
+                WHERE ra.resumo_id = r.id
+            )
+        """
+        params.append(int(edital_id))
+
+    query += " ORDER BY r.id DESC"
+    rows = [dict(r) for r in cur.execute(query, params).fetchall()]
+    _hidratar_tags_itens(cur, rows, "resumo_assuntos", "resumo_id", edital_id=edital_id)
+    conn.close()
+    return rows
+
+
+def inserir_resumo_db(res, edital_id=None):
+    with db_lock:
+        conn = get_conn()
+        cur = conn.cursor()
+        if not res.get("id"):
+            max_id = cur.execute("SELECT COALESCE(MAX(id), 0) FROM resumos").fetchone()[0]
+            res["id"] = int(max_id) + 1
+
+        data_criacao = res.get("data_criacao") or datetime.now().strftime("%d/%m/%Y")
+        cur.execute("""
+            INSERT INTO resumos (id, frente, verso, leituras, data_criacao)
+            VALUES (?, ?, ?, 0, ?)
+        """, (
+            int(res["id"]),
+            res.get("frente", ""),
+            res.get("verso", ""),
+            data_criacao
+        ))
+
+        _sincronizar_tags_item(cur, "resumo_assuntos", "resumo_id", res["id"], res, edital_id=edital_id)
+        conn.commit()
+        conn.close()
+        return res["id"]
+
+
+def atualizar_resumo_db(res):
+    with db_lock:
+        conn = get_conn()
+        cur = conn.cursor()
+        atual = cur.execute("SELECT * FROM resumos WHERE id = ?", (int(res["id"]),)).fetchone()
+        if not atual:
+            conn.close()
+            return False
+
+        merged = dict(atual)
+        merged.update(res)
+        cur.execute("""
+            UPDATE resumos
+            SET frente = ?, verso = ?
+            WHERE id = ?
+        """, (
+            merged.get("frente", ""),
+            merged.get("verso", ""),
+            int(res["id"])
+        ))
+
+        if "assuntos_ids" in res or "assunto" in res:
+            _sincronizar_tags_item(cur, "resumo_assuntos", "resumo_id", res["id"], res)
+
+        conn.commit()
+        conn.close()
+        return True
+
+
+def registrar_leitura_resumo_db(rid):
+    with db_lock:
+        conn = get_conn()
+        cur = conn.execute(
+            "UPDATE resumos SET leituras = COALESCE(leituras, 0) + 1 WHERE id = ?",
+            (int(rid),)
+        )
+        ok = cur.rowcount > 0
+        leituras = 0
+        if ok:
+            leituras = conn.execute("SELECT leituras FROM resumos WHERE id = ?", (int(rid),)).fetchone()[0]
+        conn.commit()
+        conn.close()
+        return ok, leituras
+
+
+def excluir_resumo_db(rid):
+    with db_lock:
+        conn = get_conn()
+        conn.execute("DELETE FROM resumos WHERE id = ?", (int(rid),))
+        conn.commit()
+        conn.close()
 
 # --- CADERNO DE ANOTAÇÕES ---
 def salvar_anotacao_db(questao_id, disciplina, assunto, anotacao):

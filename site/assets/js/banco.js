@@ -22,6 +22,12 @@ async function carrTab(pagina = 1) {
       dificuldade: dif
   });
 
+  // [CÓDIGO INSERIDO] - Envia coluna e direção de ordenamento para o backend
+    if (ordCol && ordCol.c) {
+        params.append("order_by", ordCol.c);
+        params.append("order_dir", ordCol.d);
+    }
+
   try {
       showLoader("Carregando...");
       const res = await fetch(`${API}/questoes?${params.toString()}`);
@@ -172,12 +178,18 @@ function del(id) {
   if (confirm("Excluir Questão?"))
     fetch(`${API}/questoes/${id}`, { method: "DELETE" }).then(init);
 }
+
+// [CÓDIGO MODIFICADO] - Alterna direção e recarrega a tabela ordenada pelo SQLite
 function ord(c) {
-  ordCol.d = ordCol.c === c && ordCol.d === "asc" ? "desc" : "asc";
-  ordCol.c = c;
-  aplOrd();
-  filtrar();
+    if (ordCol.c === c) {
+        ordCol.d = ordCol.d === "asc" ? "desc" : "asc";
+    } else {
+        ordCol.c = c;
+        ordCol.d = "asc";
+    }
+    carrTab(1);
 }
+
 function aplOrd() {
   let { c, d } = ordCol;
   let m = d === "asc" ? 1 : -1;
@@ -211,11 +223,16 @@ function abrirEd(id) {
   el("edit-banca").value = q.banca;
   el("edit-disciplina").value = q.disciplina;
 
-  // 3. Carrega assuntos e define o valor com um pequeno delay
+  // [CÓDIGO EXCLUÍDO] - Código antigo que jogava o assunto como texto no input
+  // carregarAssuntos("edit");
+  // setTimeout(() => {
+  //     el("edit-assunto").value = q.assunto;
+  // }, 50);
+
+  // [CÓDIGO INSERIDO] - Limpa o input e renderiza os chips de tags da questão
   carregarAssuntos("edit");
-  setTimeout(() => {
-      el("edit-assunto").value = q.assunto;
-  }, 50);
+  el("edit-assunto").value = "";
+  setTags("edit", q.assuntos_ids || []);
 
   // Seleciona o dropdown DENTRO do modal de edição
   let selTextoEdicao = document.querySelector("#form-edicao .sel-texto-apoio");
@@ -255,6 +272,11 @@ function abrirEd(id) {
 
 el("form-edicao").onsubmit = async (e) => {
   e.preventDefault();
+
+  // [CÓDIGO INSERIDO] - Converte texto pendente no input em tag antes de salvar
+  if (el("edit-assunto").value.trim()) await adicionarTagInput("edit");
+  const tagsIds = getTagsIds("edit");
+
   const formData = new FormData();
   const idExistente = el("edit-id").value;
 
@@ -268,7 +290,14 @@ el("form-edicao").onsubmit = async (e) => {
   formData.append("ano", el("edit-ano").value);
   formData.append("enunciado", el("edit-enunciado").value);
   formData.append("disciplina", el("edit-disciplina").value);
-  formData.append("assunto", el("edit-assunto").value);
+  
+  // [CÓDIGO EXCLUÍDO]
+  // formData.append("assunto", el("edit-assunto").value);
+
+  // [CÓDIGO INSERIDO] - Envia o array de IDs das tags selecionadas
+  formData.append("assuntos_ids", JSON.stringify(tagsIds));
+  formData.append("edital_id", window.editalAtivoId || "");
+
   formData.append("dificuldade", el("edit-dificuldade").value);
   formData.append("tipo", el("edit-tipo").value);
   formData.append("gabarito", el("edit-gabarito").value);

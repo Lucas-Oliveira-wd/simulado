@@ -174,16 +174,12 @@ async function prepararPoolInteligente(gradeDesejada, qtdTotal, filtrosGlobais) 
             (filtrosGlobais.assuntos.length === 0 || filtrosGlobais.assuntos.includes(normStr(q.assunto)))
         );
 
-        /* CÓDIGO INSERIDO: Regra Absoluta do Texto */
-        // Identifica todos os textos que passaram no filtro
-        const textosPresentes = new Set(todasDaDisc.filter(q => q.texto_apoio && q.texto_apoio !== "0").map(q => q.texto_apoio));
-        
-        if (textosPresentes.size > 0) {
-            // Vai no banco geral e busca qualquer questão que tenha esse texto e que tenha ficado de fora
-            const irmasPerdidas = db.filter(q => textosPresentes.has(q.texto_apoio) && !todasDaDisc.some(t => t.id === q.id));
-            todasDaDisc = todasDaDisc.concat(irmasPerdidas);
-        }
-        /* FIM DO CÓDIGO INSERIDO */
+        // [CÓDIGO EXCLUÍDO]
+        // const textosPresentes = new Set(todasDaDisc.filter(q => q.texto_apoio && q.texto_apoio !== "0").map(q => q.texto_apoio));
+        // if (textosPresentes.size > 0) {
+        //     const irmasPerdidas = db.filter(q => textosPresentes.has(q.texto_apoio) && !todasDaDisc.some(t => t.id === q.id));
+        //     todasDaDisc = todasDaDisc.concat(irmasPerdidas);
+        // }
 
         // Agrupamento em Unidades Atômicas
         let unidades = [];
@@ -225,29 +221,32 @@ async function prepararPoolInteligente(gradeDesejada, qtdTotal, filtrosGlobais) 
         const respondidas = unidades.filter(u => u.count > 0);
 
         // CÓDIGO MODIFICADO: preencherPool agora aceita um assuntoFoco para contar só o que interessa
-        const preencherPool = (poolAlvo, unidadesCandidatas, limiteVagas, assuntoFoco = null) => {
+        // [CÓDIGO MODIFICADO] - Respeita o teto máximo de vagas (maxTotalPool) e corta o excedente de blocos grandes
+        const preencherPool = (poolAlvo, unidadesCandidatas, limiteVagas, assuntoFoco = null, maxTotalPool = Infinity) => {
             for (let u of unidadesCandidatas) {
-                let contagemAtual = assuntoFoco 
-                    ? poolAlvo.flatMap(item => item.questoes).filter(q => normStr(q.assunto) === normStr(assuntoFoco)).length 
-                    : poolAlvo.reduce((acc, item) => acc + item.questoes.length, 0);
+                let totalNoPool = poolAlvo.reduce((acc, item) => acc + item.questoes.length, 0);
+                let vagasGlobais = maxTotalPool - totalNoPool;
+                if (vagasGlobais <= 0) break;
+
+                let contagemAtual = assuntoFoco
+                    ? poolAlvo.flatMap(item => item.questoes).filter(q => normStr(q.assunto) === normStr(assuntoFoco)).length
+                    : totalNoPool;
 
                 if (contagemAtual >= limiteVagas) break;
 
-                let qtdNovas = assuntoFoco 
-                    ? u.questoes.filter(q => normStr(q.assunto) === normStr(assuntoFoco)).length 
-                    : u.questoes.length;
-                
-                if (contagemAtual + qtdNovas <= limiteVagas) {
+                if (u.questoes.length <= vagasGlobais) {
                     poolAlvo.push(u);
                 } else {
-                    if (u.tipo === 'bloco') {
-                        poolAlvo.push(u); // Bloco entra inteiro
-                    } else {
-                        let vagasRestantes = limiteVagas - contagemAtual;
-                        if (vagasRestantes > 0) {
-                            poolAlvo.push({ tipo: u.tipo, questoes: u.questoes.slice(0, vagasRestantes) });
-                        }
-                    }
+                    // Prioriza as questões do assunto foco antes de dispensar o excedente do bloco
+                    let ordenadas = assuntoFoco
+                        ? [
+                            ...u.questoes.filter(q => normStr(q.assunto) === normStr(assuntoFoco)),
+                            ...u.questoes.filter(q => normStr(q.assunto) !== normStr(assuntoFoco))
+                          ]
+                        : u.questoes;
+
+                    poolAlvo.push({ ...u, questoes: ordenadas.slice(0, vagasGlobais) });
+                    break;
                 }
             }
         };
@@ -290,40 +289,36 @@ async function prepararPoolInteligente(gradeDesejada, qtdTotal, filtrosGlobais) 
 
         let cotasGlobais = calcularCotasAssuntos(alvo, unidades);
 
-        for (const assunto of Object.keys(cotasGlobais)) {
-            if (poolDisc.reduce((acc, item) => acc + item.questoes.length, 0) >= alvo) break;
+        // [CÓDIGO INSERIDO] - Sorteia a ordem dos assuntos para evitar prioridade aos primeiros
+        const assuntosSorteados = Object.keys(cotasGlobais).sort(() => 0.5 - Math.random());
 
+        // [CÓDIGO MODIFICADO] - Percorre os assuntos na ordem sorteada e controla o teto da disciplina
+        for (const assunto of assuntosSorteados) {
+            let totalAtualDisc = poolDisc.reduce((acc, item) => acc + item.questoes.length, 0);
+            if (totalAtualDisc >= alvo) break;
+
+            let vagasRestantesDisc = alvo - totalAtualDisc;
             let cotaAssunto = cotasGlobais[assunto];
-            
             let jaTem = poolDisc.flatMap(u => u.questoes).filter(q => normStr(q.assunto) === normStr(assunto)).length;
             let limiteReal = cotaAssunto - jaTem;
 
             if (limiteReal > 0) {
-                // Filtra qualquer unidade (bloco ou isolada) que contenha o assunto procurado
-                // [CÓDIGO EXCLUÍDO]
-                // let uAssuntoIneditas = inéditas.filter(u => u.assuntosContidos.includes(assunto));
-
-                // [CÓDIGO MODIFICADO] - Impede selecionar blocos/questões que já entraram no poolDisc
                 let uAssuntoIneditas = inéditas.filter(u => u.assuntosContidos.includes(assunto) && !poolDisc.includes(u));
                 let poolAssunto = [];
-                
-                // Passa o 'assunto' como foco para que a contagem seja exata
-                preencherPool(poolAssunto, uAssuntoIneditas, limiteReal, assunto);
-                
-                let faltaNesteAssunto = limiteReal - poolAssunto.flatMap(item => item.questoes).filter(q => normStr(q.assunto) === normStr(assunto)).length;
-                
-                if (faltaNesteAssunto > 0) {
-                    // [CÓDIGO EXCLUÍDO]
-                    // let uAssuntoResp = respondidas.filter(u => u.assuntosContidos.includes(assunto));
 
-                    // [CÓDIGO MODIFICADO] - Impede selecionar blocos/questões respondidas que já entraram no poolDisc
+                // [CÓDIGO MODIFICADO] - Passa vagasRestantesDisc como teto máximo
+                preencherPool(poolAssunto, uAssuntoIneditas, limiteReal, assunto, vagasRestantesDisc);
+
+                let faltaNesteAssunto = limiteReal - poolAssunto.flatMap(item => item.questoes).filter(q => normStr(q.assunto) === normStr(assunto)).length;
+
+                if (faltaNesteAssunto > 0) {
                     let uAssuntoResp = respondidas.filter(u => u.assuntosContidos.includes(assunto) && !poolDisc.includes(u));
                     let candidatos = [];
 
                     const tsValues = uAssuntoResp.map(u => u.ts);
                     const tMin = Math.min(...tsValues), tMax = Math.max(...tsValues);
                     const diff = tMax - tMin || 1;
-                    
+
                     uAssuntoResp.forEach(u => candidatos.push({ u, peso: 0.01 + (0.99 * (tMax - u.ts) / diff) }));
 
                     let sorteados = [];
@@ -341,19 +336,14 @@ async function prepararPoolInteligente(gradeDesejada, qtdTotal, filtrosGlobais) 
 
                         const selecionado = candidatos.splice(selIdx, 1)[0].u;
                         sorteados.push(selecionado);
-                        // CÓDIGO MODIFICADO: Avança o contador do sorteio usando apenas as questões do assunto foco
                         totalSorteado += selecionado.questoes.filter(q => normStr(q.assunto) === normStr(assunto)).length;
                     }
 
-                    preencherPool(poolAssunto, sorteados, faltaNesteAssunto, assunto);
+                    // [CÓDIGO MODIFICADO] - Passa vagasRestantesDisc como teto máximo
+                    preencherPool(poolAssunto, sorteados, faltaNesteAssunto, assunto, vagasRestantesDisc);
                 }
-                
-                poolDisc.push(...poolAssunto);
 
-                // [CÓDIGO INSERIDO] - Diagnóstico por assunto
-                console.log(`[DEBUG ASSUNTO: ${assunto}] Cota: ${cotaAssunto} | Já tinha: ${jaTem} | Adicionados agora:`, 
-                    poolAssunto.map(u => ({ tipo: u.tipo, qtd: u.questoes.length, ids: u.questoes.map(q => q.id) }))
-                );
+                poolDisc.push(...poolAssunto);
             }
         }
 
@@ -361,12 +351,14 @@ async function prepararPoolInteligente(gradeDesejada, qtdTotal, filtrosGlobais) 
         let faltaFinal = alvo - poolDisc.reduce((acc, item) => acc + item.questoes.length, 0);
         if (faltaFinal > 0) {
             let ineditasSobrando = inéditas.filter(u => !poolDisc.includes(u));
-            preencherPool(poolDisc, ineditasSobrando, faltaFinal); 
-            
+            // [CÓDIGO MODIFICADO] - Passa alvo como teto máximo do poolDisc
+            preencherPool(poolDisc, ineditasSobrando, faltaFinal, null, alvo);
+
             faltaFinal = alvo - poolDisc.reduce((acc, item) => acc + item.questoes.length, 0);
             if (faltaFinal > 0) {
                 let respSobrando = respondidas.filter(u => !poolDisc.includes(u));
-                preencherPool(poolDisc, respSobrando, faltaFinal); 
+                // [CÓDIGO MODIFICADO] - Passa alvo como teto máximo do poolDisc
+                preencherPool(poolDisc, respSobrando, faltaFinal, null, alvo);
             }
         }
 
@@ -432,12 +424,26 @@ function redistribuirCotas(grade, total, filtros) {
 async function iniciarSessaoExecucao(lista, modo, segundos) {
     if (!lista.length) return alert("Nenhuma questão encontrada.");
     
-    // Agrupa por texto de apoio
-    sessaoAtiva = { pool: lista, idx: 0, acertos: 0, modo: modo, tempo: segundos };
+    // [CÓDIGO MODIFICADO] - Guarda tempoTotal, início e array de respostas para a tela de resultados
+    // [CÓDIGO EXCLUÍDO]
+    // sessaoAtiva = { pool: lista, idx: 0, acertos: 0, modo: modo, tempo: segundos };
+    sessaoAtiva = {
+        pool: lista,
+        idx: 0,
+        acertos: 0,
+        modo: modo,
+        tempo: segundos,
+        tempoTotal: segundos,
+        inicioTs: Date.now(),
+        respostas: []
+    };
 
     // Troca de Container
     el('prat-config-container').style.display = 'none';
     el('prat-resolucao-container').style.display = 'block';
+
+    // [CÓDIGO INSERIDO] - Esconde tela de resultado anterior, se existir
+    if (el('prat-resultado-container')) el('prat-resultado-container').style.display = 'none';
 
     // Configura Cronômetro
     if (modo === 'simulado') {
@@ -453,6 +459,9 @@ async function iniciarSessaoExecucao(lista, modo, segundos) {
 }
 
 function renderizarQuestaoPratica() {
+    // [CÓDIGO INSERIDO] - Marca o instante em que a questão aparece na tela
+    sessaoAtiva.inicioQuestaoTs = Date.now();
+
     let q = sessaoAtiva.pool[sessaoAtiva.idx];
     el("sessao-progresso").innerText = `Questão ${sessaoAtiva.idx + 1} de ${sessaoAtiva.pool.length}`;
 
@@ -535,7 +544,16 @@ async function confirmarRespostaPratica() {
 
     const q = sessaoAtiva.pool[sessaoAtiva.idx];
     const acertou = opt.value === q.gabarito;
+    const tempoQuestaoSeg = Math.max(1, Math.round((Date.now() - (sessaoAtiva.inicioQuestaoTs || Date.now())) / 1000));
     if (acertou) sessaoAtiva.acertos++;
+
+    // [CÓDIGO INSERIDO] - Armazena a resposta para o relatório final
+    sessaoAtiva.respostas.push({
+        q: q,
+        marcada: opt.value,
+        acertou: acertou,
+        tempoSeg: tempoQuestaoSeg
+    });
 
     // CÓDIGO EXCLUÍDO
     // await salvarProgressoQuestao(q, acertou);
@@ -600,15 +618,189 @@ function proximaQuestaoPratica() {
     else finalizarSessaoPratica();
 }
 
+// [CÓDIGO MODIFICADO] - Exibe tela completa de resultados ao finalizar simulado ou lista
+// [CÓDIGO EXCLUÍDO]
+// function finalizarSessaoPratica() {
+//     if (sessaoAtiva.timer) clearInterval(sessaoAtiva.timer);
+//     alert(`Fim! Acertos: ${sessaoAtiva.acertos}/${sessaoAtiva.pool.length}`);
+//     cancelarSessaoPratica();
+// }
 function finalizarSessaoPratica() {
-    if (sessaoAtiva.timer) clearInterval(sessaoAtiva.timer);
-    alert(`Fim! Acertos: ${sessaoAtiva.acertos}/${sessaoAtiva.pool.length}`);
-    cancelarSessaoPratica();
+    if (sessaoAtiva.timer) {
+        clearInterval(sessaoAtiva.timer);
+        sessaoAtiva.timer = null;
+    }
+
+    el('prat-resolucao-container').style.display = 'none';
+
+    let resContainer = el('prat-resultado-container');
+    if (!resContainer) {
+        resContainer = document.createElement('div');
+        resContainer.id = 'prat-resultado-container';
+        el('secao-praticar').querySelector('.container').appendChild(resContainer);
+    }
+
+    const total = sessaoAtiva.pool.length;
+    const respondidas = sessaoAtiva.respostas.length;
+    const acertos = sessaoAtiva.acertos;
+    const erros = respondidas - acertos;
+    const emBranco = total - respondidas;
+    const perc = total > 0 ? ((acertos / total) * 100).toFixed(1) : "0.0";
+
+    const segGastos = Math.max(1, Math.round((Date.now() - (sessaoAtiva.inicioTs || Date.now())) / 1000));
+    const minG = Math.floor(segGastos / 60);
+    const segG = segGastos % 60;
+    const tempoFmt = `${String(minG).padStart(2, '0')}:${String(segG).padStart(2, '0')}`;
+
+    const corNota = perc >= 70 ? '#27ae60' : (perc >= 50 ? '#f39c12' : '#e74c3c');
+
+    // Agrupamento por disciplina
+    const porDisc = {};
+    sessaoAtiva.pool.forEach((q, i) => {
+        const d = q.disciplina || "Sem Disciplina";
+        if (!porDisc[d]) porDisc[d] = { total: 0, acertos: 0 };
+        porDisc[d].total++;
+        const resp = sessaoAtiva.respostas[i];
+        if (resp && resp.acertou) porDisc[d].acertos++;
+    });
+
+    const linhasDisc = Object.entries(porDisc).map(([disc, st]) => {
+        const pDisc = ((st.acertos / st.total) * 100).toFixed(0);
+        const corBar = pDisc >= 70 ? '#27ae60' : (pDisc >= 50 ? '#f39c12' : '#e74c3c');
+        return `
+            <tr style="border-bottom:1px solid #eee;">
+                <td style="padding:8px;"><b>${disc}</b></td>
+                <td style="padding:8px; text-align:center;">${st.acertos} / ${st.total}</td>
+                <td style="padding:8px; width:40%;">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <div style="flex:1; background:#eee; height:10px; border-radius:5px; overflow:hidden;">
+                            <div style="width:${pDisc}%; height:100%; background:${corBar};"></div>
+                        </div>
+                        <span style="min-width:38px; font-weight:bold; color:${corBar};">${pDisc}%</span>
+                    </div>
+                </td>
+            </tr>`;
+    }).join('');
+
+    resContainer.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
+            <h2 style="margin:0;">🏁 Resultado da Sessão</h2>
+            <button class="btn-acao" style="width:auto; margin:0;" onclick="cancelarSessaoPratica()">⬅ Nova Sessão</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin-bottom:25px;">
+            <div class="card" style="padding:15px; text-align:center; border-top:4px solid ${corNota};">
+                <div style="font-size:0.85rem; color:#777;">Aproveitamento</div>
+                <div style="font-size:1.8rem; font-weight:bold; color:${corNota};">${perc}%</div>
+            </div>
+            <div class="card" style="padding:15px; text-align:center; border-top:4px solid #27ae60;">
+                <div style="font-size:0.85rem; color:#777;">Acertos</div>
+                <div style="font-size:1.8rem; font-weight:bold; color:#27ae60;">${acertos}</div>
+            </div>
+            <div class="card" style="padding:15px; text-align:center; border-top:4px solid #e74c3c;">
+                <div style="font-size:0.85rem; color:#777;">Erros</div>
+                <div style="font-size:1.8rem; font-weight:bold; color:#e74c3c;">${erros}</div>
+            </div>
+            ${emBranco > 0 ? `
+            <div class="card" style="padding:15px; text-align:center; border-top:4px solid #95a5a6;">
+                <div style="font-size:0.85rem; color:#777;">Em Branco</div>
+                <div style="font-size:1.8rem; font-weight:bold; color:#7f8c8d;">${emBranco}</div>
+            </div>` : ''}
+            <div class="card" style="padding:15px; text-align:center; border-top:4px solid var(--purple);">
+                <div style="font-size:0.85rem; color:#777;">Tempo Gasto</div>
+                <div style="font-size:1.8rem; font-weight:bold; color:var(--purple);">${tempoFmt}</div>
+            </div>
+        </div>
+
+        <div class="card" style="padding:15px; margin-bottom:25px;">
+            <h3 style="margin-top:0;">📊 Desempenho por Disciplina</h3>
+            <table style="width:100%; border-collapse:collapse; font-size:0.9rem;">
+                <thead>
+                    <tr style="border-bottom:2px solid #ddd; text-align:left;">
+                        <th style="padding:8px;">Disciplina</th>
+                        <th style="padding:8px; text-align:center;">Acertos</th>
+                        <th style="padding:8px;">Taxa</th>
+                    </tr>
+                </thead>
+                <tbody>${linhasDisc}</tbody>
+            </table>
+        </div>
+
+        <div class="card" style="padding:15px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
+                <h3 style="margin:0;">📝 Gabarito e Revisão</h3>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn-padrao" onclick="renderRevisaoResultado('todas')">Todas (${total})</button>
+                    <button class="btn-padrao" style="background:#e74c3c; color:white;" onclick="renderRevisaoResultado('erradas')">Erradas / Em branco (${erros + emBranco})</button>
+                </div>
+            </div>
+            <div id="lista-revisao-resultado"></div>
+        </div>
+    `;
+
+    resContainer.style.display = 'block';
+    renderRevisaoResultado('todas');
+    window.scrollTo(0, 0);
 }
 
+// [CÓDIGO INSERIDO] - Renderiza a lista de revisão com botão para abrir a questão completa
+function renderRevisaoResultado(filtro) {
+    const div = el('lista-revisao-resultado');
+    if (!div) return;
+
+    const itens = sessaoAtiva.pool.map((q, idx) => {
+        const resp = sessaoAtiva.respostas[idx] || null;
+        return { idx, q, resp };
+    }).filter(item => {
+        if (filtro === 'erradas') return !item.resp || !item.resp.acertou;
+        return true;
+    });
+
+    if (itens.length === 0) {
+        div.innerHTML = `<p style="color:#27ae60; font-weight:bold; text-align:center;">🎉 Nenhuma questão errada nesta sessão!</p>`;
+        return;
+    }
+
+    div.innerHTML = itens.map(({ idx, q, resp }) => {
+        const statusIcon = !resp ? '⚪' : (resp.acertou ? '✅' : '❌');
+        const marcadaTxt = resp ? resp.marcada : '-';
+        const borda = !resp ? '#95a5a6' : (resp.acertou ? '#27ae60' : '#e74c3c');
+        const resumoEnunc = String(q.enunciado || "").replace(/<[^>]+>/g, "").substring(0, 120);
+
+        // [CÓDIGO INSERIDO] - Formata o tempo individual da questão (MM:SS)
+        let tempoQStr = "-";
+        if (resp && resp.tempoSeg) {
+            const mQ = Math.floor(resp.tempoSeg / 60);
+            const sQ = resp.tempoSeg % 60;
+            tempoQStr = `${String(mQ).padStart(2, '0')}:${String(sQ).padStart(2, '0')}`;
+        }
+
+        return `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px; margin-bottom:8px; border-left:4px solid ${borda}; background:rgba(0,0,0,0.02); border-radius:4px;">
+                <div style="flex:1;">
+                    <div style="font-size:0.85rem; color:var(--sec);">
+                        <b>#${idx + 1}</b> (ID ${q.id}) • ${q.disciplina} > ${q.assunto}
+                    </div>
+                    <div style="font-size:0.9rem; margin:4px 0;">${resumoEnunc}...</div>
+                    <div style="font-size:0.85rem;">
+                        ${statusIcon} Sua resposta: <b>${marcadaTxt}</b> | Gabarito: <b style="color:#27ae60;">${q.gabarito}</b>
+                    </div>
+                </div>
+                <button class="btn-padrao" onclick="visualizarQuestaoBanco('${q.id}')" title="Ver questão e comentários">👁️ Revisar</button>
+            </div>`;
+    }).join('');
+}
+
+
 function cancelarSessaoPratica() {
+    // [CÓDIGO INSERIDO] - Para o cronômetro e esconde a tela de resultado ao voltar
+    if (sessaoAtiva.timer) {
+        clearInterval(sessaoAtiva.timer);
+        sessaoAtiva.timer = null;
+    }
     el('prat-config-container').style.display = 'block';
     el('prat-resolucao-container').style.display = 'none';
+    if (el('prat-resultado-container')) el('prat-resultado-container').style.display = 'none';
 }
 
 // Garante que o clique na div marque o radio button e mude a cor

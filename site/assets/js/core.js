@@ -1,6 +1,9 @@
 window.flashIdx = 0;
 // [CÓDIGO INSERIDO] - Guarda o ID do edital ativo (vazio = Todos os Editais)
 window.editalAtivoId = localStorage.getItem("editalAtivoId") || "";
+// [CÓDIGO INSERIDO] - Cache completo de assuntos (com parent_id) e estado das tags selecionadas
+window.todosAssuntosDb = [];
+window.tagState = { cad: [], edit: [], fc: [] };
 
 window.API = "http://127.0.0.1:5000";
 
@@ -97,15 +100,29 @@ async function init() {
         }
         const qsEdital = window.editalAtivoId ? `?edital_id=${window.editalAtivoId}` : "";
 
-        // [CÓDIGO MODIFICADO] - Requisições agora respeitam o edital ativo
         // [CÓDIGO EXCLUÍDO]
-        // let [r1, r2, r3] = await Promise.all([fetch(`${API}/questoes`), fetch(`${API}/opcoes-dinamicas`), fetch(`${API}/flashcards`)]);
-        let [r1, r2, r3] = await Promise.all([
+        // let [r1, r2, r3] = await Promise.all([
+        //     fetch(`${API}/questoes${qsEdital}`),
+        //     fetch(`${API}/opcoes-dinamicas${qsEdital}`),
+        //     fetch(`${API}/flashcards${qsEdital}`),
+        //     fetch(`${API}/assuntos`)
+        // ]);
+        // db = await r1.json(); opcoes = await r2.json(); flashDb = await r3.json();
+
+        // [CÓDIGO MODIFICADO] - Captura r4 e preenche window.todosAssuntosDb
+        let [r1, r2, r3, r4] = await Promise.all([
             fetch(`${API}/questoes${qsEdital}`),
             fetch(`${API}/opcoes-dinamicas${qsEdital}`),
-            fetch(`${API}/flashcards${qsEdital}`)
+            fetch(`${API}/flashcards${qsEdital}`),
+            fetch(`${API}/assuntos`)
         ]);
-        db = await r1.json(); opcoes = await r2.json(); flashDb = await r3.json();
+        db = await r1.json();
+        opcoes = await r2.json();
+        flashDb = await r3.json();
+        // [CÓDIGO INSERIDO]
+        window.todosAssuntosDb = await r4.json();
+
+
         popSelGeral();
         altTipo('cad');
 
@@ -142,7 +159,16 @@ function popSelGeral() {
     });
 }
 
+// [CÓDIGO INSERIDO] - Monta o rótulo hierárquico "Pai > Filho"
+function labelAssuntoHierarquia(assuntoObj) {
+    if (!assuntoObj || !assuntoObj.parent_id) return assuntoObj ? assuntoObj.nome : "";
+    const pai = window.todosAssuntosDb.find(x => String(x.id) === String(assuntoObj.parent_id));
+    return pai ? `${pai.nome} > ${assuntoObj.nome}` : assuntoObj.nome;
+}
+
 function carregarAssuntos(prefixo, disciplinaManual = null) {
+
+
     let idDisc = (prefixo === 'fc-estudo') ? 'fc-estudo-disc' : `${prefixo}-disciplina`;
     let elDisc = el(idDisc);
     let disc = disciplinaManual || (elDisc ? elDisc.value : "");
@@ -357,8 +383,14 @@ function renderListaTextos() {
 
     const filtrados = cacheTextos.filter(t => {
         const id = String(t.id || "").toLowerCase();
-        const titulo = String(t.titulo || "").toLowerCase();
-        const conteudo = String(t.conteudo || "").toLowerCase();
+         
+        // [CÓDIGO EXCLUÍDO]
+        // const titulo = String(t.titulo || "").toLowerCase();
+        // const conteudo = String(t.conteudo || "").toLowerCase();
+
+        // [CÓDIGO MODIFICADO] - Remove tags HTML antes de filtrar textos de apoio
+        const titulo = String(t.titulo || "").replace(/<[^>]+>/g, "").toLowerCase();
+        const conteudo = String(t.conteudo || "").replace(/<[^>]+>/g, "").toLowerCase();
 
         return id.includes(busca) || titulo.includes(busca) || conteudo.includes(busca);
     });
@@ -853,3 +885,85 @@ window.MathJax = {
         ignoreHtmlClass: 'mathjax-ignore' /* CÓDIGO INSERIDO: Instrução para o MathJax pular esta classe */
     }
 };
+
+// [CÓDIGO INSERIDO] - Componente reutilizável de Múltiplas Tags (Cadastro, Edição e Flashcards)
+function setTags(prefixo, ids = []) {
+    window.tagState[prefixo] = [...new Set((ids || []).map(Number).filter(Boolean))];
+    renderTags(prefixo);
+}
+
+function getTagsIds(prefixo) {
+    return window.tagState[prefixo] || [];
+}
+
+function removerTag(prefixo, id) {
+    window.tagState[prefixo] = (window.tagState[prefixo] || []).filter(x => x !== Number(id));
+    renderTags(prefixo);
+}
+
+function renderTags(prefixo) {
+    const container = el(`${prefixo}-tags-chips`);
+    if (!container) return;
+    const ids = window.tagState[prefixo] || [];
+
+    if (ids.length === 0) {
+        container.innerHTML = `<small style="color:#888;">Nenhuma tag adicionada</small>`;
+        return;
+    }
+
+    container.innerHTML = ids.map(id => {
+        const obj = window.todosAssuntosDb.find(a => a.id === id);
+        const label = obj ? labelAssuntoHierarquia(obj) : `ID ${id}`;
+        return `
+            <span style="display:inline-flex; align-items:center; gap:6px; background:var(--purple); color:#fff; padding:3px 9px; border-radius:14px; font-size:0.8rem;">
+                ${label}
+                <button type="button" onclick="removerTag('${prefixo}', ${id})" style="background:none; border:none; color:#fff; cursor:pointer; font-weight:bold; padding:0; line-height:1;">×</button>
+            </span>`;
+    }).join("");
+}
+
+async function adicionarTagInput(prefixo) {
+    const input = el(`${prefixo}-assunto`);
+    if (!input) return;
+    const raw = input.value.trim();
+    if (!raw) return;
+
+    // Permite digitar múltiplos assuntos separados por vírgula
+    const partes = raw.split(",").map(s => s.trim()).filter(Boolean);
+    const discInput = el(`${prefixo}-disciplina`);
+    const discNome = discInput ? discInput.value.trim() : "";
+
+    for (const nomeDigitado of partes) {
+        // Se veio "Pai > Filho", pega o nome do filho
+        const nomeLimpo = nomeDigitado.includes(">") ? nomeDigitado.split(">").pop().trim() : nomeDigitado;
+        let existente = window.todosAssuntosDb.find(a => normStr(a.nome) === normStr(nomeLimpo));
+
+        if (!existente) {
+            // Cria o assunto automaticamente no SQLite e vincula à disciplina se informada
+            let disciplinas_ids = [];
+            if (discNome) {
+                const rD = await fetch(`${API}/disciplinas`);
+                const discs = await rD.json();
+                const dObj = discs.find(d => normStr(d.nome) === normStr(discNome));
+                if (dObj) disciplinas_ids.push(dObj.id);
+            }
+            const res = await fetch(`${API}/assuntos`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ nome: nomeLimpo, parent_id: null, disciplinas_ids })
+            });
+            if (res.ok) {
+                const novo = await res.json();
+                existente = { id: novo.id, nome: nomeLimpo, parent_id: null, disciplinas_ids, disciplinas_nomes: discNome };
+                window.todosAssuntosDb.push(existente);
+            }
+        }
+
+        if (existente && !window.tagState[prefixo].includes(existente.id)) {
+            window.tagState[prefixo].push(existente.id);
+        }
+    }
+
+    input.value = "";
+    renderTags(prefixo);
+}

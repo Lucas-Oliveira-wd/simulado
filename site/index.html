@@ -49,6 +49,8 @@
                 <button id="nav-cadastro" onclick="nav('cadastro')">Cadastrar</button>
                 <button id="nav-banco" onclick="nav('banco')">Banco</button>
                 <button id="nav-praticar" onclick="nav('praticar')">Praticar</button>
+                <!-- [CÓDIGO INSERIDO] - Botão da nova aba Resumos -->
+                <button id="nav-resumos" onclick="nav('resumos'); initResumos();">Resumos</button>
                 <button id="nav-flashcards" onclick="nav('flashcards')">Flashcards</button>
                 <button id="nav-caderno" onclick="nav('caderno')">Caderno</button>
                 <button id="nav-estatisticas" onclick="nav('estatisticas')">Estatísticas</button>
@@ -95,6 +97,7 @@
                 <label>Enunciado:</label><textarea id="cad-enunciado" class="input-com-toolbar" rows="4" required
                     onfocus="showToolbar(this)"></textarea>
                 <label>Imagem (Opcional):</label><input type="file" id="cad-imagem" accept="image/*">
+                <!-- [CÓDIGO INSERIDO] - Restaurado o grid de Banca, Instituição, Ano e Disciplina -->
                 <div class="filtro-grid">
                     <input type="text" id="cad-banca" list="lista-bancas" placeholder="Banca (Selecione ou Digite)"
                         required>
@@ -103,9 +106,31 @@
                     <input type="text" id="cad-disciplina" list="lista-disciplinas" placeholder="Disciplina" required
                         onchange="carregarAssuntos('cad')">
                 </div>
+                <!-- [CÓDIGO MODIFICADO] - Seletor de múltiplas tags de assunto -->
+                <!-- [CÓDIGO MODIFICADO] - Substituído o input simples pelo seletor de múltiplas tags -->
+                <!-- [CÓDIGO EXCLUÍDO]
                 <div class="filtro-grid">
                     <input type="text" id="cad-assunto" list="lista-assuntos"
                         placeholder="Assunto (Digite ou Selecione)" required>
+                    <select id="cad-dificuldade">
+                        <option>Fácil</option>
+                        <option selected>Médio</option>
+                        <option>Difícil</option>
+                    </select>
+                </div>
+                -->
+
+                <!-- [CÓDIGO INSERIDO] -->
+                <div class="filtro-grid">
+                    <div>
+                        <div style="display:flex; gap:6px;">
+                            <input type="text" id="cad-assunto" list="lista-assuntos"
+                                placeholder="Adicionar Assunto (Tag)..." style="flex:1;"
+                                onkeydown="if(event.key==='Enter'){event.preventDefault(); adicionarTagInput('cad');}">
+                            <button type="button" class="btn-padrao" onclick="adicionarTagInput('cad')">+ Tag</button>
+                        </div>
+                        <div id="cad-tags-chips" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;"></div>
+                    </div>
                     <select id="cad-dificuldade">
                         <option>Fácil</option>
                         <option selected>Médio</option>
@@ -208,7 +233,9 @@
                 </div>
 
                 <div class="filtro-grid" style="background:#f9f9f9;padding:10px;border-radius:6px">
-                    <input type="text" id="busca-texto" placeholder="Buscar..." onkeyup="filtrar()">
+                    <!-- [CÓDIGO MODIFICADO] - Indica que o campo aceita ID ou texto -->
+                    <!-- [CÓDIGO EXCLUÍDO] <input type="text" id="busca-texto" placeholder="Buscar..." onkeyup="filtrar()"> -->
+                    <input type="text" id="busca-texto" placeholder="Buscar por ID ou texto..." onkeyup="filtrar()">
                     <select id="busca-disciplina" onchange="carregarAssuntos('busca'); filtrar()"></select>
                     <select id="busca-assunto" onchange="filtrar()">
                         <option value="">Todos Assuntos</option>
@@ -228,6 +255,8 @@
                 <div style="overflow-x:auto">
                     <table id="tabela-questoes">
                         <thead>
+                            <!-- [CÓDIGO MODIFICADO] - Cabeçalhos clicáveis para ordenamento -->
+                            <!-- [CÓDIGO EXCLUÍDO]
                             <tr>
                                 <th width="40" onclick="ord('id')">ID</th>
                                 <th width="100">Inserção</th>
@@ -238,6 +267,20 @@
                                 <th>Enunciado</th>
                                 <th width="100">Assunto</th>
                                 <th width="50">Dif</th>
+                                <th width="40">Gab</th>
+                                <th width="60">Ações</th>
+                            </tr>
+                            -->
+                            <tr>
+                                <th width="40" onclick="ord('id')" style="cursor:pointer;">ID ↕</th>
+                                <th width="100" onclick="ord('data_insercao')" style="cursor:pointer;">Inserção ↕</th>
+                                <th width="90" onclick="ord('banca')" style="cursor:pointer;">Banca ↕</th>
+                                <th width="90" onclick="ord('instituicao')" style="cursor:pointer;">Inst. ↕</th>
+                                <th width="50" onclick="ord('ano')" style="cursor:pointer;">Ano ↕</th>
+                                <th width="100">Disc.</th>
+                                <th>Enunciado</th>
+                                <th width="100">Assunto</th>
+                                <th width="50" onclick="ord('dificuldade')" style="cursor:pointer;">Dif ↕</th>
                                 <th width="40">Gab</th>
                                 <th width="60">Ações</th>
                             </tr>
@@ -341,6 +384,81 @@
         </div>
     </section>
 
+    <!-- [CÓDIGO INSERIDO] - Nova seção de Resumos com barra lateral, ordenamento e níveis -->
+    <section id="secao-resumos" class="secao" style="display:none;">
+        <div class="container">
+            <div class="flex" style="justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
+                <h2 style="margin:0;">📚 Resumos</h2>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="btn-acao" style="width:auto; background:#3498db; margin:0;" onclick="toggleModoResumo('leitura')">📖 Leitura</button>
+                    <button class="btn-acao" style="width:auto; background:#27ae60; margin:0;" onclick="abrirNovoResumo()">+ Novo Resumo</button>
+                    <button class="btn-acao" style="width:auto; background:var(--purple); margin:0;" onclick="imprimirResumosFiltrados()">🖨️ PDF</button>
+                </div>
+            </div>
+
+            <!-- MODO LEITURA (BARRA LATERAL + PAINEL EXPANSÍVEL) -->
+            <div id="res-modo-leitura">
+                <div class="res-layout">
+                    <!-- Barra Lateral -->
+                    <aside class="res-sidebar">
+                        <input type="text" id="res-busca" placeholder="Buscar resumo..." oninput="renderSidebarResumos()" style="width:100%; margin-bottom:8px;">
+                        <select id="res-filtro-disc" onchange="renderSidebarResumos()" style="width:100%; margin-bottom:8px;">
+                            <option value="">Todas Disciplinas</option>
+                        </select>
+                        <select id="res-ordenacao" onchange="renderSidebarResumos()" style="width:100%; margin-bottom:10px;">
+                            <option value="assunto">Ordenar: Assunto (A-Z)</option>
+                            <option value="alfabetica">Ordenar: Título (A-Z)</option>
+                            <option value="data_desc">Ordenar: Mais Recentes</option>
+                            <option value="data_asc">Ordenar: Mais Antigos</option>
+                            <option value="leituras_asc">Ordenar: Menos Lidos</option>
+                            <option value="leituras_desc">Ordenar: Mais Lidos</option>
+                        </select>
+                        <div id="res-contador-lista" style="font-size:0.8rem; color:#777; margin-bottom:6px;"></div>
+                        <div id="res-sidebar-lista" class="res-sidebar-lista"></div>
+                    </aside>
+
+                    <!-- Área Principal de Leitura -->
+                    <main class="res-main" id="res-painel-leitura">
+                        <div style="text-align:center; color:#888; padding:60px 20px;">
+                            Selecione um resumo na barra lateral para visualizar.
+                        </div>
+                    </main>
+                </div>
+            </div>
+
+            <!-- MODO EDITOR (CRIAR / EDITAR RESUMO) -->
+            <div id="res-modo-editor" style="display:none;">
+                <div class="card" style="padding:20px; border:1px solid #ddd; border-radius:8px;">
+                    <h3 id="res-titulo-form" style="margin-top:0;">Novo Resumo</h3>
+                    <form id="res-form">
+                        <input type="hidden" id="res-id">
+                        <label>Disciplina:</label>
+                        <input type="text" id="res-disciplina" list="lista-disciplinas" required onchange="carregarAssuntos('res')">
+
+                        <label style="display:block; margin-top:10px;">Assuntos (Tags):</label>
+                        <div style="display:flex; gap:6px;">
+                            <input type="text" id="res-assunto" list="lista-assuntos" placeholder="Adicionar Assunto..." style="flex:1;"
+                                onkeydown="if(event.key==='Enter'){event.preventDefault(); adicionarTagInput('res');}">
+                            <button type="button" class="btn-padrao" onclick="adicionarTagInput('res')">+ Tag</button>
+                        </div>
+                        <div id="res-tags-chips" style="display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 10px;"></div>
+
+                        <label>Título / Tópico Principal:</label>
+                        <textarea id="res-frente" rows="2" class="input-com-toolbar" required onfocus="showToolbar(this)"></textarea>
+
+                        <label>Conteúdo do Resumo (Use listas aninhadas para os níveis 1, 2 e 3):</label>
+                        <textarea id="res-verso" rows="12" class="input-com-toolbar" required onfocus="showToolbar(this)"></textarea>
+
+                        <div style="display:flex; gap:10px; margin-top:15px;">
+                            <button type="submit" class="btn-acao" style="width:auto; background:#27ae60;">Salvar Resumo</button>
+                            <button type="button" class="btn-acao" style="width:auto; background:#95a5a6;" onclick="toggleModoResumo('leitura')">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <section id="secao-flashcards" class="secao">
         <div class="container">
             <div class="flex" style="margin-bottom: 20px;">
@@ -362,7 +480,19 @@
                         <form id="fc-form"><input type="hidden" id="fc-id">
                             <label>Disciplina:</label><input type="text" id="fc-disciplina" list="lista-disciplinas"
                                 required onchange="carregarAssuntos('fc')">
-                            <label>Assunto:</label><input type="text" id="fc-assunto" list="lista-assuntos" required>
+                                <!-- [CÓDIGO MODIFICADO] - Substituído o input simples pelo seletor de múltiplas tags -->
+                                <!-- [CÓDIGO EXCLUÍDO]
+                                <label>Assunto:</label><input type="text" id="fc-assunto" list="lista-assuntos" required>
+                                -->
+
+                                <!-- [CÓDIGO INSERIDO] -->
+                                <label>Assuntos (Tags):</label>
+                                <div style="display:flex; gap:6px;">
+                                    <input type="text" id="fc-assunto" list="lista-assuntos" placeholder="Adicionar Assunto..." style="flex:1;"
+                                        onkeydown="if(event.key==='Enter'){event.preventDefault(); adicionarTagInput('fc');}">
+                                    <button type="button" class="btn-padrao" onclick="adicionarTagInput('fc')">+ Tag</button>
+                                </div>
+                                <div id="fc-tags-chips" style="display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 10px;"></div>
                             <label>Frente (Pergunta):</label><textarea id="fc-frente" rows="3" class="input-com-toolbar"
                                 required onfocus="showToolbar(this)"></textarea><label>Verso
                                 (Resposta):</label><textarea id="fc-verso" rows="4" class="input-com-toolbar" required
@@ -684,8 +814,29 @@
                     <input type="text" id="edit-disciplina" list="lista-disciplinas" placeholder="Disciplina"
                         onchange="carregarAssuntos('edit')">
                 </div>
+                <!-- [CÓDIGO MODIFICADO] - Substituído o input simples pelo seletor de múltiplas tags -->
+                <!-- [CÓDIGO EXCLUÍDO]
                 <div class="filtro-grid">
                     <input type="text" id="edit-assunto" list="lista-assuntos" placeholder="Assunto">
+                    <select id="edit-dificuldade">
+                        <option>Fácil</option>
+                        <option>Médio</option>
+                        <option>Difícil</option>
+                    </select>
+                </div>
+                -->
+
+                <!-- [CÓDIGO INSERIDO] -->
+                <div class="filtro-grid">
+                    <div>
+                        <div style="display:flex; gap:6px;">
+                            <input type="text" id="edit-assunto" list="lista-assuntos"
+                                placeholder="Adicionar Assunto (Tag)..." style="flex:1;"
+                                onkeydown="if(event.key==='Enter'){event.preventDefault(); adicionarTagInput('edit');}">
+                            <button type="button" class="btn-padrao" onclick="adicionarTagInput('edit')">+ Tag</button>
+                        </div>
+                        <div id="edit-tags-chips" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;"></div>
+                    </div>
                     <select id="edit-dificuldade">
                         <option>Fácil</option>
                         <option>Médio</option>
@@ -788,6 +939,8 @@
     <script src="assets/js/cadastro.js"></script>
     <script src="assets/js/banco.js"></script>
     <script src="assets/js/praticar.js"></script>
+    <!-- [CÓDIGO INSERIDO] - Script da nova aba Resumos -->
+    <script src="assets/js/resumos.js"></script>
     <script src="assets/js/flashcards.js"></script>
     <script src="assets/js/caderno.js"></script>
     <script src="assets/js/estatisticas.js"></script>
