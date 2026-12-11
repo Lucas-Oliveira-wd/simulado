@@ -73,6 +73,10 @@
         <button onmousedown="event.preventDefault(); fmtListUlt('ul')" title="Lista com Marcadores" style="font-size: 1.2rem;">•</button>
         <button onmousedown="event.preventDefault(); fmtListUlt('ol')" title="Lista Numerada" style="font-size: 0.9rem;">123</button>
         <button onmousedown="event.preventDefault(); repararTextoSmart()" title="Ajustar Quebras de PDF">✨</button>
+        <!-- [CÓDIGO INSERIDO] - Inserção de imagem inline e alternância para modo código -->
+        <button onmousedown="event.preventDefault(); abrirSeletorImagemInline()" title="Inserir Imagem (ou use Ctrl+V)">🖼️</button>
+        <button onmousedown="event.preventDefault(); toggleModoCodigoEditor()" title="Ver/Editar HTML bruto">&lt;/&gt;</button>
+        <input type="file" id="inline-img-picker" accept="image/*" style="display:none" onchange="handleSeletorImagemInline(this)">
     </div>
 
     <datalist id="lista-bancas"></datalist>
@@ -515,10 +519,26 @@
                     <button class="btn-acao" style="margin:5px 0" onclick="iniciarEstudoFC()">Iniciar Revisão</button>
                     -->
                     
-                    <!-- [CÓDIGO MODIFICADO] - Adição do botão de Gerar PDF / Imprimir lado a lado com o Iniciar Revisão -->
+                    <!-- [CÓDIGO INSERIDO] - Seletor dos 3 modos de revisão de Flashcards -->
+                    <select id="fc-tipo-modo" onchange="el('fc-dir-comp-wrap').style.display = this.value === 'comparacao' ? 'flex' : 'none'">
+                        <option value="carrossel">🎠 Modo Carrossel (Fila / Descartar)</option>
+                        <option value="comparacao">⌨️ Comparação (Digitação)</option>
+                        <option value="ligacao">🔗 Ligação (Título × Conteúdo)</option>
+                    </select>
+
+                    <!-- [CÓDIGO INSERIDO] - Direção da digitação no modo Comparação -->
+                    <div id="fc-dir-comp-wrap" style="display:none; align-items:center; gap:8px;">
+                        <select id="fc-dir-comp">
+                            <option value="verso_frente">Ver Verso → Digitar Frente</option>
+                            <option value="frente_verso">Ver Frente → Digitar Verso</option>
+                        </select>
+                    </div>
+
                     <div style="display: flex; gap: 10px; width: 100%; margin-top: 10px;">
                         <button class="btn-acao" style="margin:5px 0; flex: 1;" onclick="iniciarEstudoFC()">Iniciar Revisão</button>
+                        <!-- [CÓDIGO EXCLUÍDO]
                         <button class="btn-acao" style="margin:5px 0; flex: 1; background: var(--purple);" onclick="imprimirResumoFC()">🖨️ Gerar PDF / Imprimir</button>
+                        -->
                     </div>
                 </div>
                 <div id="fc-area-jogo" style="display:none; text-align:center">

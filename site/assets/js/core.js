@@ -47,8 +47,26 @@ const nav = n => {
 const showLoader = (txt) => { el("loader-msg").innerText = txt; el("loader-overlay").style.display = "flex"; }
 const hideLoader = () => { el("loader-overlay").style.display = "none"; }
 
+// [CÓDIGO MODIFICADO] - Aplica formatação visual no editor rico ou tags em inputs simples
 const fmt = (elem, t) => {
-    let c = typeof elem === 'string' ? el(elem) : elem; if (!c) return;
+    let c = typeof elem === 'string' ? el(elem) : elem;
+    if (!c) return;
+
+    if (c.classList && c.classList.contains('rich-editor-box')) {
+        c.focus();
+        const mapaCmd = { b: 'bold', i: 'italic', u: 'underline', sub: 'subscript', sup: 'superscript' };
+        if (mapaCmd[t]) {
+            document.execCommand(mapaCmd[t], false, null);
+        } else if (t === 'mark') {
+            const sel = window.getSelection();
+            if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+                document.execCommand('insertHTML', false, `<mark>${sel.toString()}</mark>`);
+            }
+        }
+        sincronizarEditorParaTextarea(c);
+        return;
+    }
+
     let s = c.selectionStart, e = c.selectionEnd;
     c.value = c.value.substring(0, s) + `<${t}>` + c.value.substring(s, e) + `</${t}>` + c.value.substring(e);
 };
@@ -69,8 +87,10 @@ function showToolbar(elem) {
     tb.style.left = (rect.left + scrollLeft) + 'px';
     tb.style.display = 'flex';
 }
+
+// [CÓDIGO MODIFICADO] - Mantém a toolbar aberta ao clicar dentro do editor rico
 document.addEventListener('click', function (e) {
-    if (!e.target.closest('input') && !e.target.closest('textarea') && !e.target.closest('.floating-toolbar')) {
+    if (!e.target.closest('input') && !e.target.closest('textarea') && !e.target.closest('.rich-editor-box') && !e.target.closest('.floating-toolbar')) {
         el('floating-toolbar').style.display = 'none';
     }
 });
@@ -252,6 +272,8 @@ window.onscroll = function () {
 // MODIFICADO: Atualização do onload para inicializar as áreas específicas
 window.onload = async () => {
     await init();
+    // [CÓDIGO INSERIDO] - Converte textareas .input-com-toolbar em editores visuais
+    initRichEditors();
     nav('cadastro');
     headerOffset = el('secao-cadastro').offsetTop;
     
@@ -262,35 +284,33 @@ window.onload = async () => {
     // EXCLUÍDO: setupDragDrop(); 
 };
 
+// [CÓDIGO MODIFICADO] - Cria listas visuais no editor rico ou tags <ul>/<ol> em inputs simples
 const fmtList = (elem, type) => {
     let c = typeof elem === 'string' ? el(elem) : elem;
     if (!c) return;
 
+    if (c.classList && c.classList.contains('rich-editor-box')) {
+        c.focus();
+        document.execCommand(type === 'ol' ? 'insertOrderedList' : 'insertUnorderedList', false, null);
+        sincronizarEditorParaTextarea(c);
+        return;
+    }
+
     let s = c.selectionStart;
     let e = c.selectionEnd;
     let sel = c.value.substring(s, e);
-
-    // Se não tiver nada selecionado, aborta
     if (!sel.trim()) return;
 
-    // 1. Identifica as quebras de linha originais (Enter)
-    // O split('\n') separa exatamente onde o usuário deu Enter.
     let linhas = sel.split('\n');
-
-    // 2. Transforma cada linha em um <li>, mantendo a formatação visual
     let itensLista = linhas
         .map(linha => {
             let textoLimpo = linha.trim();
-            // Se a linha tiver texto, encapsula em <li>. Se for linha em branco, ignora.
-            return textoLimpo ? `\t<li>${textoLimpo}</li>` : ''; 
+            return textoLimpo ? `\t<li>${textoLimpo}</li>` : '';
         })
-        .filter(item => item !== '') // Remove as linhas vazias do array
-        .join('\n'); // Junta tudo colocando uma quebra de linha visual entre os <li>
+        .filter(item => item !== '')
+        .join('\n');
 
-    // 3. Monta o bloco final com quebras de linha para ficar legível no input
     let resultado = `<${type}>\n${itensLista}\n</${type}>`;
-
-    // 4. Substitui a seleção pelo código formatado
     c.value = c.value.substring(0, s) + resultado + c.value.substring(e);
 };
 
@@ -966,4 +986,192 @@ async function adicionarTagInput(prefixo) {
 
     input.value = "";
     renderTags(prefixo);
+};
+
+
+// [CÓDIGO INSERIDO] - Motor de Editor Rico (WYSIWYG) e Imagens Inline (Múltiplas Camadas)
+(function injetarEstilosRichEditor() {
+    if (document.getElementById("style-rich-editor")) return;
+    const st = document.createElement("style");
+    st.id = "style-rich-editor";
+    st.textContent = `
+        .rich-editor-box {
+            width: 100%;
+            min-height: 90px;
+            max-height: 450px;
+            overflow-y: auto;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background: var(--bg-card, #fff);
+            color: var(--text, #222);
+            line-height: 1.55;
+            font-family: inherit;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+            margin-bottom: 10px;
+            white-space: pre-wrap;
+        }
+        .rich-editor-box:focus {
+            outline: none;
+            border-color: var(--primary, #27ae60);
+            box-shadow: 0 0 0 2px rgba(39, 174, 96, 0.15);
+        }
+        .rich-editor-box img.img-inline {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 10px 0;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+        }
+    `;
+    document.head.appendChild(st);
+})();
+
+function sincronizarEditorParaTextarea(editorDiv) {
+    const ta = editorDiv._linkedTextarea;
+    if (!ta) return;
+    const htmlLimpo = editorDiv.innerHTML.trim();
+    // Usa o setter nativo para evitar loop recursivo
+    const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+    nativeSetter.call(ta, htmlLimpo === '<br>' ? '' : htmlLimpo);
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
 }
+
+function initRichEditors() {
+    const textareas = document.querySelectorAll('textarea.input-com-toolbar');
+    const nativeDesc = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value');
+
+    textareas.forEach(ta => {
+        if (ta.dataset.richInit === "1") return;
+        ta.dataset.richInit = "1";
+
+        const editor = document.createElement('div');
+        editor.className = 'rich-editor-box';
+        editor.contentEditable = 'true';
+        editor.dataset.modoCodigo = '0';
+        editor._linkedTextarea = ta;
+        ta._linkedEditor = editor;
+
+        // Altura proporcional às rows originais do textarea
+        const rows = parseInt(ta.getAttribute('rows') || '4', 10);
+        editor.style.minHeight = Math.max(80, Math.min(rows * 22, 320)) + 'px';
+        editor.innerHTML = ta.value || '';
+
+        ta.style.display = 'none';
+        ta.parentNode.insertBefore(editor, ta.nextSibling);
+
+        editor.addEventListener('focus', () => showToolbar(editor));
+        editor.addEventListener('input', () => sincronizarEditorParaTextarea(editor));
+
+        // Colar imagem diretamente com Ctrl+V
+        editor.addEventListener('paste', async (e) => {
+            const items = (e.clipboardData || window.clipboardData)?.items;
+            if (!items) return;
+            for (const item of items) {
+                if (item.type && item.type.startsWith('image/')) {
+                    e.preventDefault();
+                    const file = item.getAsFile();
+                    if (file) await uploadEInserirImagemInline(file, editor);
+                    return;
+                }
+            }
+        });
+
+        // Sincroniza quando qualquer script faz el('...').value = novoTexto
+        Object.defineProperty(ta, 'value', {
+            get() {
+                return nativeDesc.get.call(this);
+            },
+            set(val) {
+                nativeDesc.set.call(this, val);
+                if (this._linkedEditor && this._linkedEditor.dataset.modoCodigo === '0') {
+                    this._linkedEditor.innerHTML = val || '';
+                }
+            }
+        });
+
+        // Limpa o editor visual quando o formulário dá reset()
+        if (ta.form && !ta.form.dataset.richResetBound) {
+            ta.form.dataset.richResetBound = "1";
+            ta.form.addEventListener('reset', () => {
+                setTimeout(() => {
+                    ta.form.querySelectorAll('textarea.input-com-toolbar').forEach(t => {
+                        if (t._linkedEditor) t._linkedEditor.innerHTML = '';
+                    });
+                }, 0);
+            });
+        }
+    });
+}
+
+function abrirSeletorImagemInline() {
+    if (!foco) return alert("Clique dentro de um campo de texto primeiro.");
+    const picker = el("inline-img-picker");
+    if (picker) {
+        picker.value = "";
+        picker.click();
+    }
+}
+
+async function handleSeletorImagemInline(input) {
+    if (!input.files || !input.files.length) return;
+    const alvo = foco;
+    await uploadEInserirImagemInline(input.files[0], alvo);
+}
+
+async function uploadEInserirImagemInline(file, alvo) {
+    const fd = new FormData();
+    fd.append('file', file);
+
+    try {
+        showLoader("A enviar imagem...");
+        const resp = await fetch(`${API}/upload-img-inline`, { method: 'POST', body: fd });
+        const data = await resp.json();
+        hideLoader();
+
+        if (!resp.ok || !data.url) {
+            return alert(data.erro || "Erro ao enviar imagem.");
+        }
+
+        const imgHtml = `<p><img src="${API}${data.url}" class="img-inline" alt="Imagem"></p><p><br></p>`;
+
+        if (alvo && alvo.classList && alvo.classList.contains('rich-editor-box')) {
+            alvo.focus();
+            document.execCommand('insertHTML', false, imgHtml);
+            sincronizarEditorParaTextarea(alvo);
+        } else if (alvo && typeof alvo.value === 'string') {
+            const s = alvo.selectionStart || alvo.value.length;
+            alvo.value = alvo.value.substring(0, s) + imgHtml + alvo.value.substring(s);
+            alvo.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+    } catch (e) {
+        hideLoader();
+        console.error("Erro no upload inline:", e);
+        alert("Falha na ligação ao enviar a imagem.");
+    }
+}
+
+function toggleModoCodigoEditor() {
+    if (!foco) return;
+    if (foco.classList && foco.classList.contains('rich-editor-box')) {
+        const ta = foco._linkedTextarea;
+        if (!ta) return;
+        sincronizarEditorParaTextarea(foco);
+        foco.dataset.modoCodigo = '1';
+        foco.style.display = 'none';
+        ta.style.display = 'block';
+        ta.focus();
+        showToolbar(ta);
+    } else if (foco._linkedEditor) {
+        const ed = foco._linkedEditor;
+        ed.innerHTML = foco.value || '';
+        ed.dataset.modoCodigo = '0';
+        foco.style.display = 'none';
+        ed.style.display = 'block';
+        ed.focus();
+        showToolbar(ed);
+    }
+}
+

@@ -70,6 +70,9 @@ inicializar_banco()
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_DIR = os.path.join(BASE_DIR, "../banco_de_dados")
 UPLOAD_FOLDER = os.path.join(DB_DIR, "img", "q_img")
+# [CÓDIGO INSERIDO] - Pasta dedicada para imagens inseridas no meio de textos, comentários, resumos e flashcards
+INLINE_IMG_FOLDER = os.path.join(DB_DIR, "img", "inline")
+os.makedirs(INLINE_IMG_FOLDER, exist_ok=True)
 ARQ_CONFIG = os.path.join(DB_DIR, "config_sistema.json")
 # [CÓDIGO INSERIDO] - Arquivo para salvar o plano de estudos montado
 ARQ_PLANO = os.path.join(DB_DIR, "plano_estudos.json")
@@ -1338,6 +1341,27 @@ def listar_historico():
 
 
 @app.route('/img/q_img/<filename>')
+
+# [CÓDIGO INSERIDO] - Servir e receber upload de imagens inline
+@app.route('/img/inline/<filename>')
+def serve_inline_image(filename):
+    return send_from_directory(INLINE_IMG_FOLDER, filename)
+
+
+@app.route('/upload-img-inline', methods=['POST'])
+def upload_img_inline():
+    arq = request.files.get('file')
+    if not arq or not arq.filename:
+        return jsonify({"erro": "Nenhuma imagem enviada"}), 400
+
+    ext = arq.filename.rsplit('.', 1)[-1].lower() if '.' in arq.filename else 'png'
+    if ext not in ('png', 'jpg', 'jpeg', 'gif', 'webp'):
+        ext = 'png'
+
+    nome_img = f"{uuid.uuid4()}.{ext}"
+    arq.save(os.path.join(INLINE_IMG_FOLDER, nome_img))
+    return jsonify({"url": f"/img/inline/{nome_img}", "filename": nome_img}), 201
+
 def serve_image(filename): return send_from_directory(UPLOAD_FOLDER, filename)
 
 

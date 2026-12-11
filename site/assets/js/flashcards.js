@@ -59,12 +59,20 @@ async function delFC(id) {
     renderListaFC();
   }
 }
+// [CÓDIGO MODIFICADO] - Salva Flashcard com suporte a múltiplas tags e edital ativo
 el("fc-form").onsubmit = async (e) => {
   e.preventDefault();
+  if (typeof adicionarTagInput === "function" && el("fc-assunto").value.trim()) {
+    await adicionarTagInput("fc");
+  }
+  const tagsIds = typeof getTagsIds === "function" ? getTagsIds("fc") : [];
+
   let obj = {
-    id: el("fc-id").value,
+    id: el("fc-id").value || undefined,
     disciplina: el("fc-disciplina").value,
     assunto: el("fc-assunto").value,
+    assuntos_ids: tagsIds,
+    edital_id: window.editalAtivoId || "",
     frente: el("fc-frente").value,
     verso: el("fc-verso").value,
   };
@@ -74,36 +82,319 @@ el("fc-form").onsubmit = async (e) => {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(obj),
   });
-  flashDb = await (await fetch(`${API}/flashcards?t=${Date.now()}`)).json();
+  const editalParam = window.editalAtivoId ? `&edital_id=${window.editalAtivoId}` : "";
+  flashDb = await (await fetch(`${API}/flashcards?t=${Date.now()}${editalParam}`)).json();
   limparFormFC();
+  if (typeof setTagsChips === "function") setTagsChips("fc", []);
   renderListaFC();
-  alert("Salvo!");
-  init();
+  alert("Flashcard salvo!");
 };
 
+
+// [CÓDIGO INSERIDO] - Estado dos novos modos de revisão
+let fcModoAtual = "carrossel";
+let fcFila = [];
+let fcCompIdx = 0;
+let fcCompAcertos = 0;
+let fcLigEstado = { pares: [], selEsq: null, selDir: null, acertados: new Set(), erros: 0 };
+
+// [CÓDIGO MODIFICADO] - Inicia o modo selecionado (Carrossel, Comparação ou Ligação)
 function iniciarEstudoFC() {
   let disc = el("fc-estudo-disc").value;
-  // Captura os assuntos selecionados nos checkboxes múltiplos
   const assuntosMarcados = Array.from(document.querySelectorAll(".chk-fc-assunto-filtro:checked"))
                                 .map(chk => normStr(chk.value));
 
-  // Filtragem inteligente
   flashPool = flashDb.filter((f) => {
       const matchDisc = (disc === "" || normStr(f.disciplina) === normStr(disc));
-      // Se nenhum assunto estiver marcado, considera todos. Se houver marcados, filtra.
       const matchAssunto = (assuntosMarcados.length === 0 || assuntosMarcados.includes(normStr(f.assunto)));
-      
       return matchDisc && matchAssunto;
   });
-  if (flashPool.length === 0) return alert("Nenhum cartão encontrado.");
-  flashPool = flashPool.sort(() => 0.5 - Math.random());
 
-  // Mostra a área
+  if (flashPool.length === 0) return alert("Nenhum flashcard encontrado. Cadastre alguns na aba 'Gerenciar'.");
+
+  flashPool = flashPool.sort(() => 0.5 - Math.random());
+  fcModoAtual = el("fc-tipo-modo")?.value || "carrossel";
   el("fc-area-jogo").style.display = "block";
 
-  // Renderiza a Grade
-  renderGrid();
+  if (fcModoAtual === "carrossel") {
+      fcFila = [...flashPool];
+      renderCarrosselFC();
+  } else if (fcModoAtual === "comparacao") {
+      fcCompIdx = 0;
+      fcCompAcertos = 0;
+      renderComparacaoFC();
+  } else if (fcModoAtual === "ligacao") {
+      iniciarLigacaoFC();
+  }
+}
 
+// ==========================================
+// MODO 1: CARROSSEL (FINAL DE FILA / DESCARTAR)
+// ==========================================
+// [CÓDIGO INSERIDO]
+function renderCarrosselFC() {
+  const container = el("fc-area-jogo");
+  if (fcFila.length === 0) {
+      container.innerHTML = `
+          <div class="card" style="padding:30px; max-width:500px; margin:20px auto; text-align:center;">
+              <h3>🎉 Sessão de Carrossel Concluída!</h3>
+              <p>Todos os cartões foram descartados da fila.</p>
+              <button class="btn-acao" style="width:auto;" onclick="el('fc-area-jogo').style.display='none'">Voltar</button>
+          </div>`;
+      return;
+  }
+
+  const c = fcFila[0];
+  const frente = renderMarkup(c.frente);
+  const verso = renderMarkup(c.verso);
+
+  container.innerHTML = `
+      <h3 style="margin-bottom:15px;">🎠 Restam ${fcFila.length} cartão(ões) na fila</h3>
+      <div class="flip-card-container" id="card-carrossel" onclick="this.classList.toggle('virado')" style="margin:0 auto 20px;">
+          <div class="flip-card-inner">
+              <div class="flip-card-front">
+                  <span class="fc-tag">${c.disciplina || "Geral"} > ${c.assunto || "Geral"}</span>
+                  <div class="fc-front-content">${frente}</div>
+                  <span style="font-size:0.8rem; color:#999; margin-top:20px;">(Clique para virar)</span>
+              </div>
+              <div class="flip-card-back">
+                  <div style="font-size:0.85em; opacity:0.7; border-bottom:1px dashed #ccc; padding-bottom:8px; margin-bottom:10px; font-style:italic;">
+                      ${frente}
+                  </div>
+                  <div class="fc-back-content">${verso}</div>
+              </div>
+          </div>
+      </div>
+      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+          <button class="btn-acao" style="background:#f39c12; width:auto;" onclick="carrosselFinalFila()">🔁 Final de Fila</button>
+          <button class="btn-acao" style="background:#27ae60; width:auto;" onclick="carrosselDescartar()">✅ Descartar da Sessão</button>
+      </div>
+  `;
+  renderizarMath();
+}
+
+function carrosselFinalFila() {
+  if (fcFila.length > 1) {
+      const atual = fcFila.shift();
+      fcFila.push(atual);
+  }
+  renderCarrosselFC();
+}
+
+function carrosselDescartar() {
+  fcFila.shift();
+  renderCarrosselFC();
+}
+
+// ==========================================
+// MODO 2: COMPARAÇÃO PAR-A-PAR (DIGITAÇÃO FLEXÍVEL)
+// ==========================================
+// [CÓDIGO INSERIDO] - Normalização e distância de Levenshtein para tolerância de escrita
+function _normComp(str) {
+  return String(str || "")
+      .replace(/<[^>]+>/g, " ")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^\w\s]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+}
+
+function _similaridadeTexto(a, b) {
+  const s1 = _normComp(a), s2 = _normComp(b);
+  if (!s1 && !s2) return 1;
+  if (!s1 || !s2) return 0;
+  if (s1 === s2) return 1;
+
+  const m = s1.length, n = s2.length;
+  const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+
+  for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+          const cost = s1[i - 1] === s2[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      }
+  }
+  return 1 - dp[m][n] / Math.max(m, n);
+}
+
+function renderComparacaoFC() {
+  const container = el("fc-area-jogo");
+  if (fcCompIdx >= flashPool.length) {
+      const perc = ((fcCompAcertos / flashPool.length) * 100).toFixed(0);
+      container.innerHTML = `
+          <div class="card" style="padding:30px; max-width:500px; margin:20px auto; text-align:center;">
+              <h3>⌨️ Comparação Concluída!</h3>
+              <p style="font-size:1.2rem;">Acertos: <b>${fcCompAcertos} / ${flashPool.length}</b> (${perc}%)</p>
+              <button class="btn-acao" style="width:auto;" onclick="el('fc-area-jogo').style.display='none'">Voltar</button>
+          </div>`;
+      return;
+  }
+
+  const c = flashPool[fcCompIdx];
+  const dir = el("fc-dir-comp")?.value || "verso_frente";
+  const exibido = dir === "verso_frente" ? c.verso : c.frente;
+  const labelAlvo = dir === "verso_frente" ? "Digite a Frente (Título/Termo):" : "Digite o Verso (Resposta):";
+
+  container.innerHTML = `
+      <div class="card" style="max-width:700px; margin:0 auto; padding:20px; text-align:left;">
+          <div style="display:flex; justify-content:space-between; font-size:0.85rem; color:var(--sec); margin-bottom:10px;">
+              <span><b>${c.disciplina || "Geral"} > ${c.assunto || "Geral"}</b></span>
+              <span>Cartão ${fcCompIdx + 1} de ${flashPool.length}</span>
+          </div>
+          <div style="padding:15px; background:rgba(0,0,0,0.03); border-left:4px solid var(--purple); border-radius:4px; margin-bottom:15px;">
+              ${renderMarkup(exibido)}
+          </div>
+          <label style="font-weight:bold; display:block; margin-bottom:6px;">${labelAlvo}</label>
+          <textarea id="fc-comp-input" rows="3" style="width:100%; padding:10px;" placeholder="Digite sua resposta..."></textarea>
+          <div style="margin-top:12px; display:flex; gap:10px;">
+              <button id="btn-comp-validar" class="btn-acao" style="width:auto; margin:0;" onclick="validarComparacaoFC()">Verificar</button>
+              <button id="btn-comp-prox" class="btn-acao" style="width:auto; margin:0; display:none; background:#3498db;" onclick="fcCompIdx++; renderComparacaoFC();">Próximo ➡</button>
+          </div>
+          <div id="fc-comp-feedback" style="margin-top:15px; display:none;"></div>
+      </div>
+  `;
+  renderizarMath();
+  el("fc-comp-input")?.focus();
+}
+
+function validarComparacaoFC() {
+  const digitado = el("fc-comp-input").value.trim();
+  if (!digitado) return alert("Digite uma resposta para verificar.");
+
+  const c = flashPool[fcCompIdx];
+  const dir = el("fc-dir-comp")?.value || "verso_frente";
+  const esperado = dir === "verso_frente" ? c.frente : c.verso;
+
+  const sim = _similaridadeTexto(digitado, esperado);
+  const acertou = sim >= 0.75; // 75% de similaridade já aceita pequenas variações
+
+  if (acertou) fcCompAcertos++;
+
+  // Salva no histórico de acertos/erros do flashcard
+  c[acertou ? "acertos" : "erros"] = (c[acertou ? "acertos" : "erros"] || 0) + 1;
+  fetch(`${API}/flashcards`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(c),
+  }).catch(() => {});
+
+  const fb = el("fc-comp-feedback");
+  fb.style.display = "block";
+  fb.style.padding = "12px";
+  fb.style.borderRadius = "6px";
+  fb.style.background = acertou ? "rgba(39, 174, 96, 0.15)" : "rgba(231, 76, 60, 0.15)";
+  fb.style.borderLeft = `4px solid ${acertou ? "#27ae60" : "#e74c3c"}`;
+  fb.innerHTML = `
+      <div style="font-weight:bold; margin-bottom:6px;">
+          ${acertou ? "✅ Correto!" : "❌ Incorreto"} (Similaridade: ${(sim * 100).toFixed(0)}%)
+      </div>
+      <div><b>Gabarito esperado:</b> ${renderMarkup(esperado)}</div>
+  `;
+
+  el("fc-comp-input").disabled = true;
+  el("btn-comp-validar").style.display = "none";
+  el("btn-comp-prox").style.display = "inline-block";
+  renderizarMath();
+}
+
+// ==========================================
+// MODO 3: LIGAÇÃO (TÍTULO × CONTEÚDO)
+// ==========================================
+// [CÓDIGO INSERIDO]
+function iniciarLigacaoFC() {
+  const lote = flashPool.slice(0, 6); // Até 6 pares por rodada para manter a tela limpa
+  fcLigEstado = {
+      pares: lote,
+      esq: [...lote].sort(() => 0.5 - Math.random()),
+      dir: [...lote].sort(() => 0.5 - Math.random()),
+      selEsq: null,
+      selDir: null,
+      acertados: new Set(),
+      erros: 0
+  };
+  renderLigacaoFC();
+}
+
+function renderLigacaoFC() {
+  const container = el("fc-area-jogo");
+  const { esq, dir, selEsq, selDir, acertados, erros, pares } = fcLigEstado;
+
+  if (acertados.size === pares.length) {
+      container.innerHTML = `
+          <div class="card" style="padding:30px; max-width:500px; margin:20px auto; text-align:center;">
+              <h3>🔗 Todos os pares ligados!</h3>
+              <p>Pares corretos: <b>${pares.length}</b> | Tentativas erradas: <b>${erros}</b></p>
+              <button class="btn-acao" style="width:auto;" onclick="iniciarEstudoFC()">Nova Rodada</button>
+          </div>`;
+      return;
+  }
+
+  const renderBtn = (item, lado) => {
+      const ok = acertados.has(item.id);
+      const sel = (lado === "esq" ? selEsq : selDir) === item.id;
+      const bg = ok ? "rgba(39,174,96,0.2)" : (sel ? "rgba(52,152,219,0.25)" : "var(--bg-card, #fff)");
+      const borda = ok ? "#27ae60" : (sel ? "#3498db" : "#ccc");
+      const texto = lado === "esq" ? item.frente : item.verso;
+
+      return `
+          <div onclick="${ok ? "" : `selecionarLigacao('${lado}', ${item.id})`}"
+               style="padding:12px; margin-bottom:10px; border:2px solid ${borda}; border-radius:6px; background:${bg}; cursor:${ok ? 'default' : 'pointer'}; opacity:${ok ? 0.6 : 1}; text-align:left;">
+              ${renderMarkup(texto)}
+          </div>`;
+  };
+
+  container.innerHTML = `
+      <div style="max-width:900px; margin:0 auto;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+              <h3>🔗 Ligue os Títulos aos Conteúdos</h3>
+              <span>Pares: <b>${acertados.size}/${pares.length}</b> | Erros: <b style="color:#e74c3c;">${erros}</b></span>
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+              <div>
+                  <h4 style="margin-top:0;">Títulos (Frente)</h4>
+                  ${esq.map(i => renderBtn(i, "esq")).join("")}
+              </div>
+              <div>
+                  <h4 style="margin-top:0;">Conteúdos (Verso)</h4>
+                  ${dir.map(i => renderBtn(i, "dir")).join("")}
+              </div>
+          </div>
+      </div>
+  `;
+  renderizarMath();
+}
+
+function selecionarLigacao(lado, id) {
+  if (lado === "esq") fcLigEstado.selEsq = id;
+  else fcLigEstado.selDir = id;
+
+  if (fcLigEstado.selEsq !== null && fcLigEstado.selDir !== null) {
+      const acertou = fcLigEstado.selEsq === fcLigEstado.selDir;
+      const card = fcLigEstado.pares.find(p => p.id === fcLigEstado.selEsq);
+
+      if (acertou) {
+          fcLigEstado.acertados.add(fcLigEstado.selEsq);
+      } else {
+          fcLigEstado.erros++;
+      }
+
+      if (card) {
+          card[acertou ? "acertos" : "erros"] = (card[acertou ? "acertos" : "erros"] || 0) + 1;
+          fetch(`${API}/flashcards`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(card),
+          }).catch(() => {});
+      }
+
+      fcLigEstado.selEsq = null;
+      fcLigEstado.selDir = null;
+  }
+
+  renderLigacaoFC();
 }
 
 function renderGrid() {
