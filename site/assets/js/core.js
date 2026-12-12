@@ -118,6 +118,17 @@ async function init() {
         if (el("titulo-sistema-header")) {
             el("titulo-sistema-header").innerText = edAtual ? (edAtual.titulo_sistema || edAtual.nome) : "Todos os Editais";
         }
+        // [CÓDIGO INSERIDO] - Aplica cores personalizadas e banca padrão do edital ativo
+        if (edAtual) {
+            document.documentElement.style.setProperty("--primary", edAtual.cor_primaria || "#006837");
+            document.documentElement.style.setProperty("--acc", edAtual.cor_destaque || "#f39c12");
+            if (el("cad-banca") && !el("cad-banca").value && edAtual.banca_padrao) {
+                el("cad-banca").value = edAtual.banca_padrao;
+            }
+            if (el("imp-global-banca") && !el("imp-global-banca").value && edAtual.banca_padrao) {
+                el("imp-global-banca").value = edAtual.banca_padrao;
+            }
+        }
         const qsEdital = window.editalAtivoId ? `?edital_id=${window.editalAtivoId}` : "";
 
         // [CÓDIGO EXCLUÍDO]
@@ -148,6 +159,11 @@ async function init() {
 
         if (typeof initPraticarFiltros === 'function') {
             initPraticarFiltros();
+        }
+
+        // [CÓDIGO INSERIDO] - Carrega os perfis salvos de extração de PDF
+        if (typeof carregarPerfisPDF === 'function') {
+            carregarPerfisPDF();
         }
 
         if (el('secao-banco').style.display === 'block') carrTab();
@@ -317,13 +333,25 @@ const fmtList = (elem, type) => {
 
 function atualizarTodosSelectsTexto() {
   const selects = document.querySelectorAll('.sel-texto-apoio');
+
+  // [CÓDIGO INSERIDO] - Monta o HTML das opções uma única vez fora do loop dos selects
+  const htmlOpcoes = '<option value="">-- Sem Texto de Apoio --</option>' +
+    cacheTextos.map(t => {
+      let resumo = t.titulo + " - " + t.conteudo.substring(0, 50).replace(/\n/g, " ") + "...";
+      return `<option value="${t.id}">${resumo}</option>`;
+    }).join('');
+
   selects.forEach(sel => {
     const valorAtual = sel.value;
-    sel.innerHTML = '<option value="">-- Sem Texto de Apoio --</option>';
-    cacheTextos.forEach(t => {
-      let resumo = t.titulo + " - " + t.conteudo.substring(0, 50).replace(/\n/g, " ") + "...";
-      sel.innerHTML += `<option value="${t.id}">${resumo}</option>`;
-    });
+    // [CÓDIGO EXCLUÍDO]
+    // sel.innerHTML = '<option value="">-- Sem Texto de Apoio --</option>';
+    // cacheTextos.forEach(t => {
+    //   let resumo = t.titulo + " - " + t.conteudo.substring(0, 50).replace(/\n/g, " ") + "...";
+    //   sel.innerHTML += `<option value="${t.id}">${resumo}</option>`;
+    // });
+
+    // [CÓDIGO MODIFICADO] - Atribuição única no DOM
+    sel.innerHTML = htmlOpcoes;
     sel.value = valorAtual;
   });
 }
@@ -1076,6 +1104,23 @@ function initRichEditors() {
                     if (file) await uploadEInserirImagemInline(file, editor);
                     return;
                 }
+            }
+        });
+
+        // [CÓDIGO INSERIDO] - Permite arrastar e soltar imagens do Windows direto no editor rico
+        editor.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+        });
+
+        editor.addEventListener('drop', async (e) => {
+            const files = e.dataTransfer?.files;
+            if (!files || !files.length) return;
+            const imgFile = Array.from(files).find(f => f.type && f.type.startsWith('image/'));
+            if (imgFile) {
+                e.preventDefault();
+                e.stopPropagation();
+                await uploadEInserirImagemInline(imgFile, editor);
             }
         });
 

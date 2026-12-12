@@ -171,6 +171,152 @@
             <h2>Importar de PDF</h2>
             <div id="inputs-importar" class="filtro-grid"
                 style="background:#f9f9f9; padding:25px; border-radius:6px; margin-bottom:20px; position:relative;">
+                <!-- [CÓDIGO INSERIDO] - Gestão de Perfis Customizados de Extração de PDF -->
+                <div style="grid-column: 1 / -1; display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding-bottom:10px; border-bottom:1px dashed #ccc;">
+                    <select id="imp-perfil-select" onchange="aplicarPerfilPDF()" style="flex:1; min-width:180px;">
+                        <option value="">-- Perfil de Extração (Padrão) --</option>
+                    </select>
+                    <input type="text" id="imp-perfil-nome" placeholder="Nome para guardar perfil..." style="flex:1; min-width:160px;">
+                    <button type="button" class="btn-padrao" style="background:#27ae60; color:#fff;" onclick="salvarPerfilPDF()">💾 Guardar Perfil</button>
+                    <button type="button" class="btn-padrao" style="background:#e74c3c; color:#fff;" onclick="excluirPerfilPDF()">🗑️</button>
+                </div>
+                <!-- [CÓDIGO MODIFICADO] - Construtor visual do Parser de PDF (sem necessidade de digitar Regex) -->
+                <details style="grid-column: 1 / -1; font-size:0.85rem; background:#fff; padding:12px; border:1px solid #ddd; border-radius:6px;">
+                    <summary style="cursor:pointer; font-weight:bold; color:var(--purple);">⚙️ Customizar Parser de Questões (Visual)</summary>
+                    <div style="margin-top:12px; display:grid; gap:12px;">
+
+                        <!-- Linha 1: Início da Questão e Alternativas -->
+                        <div class="filtro-grid">
+                            <div>
+                                <label><b>Início da Questão:</b></label>
+                                <select id="imp-ui-inicio-q">
+                                    <option value="num_meta">1. (Banca/Instituição/Ano)</option>
+                                    <option value="num_meta_opc">1. (Banca/...) ou só (Banca/...)</option>
+                                    <option value="num_ponto">1. Texto direto (Prova)</option>
+                                    <option value="num_espaco">1 Texto direto (sem ponto)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label><b>Alternativas (Formato):</b></label>
+                                <select id="imp-ui-alt-formato">
+                                    <option value="fecha_par">A) — fecha parêntese</option>
+                                    <option value="ambos_par">(A) — entre parênteses</option>
+                                    <option value="ponto">A. — letra com ponto</option>
+                                    <option value="hifen">A - — letra com hífen</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label><b>Alternativas (Letras):</b></label>
+                                <select id="imp-ui-alt-caixa">
+                                    <option value="ambas">Maiúsculas ou Minúsculas (A-E / a-e)</option>
+                                    <option value="maiuscula">Apenas Maiúsculas (A-E)</option>
+                                    <option value="minuscula">Apenas Minúsculas (a-e)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Linha 2: Gabarito e Comentários -->
+                        <div class="filtro-grid">
+                            <div>
+                                <label><b>Padrão do Gabarito:</b></label>
+                                <select id="imp-ui-gab-padrao">
+                                    <option value="auto">Automático (Gabarito: / Gab.: / Letra / Correta)</option>
+                                    <option value="gab_simples">Gabarito: A</option>
+                                    <option value="gab_letra">Gabarito: Letra A</option>
+                                    <option value="letra_simples">Letra A</option>
+                                    <option value="nenhum">Sem gabarito no texto (usar PDF externo)</option>
+                                </select>
+                                <!-- [CÓDIGO INSERIDO] - Configuração da seção e formato da tabela de gabarito -->
+                                <input type="text" id="imp-ui-gab-titulo" value="Gabarito" placeholder="Título da tabela (ex: Gabarito)">
+                                <select id="imp-ui-gab-tabela">
+                                    <option value="num_ponto" selected>Tabela: 1. A / 1. CERTO</option>
+                                    <option value="num_hifen">Tabela: 1 - A / 1 - CERTO</option>
+                                    <option value="num_letra">Tabela: 1. Letra A</option>
+                                    <option value="num_espaco">Tabela: 1 A</option>
+                                    <option value="nenhum">Sem tabela de gabarito</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label><b>Início dos Comentários:</b></label>
+                                <select id="imp-ui-comentario">
+                                    <option value="Comentários?[:\s\-]*">Comentário: / Comentários:</option>
+                                    <option value="Resoluç(?:ão|ões)[:\s\-]*">Resolução:</option>
+                                    <option value="Justificativas?[:\s\-]*">Justificativa:</option>
+                                    <option value="">Sem comentários no PDF</option>
+                                </select>
+                            </div>
+                            <!-- [CÓDIGO MODIFICADO] - Seleção de múltiplos separadores de metadados -->
+                            <div>
+                                <label><b>Separadores dos Metadados:</b></label>
+                                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:4px;">
+                                    <label><input type="checkbox" class="chk-meta-sep" value="/" checked> /</label>
+                                    <label><input type="checkbox" class="chk-meta-sep" value="-" checked> -</label>
+                                    <label><input type="checkbox" class="chk-meta-sep" value="–"> –</label>
+                                    <label><input type="checkbox" class="chk-meta-sep" value="|"> |</label>
+                                    <input type="text" id="imp-meta-sep-extra" placeholder="Outros (ex: ; ,)" style="width:110px; padding:3px 6px;">
+                                </div>
+                            </div>
+                            <div>
+                                <label><b>Ordem dos Metadados:</b></label>
+                                <select id="imp-meta-ordem">
+                                    <option value="banca,instituicao,ano">Banca / Instituição / Ano</option>
+                                    <option value="banca,ano,instituicao">Banca / Ano / Instituição</option>
+                                    <option value="instituicao,banca,ano">Instituição / Banca / Ano</option>
+                                    <option value="banca,ano">Banca / Ano</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Linha 3: Extração de Assunto por Bloco -->
+                        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding-top:6px; border-top:1px solid #eee;">
+                            <label style="display:flex; align-items:center; gap:6px; font-weight:bold;">
+                                <input type="checkbox" id="imp-extrair-assunto" style="width:16px; height:16px;">
+                                Extrair Assunto do título do bloco
+                            </label>
+                            <input type="text" id="imp-regex-bloco" value="QUESTÕES COMENTADAS|LISTA DE QUESTÕES" placeholder="Termos do título do bloco" style="flex:1; min-width:220px;">
+                        </div>
+
+                        <!-- Linha 4: Lista Dinâmica de Ruídos -->
+                        <!-- [CÓDIGO MODIFICADO] - Montador visual de blocos (Legos) para regras de ruído -->
+                        <div style="padding-top:8px; border-top:1px solid #eee;">
+                            <label style="display:block; margin-bottom:6px;"><b>Ruídos / Cabeçalhos (Montador de Blocos):</b></label>
+
+                            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
+                                <select id="imp-lego-tipo" onchange="atualizarPlaceholderLego()" style="width:auto;">
+                                    <option value="texto">Texto fixo</option>
+                                    <option value="num_intervalo">Intervalo de números (ex: 0-9)</option>
+                                    <option value="num_qualquer">Qualquer número (1+ dígitos)</option>
+                                    <option value="letra_intervalo">Intervalo de letras (ex: A-Z)</option>
+                                    <option value="espaco">Espaço(s)</option>
+                                    <option value="simbolos">Símbolos / Conjunto (ex: .-_)</option>
+                                </select>
+                                <input type="text" id="imp-lego-valor" placeholder="Ex: Aula " style="flex:1; min-width:160px;">
+                                <button type="button" class="btn-padrao" onclick="adicionarBlocoLego()">+ Bloco</button>
+                            </div>
+
+                            <!-- Prévia dos blocos montados -->
+                            <div id="imp-lego-preview" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; min-height:32px; padding:6px; background:#f9f9f9; border:1px dashed #ccc; border-radius:4px; margin-bottom:8px;">
+                                <small style="color:#888;">Monte os blocos acima (ex: [Texto: "Aula "] + [Núm: 0-9] + [Núm: 0-9])...</small>
+                            </div>
+
+                            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                                <!-- [CÓDIGO INSERIDO] - Seletor de modo de exclusão de ruído (linha inteira, sozinho na linha ou apenas o trecho) -->
+                                <select id="imp-novo-ruido-modo" style="width:auto;">
+                                    <option value="linha" selected>Excluir a linha inteira (se contiver)</option>
+                                    <option value="sozinho">Excluir somente se vier sozinho na linha</option>
+                                    <option value="trecho">Excluir apenas o trecho</option>
+                                </select>
+                                <button type="button" class="btn-padrao" style="background:var(--primary); color:#fff;" onclick="adicionarRuidoUI()">✓ Salvar Regra de Ruído</button>
+                                <button type="button" class="btn-padrao" onclick="limparBlocosLego()">Limpar Blocos</button>
+                            </div>
+
+                            <div id="imp-lista-ruidos" style="margin-top:10px; display:flex; flex-direction:column; gap:6px;"></div>
+                        </div>
+
+                    </div>
+                </details>
+
+                
                 <div id="msg-drop"
                     style="position:absolute; top:-15px; left:50%; transform:translateX(-50%); background:#27ae60; color:white; padding:2px 10px; border-radius:4px; font-size:0.8rem;">
                     Solte o arquivo aqui!</div>
@@ -733,6 +879,17 @@
             <div id="cfg-painel-editais">
                 <div class="card" style="padding:15px; margin-bottom:20px; border:1px solid #ddd; border-radius:8px;">
                     <h3 style="margin-top:0;">Edital Ativo</h3>
+                    <!-- [CÓDIGO INSERIDO] - Customização visual e banca do edital selecionado -->
+                <div id="cfg-card-custom-edital" class="card" style="padding:15px; margin-bottom:20px; border:1px solid #ddd; border-radius:8px; display:none;">
+                    <h3 style="margin-top:0;">🎨 Customização do Edital Selecionado</h3>
+                    <div class="filtro-grid">
+                        <input type="text" id="cfg-edit-titulo" placeholder="Título no Cabeçalho">
+                        <input type="text" id="cfg-edit-banca" list="lista-bancas" placeholder="Banca Padrão">
+                        <label style="display:flex; align-items:center; gap:8px;">Cor Principal: <input type="color" id="cfg-edit-cor1" value="#006837"></label>
+                        <label style="display:flex; align-items:center; gap:8px;">Cor Destaque: <input type="color" id="cfg-edit-cor2" value="#f39c12"></label>
+                    </div>
+                    <button class="btn-acao" style="width:auto; margin-top:10px; background:var(--purple);" onclick="salvarCustomizacaoEdital()">💾 Guardar Customização</button>
+                </div>
                     <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
                         <select id="cfg-select-edital" style="flex:1; min-width:220px; padding:8px;"></select>
                         <button class="btn-acao" style="width:auto; margin:0;" onclick="aplicarEditalAtivo()">Aplicar Edital</button>

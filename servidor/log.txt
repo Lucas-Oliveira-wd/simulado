@@ -1,0 +1,377 @@
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+ * Detected change in 'C:\\files\\programacao\\web-design\\simulado\\servidor\\server.py', reloading
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+ * Detected change in 'C:\\files\\programacao\\web-design\\simulado\\servidor\\server.py', reloading
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+ * Detected change in 'C:\\files\\programacao\\web-design\\simulado\\servidor\\server.py', reloading
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+127.0.0.1 - - [12/Dec/2026 04:10:21] "GET /plan HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:10:21] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:10:21] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:10:21] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:10:21] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:10:21] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:10:21] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:10:21] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:15:44] "GET /plan HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:15:44] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:15:44] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:15:44] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:15:44] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:15:44] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:15:45] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:15:45] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:26:57] "GET /plan HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:26:57] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:26:58] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:26:58] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:26:58] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:26:58] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:26:58] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:26:58] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:30:51] "GET /plan HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:30:51] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:30:51] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:30:51] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:30:51] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:30:52] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:30:52] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:30:52] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:32:51] "POST /upload-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:49:37] "OPTIONS /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:49:38] "POST /perfis-pdf HTTP/1.1" 201 -
+127.0.0.1 - - [12/Dec/2026 04:49:38] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 04:49:56] "POST /upload-pdf HTTP/1.1" 200 -
+ * Detected change in 'C:\\files\\programacao\\web-design\\simulado\\servidor\\server.py', reloading
+Exception in thread Thread-1 (serve_forever):
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+ * Detected change in 'C:\\files\\programacao\\web-design\\simulado\\servidor\\server.py', reloading
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+ * Detected change in 'C:\\files\\programacao\\web-design\\simulado\\servidor\\server.py', reloading
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+ * Detected change in 'C:\\files\\programacao\\web-design\\simulado\\servidor\\server.py', reloading
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+ * Detected change in 'C:\\files\\programacao\\web-design\\simulado\\servidor\\server.py', reloading
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+ * Detected change in 'C:\\files\\programacao\\web-design\\simulado\\servidor\\server.py', reloading
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+127.0.0.1 - - [12/Dec/2026 05:32:21] "OPTIONS /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 05:32:21] "POST /perfis-pdf HTTP/1.1" 201 -
+127.0.0.1 - - [12/Dec/2026 05:32:21] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 05:32:37] "POST /upload-pdf HTTP/1.1" 200 -
+ * Serving Flask app 'server'
+ * Debug mode: on
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://10.99.241.80:5000
+Press CTRL+C to quit
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+127.0.0.1 - - [12/Dec/2026 07:44:14] "GET /plan HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 07:44:14] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 07:44:15] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 07:44:15] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 07:44:15] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 07:44:15] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 07:44:15] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 07:44:15] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 07:44:51] "POST /upload-pdf HTTP/1.1" 200 -
+ * Detected change in 'C:\\files\\programacao\\web-design\\simulado\\servidor\\server.py', reloading
+Exception in thread Thread-1 (serve_forever):
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+127.0.0.1 - - [12/Dec/2026 07:50:29] "POST /upload-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 07:54:26] "POST /upload-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 07:55:25] "POST /upload-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:08:01] "GET /plan HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:08:01] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:08:01] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:08:01] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:08:01] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:08:02] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:08:02] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:08:02] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:08:26] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:09:54] "POST /upload-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:11:56] "OPTIONS /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:11:56] "POST /perfis-pdf HTTP/1.1" 201 -
+127.0.0.1 - - [12/Dec/2026 08:11:56] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:12:37] "POST /upload-pdf HTTP/1.1" 200 -
+ * Detected change in 'C:\\files\\programacao\\web-design\\simulado\\servidor\\server.py', reloading
+Exception in thread Thread-1 (serve_forever):
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+ * Detected change in 'C:\\files\\programacao\\web-design\\simulado\\servidor\\server.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+[DEBUG MAPA_LOCAL] Q10 -> 'A' | match='10. A' | contexto='rometida para o dia 10. A abordagem adequada '
+[DEBUG MAPA_LOCAL] Q9 -> 'B' | match='9. B' | contexto=' B 32. C\n8. D 33. B\n9. B 34. CERTO\n10. B 35.'
+[DEBUG MAPA_LOCAL] Q10 -> 'B' | match='10. B' | contexto='3. B\n9. B 34. CERTO\n10. B 35. C\n11. C 36. D\n1'
+[DEBUG MAPA_LOCAL] Q11 -> 'C' | match='11. C' | contexto='. CERTO\n10. B 35. C\n11. C 36. D\n12. E 37. B\n1'
+[DEBUG MAPA_LOCAL] Q19 -> 'C' | match='19. C' | contexto='A 42. D\n18. C 43. A\n19. C 44. C\n20. B 45. C\n2'
+[DEBUG MAPA_LOCAL] Q21 -> 'E' | match='21. E' | contexto='C 44. C\n20. B 45. C\n21. E 46. E\n22. C 47. D\n2'
+[DEBUG MAPA_LOCAL] Q11 -> 'A' | match='11\nA' | contexto='1 0 1\nB 3 1 4\nC 7 4 11\nA 8 11 19\nE 11 19 30\n'
+[DEBUG MAPA_LOCAL] Q19 -> 'E' | match='19\nE' | contexto='1 4\nC 7 4 11\nA 8 11 19\nE 11 19 30\nTEMPO TOTA'
+[DEBUG MAPA_LOCAL] Q10 -> 'A' | match='10. A' | contexto='rometida para o dia 10. A abordagem adequada '
+[DEBUG MAPA_LOCAL] Q9 -> 'E' | match='9 e' | contexto='fa ocupa os dias 8, 9 e 10, iniciando no di'
+127.0.0.1 - - [12/Dec/2026 08:17:12] "POST /upload-pdf HTTP/1.1" 200 -
+ * Detected change in 'C:\\files\\programacao\\web-design\\simulado\\servidor\\server.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+ * Detected change in 'C:\\files\\programacao\\web-design\\simulado\\servidor\\server.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+[DEBUG MAPA_LOCAL] Q10 -> 'A' | match='10. A' | contexto='rometida para o dia 10. A abordagem adequada '
+[DEBUG MAPA_LOCAL] Q9 -> 'B' | match='9. B' | contexto=' B 32. C\n8. D 33. B\n9. B 34. CERTO\n10. B 35.'
+[DEBUG MAPA_LOCAL] Q10 -> 'B' | match='10. B' | contexto='3. B\n9. B 34. CERTO\n10. B 35. C\n11. C 36. D\n1'
+[DEBUG MAPA_LOCAL] Q11 -> 'C' | match='11. C' | contexto='. CERTO\n10. B 35. C\n11. C 36. D\n12. E 37. B\n1'
+[DEBUG MAPA_LOCAL] Q19 -> 'C' | match='19. C' | contexto='A 42. D\n18. C 43. A\n19. C 44. C\n20. B 45. C\n2'
+[DEBUG MAPA_LOCAL] Q21 -> 'E' | match='21. E' | contexto='C 44. C\n20. B 45. C\n21. E 46. E\n22. C 47. D\n2'
+[DEBUG MAPA_LOCAL] Q11 -> 'A' | match='11\nA' | contexto='1 0 1\nB 3 1 4\nC 7 4 11\nA 8 11 19\nE 11 19 30\n'
+[DEBUG MAPA_LOCAL] Q19 -> 'E' | match='19\nE' | contexto='1 4\nC 7 4 11\nA 8 11 19\nE 11 19 30\nTEMPO TOTA'
+[DEBUG MAPA_LOCAL] Q10 -> 'A' | match='10. A' | contexto='rometida para o dia 10. A abordagem adequada '
+[DEBUG MAPA_LOCAL] Q9 -> 'E' | match='9 e' | contexto='fa ocupa os dias 8, 9 e 10, iniciando no di'
+[DEBUG GAB] Q9 | gab='E' | origem=mapa_local | mapa_local=E
+[DEBUG GAB] Q10 | gab='A' | origem=mapa_local | mapa_local=A
+[DEBUG GAB] Q11 | gab='A' | origem=mapa_local | mapa_local=A
+[DEBUG GAB] Q19 | gab='E' | origem=mapa_local | mapa_local=E
+[DEBUG GAB] Q21 | gab='E' | origem=mapa_local | mapa_local=E
+[DEBUG GAB] Q9 | gab='E' | origem=mapa_local | mapa_local=E
+[DEBUG GAB] Q10 | gab='A' | origem=mapa_local | mapa_local=A
+[DEBUG GAB] Q11 | gab='A' | origem=mapa_local | mapa_local=A
+[DEBUG GAB] Q19 | gab='E' | origem=mapa_local | mapa_local=E
+[DEBUG GAB] Q21 | gab='E' | origem=mapa_local | mapa_local=E
+127.0.0.1 - - [12/Dec/2026 08:19:58] "POST /upload-pdf HTTP/1.1" 200 -
+ * Detected change in 'C:\\files\\programacao\\web-design\\simulado\\servidor\\server.py', reloading
+Exception in thread Thread-1 (serve_forever):
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+ * Detected change in 'C:\\files\\programacao\\web-design\\simulado\\servidor\\server.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+127.0.0.1 - - [12/Dec/2026 08:32:55] "OPTIONS /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:32:55] "POST /perfis-pdf HTTP/1.1" 201 -
+127.0.0.1 - - [12/Dec/2026 08:32:55] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:32:59] "GET /plan HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:32:59] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:33:00] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:33:00] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:33:00] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:33:01] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:33:01] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:33:01] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:39:18] "GET /plan HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:39:18] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:39:18] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:39:18] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:39:18] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:39:18] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:39:18] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 08:39:18] "GET /textos HTTP/1.1" 200 -
+[DEBUG GAB] Q9 | gab='B' | origem=mapa_local | mapa_local=B
+[DEBUG GAB] Q10 | gab='A' | origem=mapa_local | mapa_local=A
+[DEBUG GAB] Q11 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q19 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q21 | gab='E' | origem=mapa_local | mapa_local=E
+[DEBUG GAB] Q9 | gab='B' | origem=mapa_local | mapa_local=B
+[DEBUG GAB] Q10 | gab='A' | origem=mapa_local | mapa_local=A
+[DEBUG GAB] Q11 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q19 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q21 | gab='E' | origem=mapa_local | mapa_local=E
+127.0.0.1 - - [12/Dec/2026 08:40:53] "POST /upload-pdf HTTP/1.1" 200 -
+ * Detected change in 'C:\\files\\programacao\\web-design\\simulado\\servidor\\server.py', reloading
+Exception in thread  * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+[DEBUG TRECHO_GAB] regex_titulo='(?im)^\\s*Gabarito\\s*$' | regex_bloco='QUESTÕES COMENTADAS|LISTA DE QUESTÕES'
+--- ERRO NO PROCESSAMENTO DO PDF ---
+Traceback (most recent call last):
+  File "C:\files\programacao\web-design\simulado\servidor\server.py", line 1161, in upload_pdf
+    novas = parsear_questoes_custom(texto_pdf, config_parser, mapa_externo)
+  File "C:\files\programacao\web-design\simulado\servidor\server.py", line 399, in parsear_questoes_custom
+    mapa_local = extrair_mapa_gabaritos_local(
+        bloco,
+    ...<2 lines>...
+        regex_bloco=regex_bloco_str
+    )
+  File "C:\files\programacao\web-design\simulado\servidor\server.py", line 316, in extrair_mapa_gabaritos_local
+    f"[DEBUG TRECHO_GAB] achou_ini={bool(m_ini) if regex_gab_titulo else False} | tam_bloco={len(texto_bloco)} | tam_trecho={len(trecho_gab)}")
+                                         ^^^^^
+UnboundLocalError: cannot access local variable 'm_ini' where it is not associated with a value
+127.0.0.1 - - [12/Dec/2026 08:45:13] "POST /upload-pdf HTTP/1.1" 500 -
+[DEBUG TRECHO_GAB] regex_titulo='(?im)^\\s*Gabarito\\s*$' | regex_bloco='QUESTÕES COMENTADAS|LISTA DE QUESTÕES'
+--- ERRO NO PROCESSAMENTO DO PDF ---
+Traceback (most recent call last):
+  File "C:\files\programacao\web-design\simulado\servidor\server.py", line 1161, in upload_pdf
+    novas = parsear_questoes_custom(texto_pdf, config_parser, mapa_externo)
+  File "C:\files\programacao\web-design\simulado\servidor\server.py", line 399, in parsear_questoes_custom
+    mapa_local = extrair_mapa_gabaritos_local(
+        bloco,
+    ...<2 lines>...
+        regex_bloco=regex_bloco_str
+    )
+  File "C:\files\programacao\web-design\simulado\servidor\server.py", line 316, in extrair_mapa_gabaritos_local
+    f"[DEBUG TRECHO_GAB] achou_ini={bool(m_ini) if regex_gab_titulo else False} | tam_bloco={len(texto_bloco)} | tam_trecho={len(trecho_gab)}")
+                                         ^^^^^
+UnboundLocalError: cannot access local variable 'm_ini' where it is not associated with a value
+127.0.0.1 - - [12/Dec/2026 08:45:39] "POST /upload-pdf HTTP/1.1" 500 -
+ * Detected change in 'C:\\files\\programacao\\web-design\\simulado\\servidor\\server.py', reloading
+Exception in thread Thread-1 (serve_forever):
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+ * Detected change in 'C:\\files\\programacao\\web-design\\simulado\\servidor\\server.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+[DEBUG GAB] Q9 | gab='B' | origem=mapa_local | mapa_local=B
+[DEBUG GAB] Q10 | gab='A' | origem=mapa_local | mapa_local=A
+[DEBUG GAB] Q11 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q19 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q21 | gab='E' | origem=mapa_local | mapa_local=E
+[DEBUG GAB] Q9 | gab='B' | origem=mapa_local | mapa_local=B
+[DEBUG GAB] Q10 | gab='A' | origem=mapa_local | mapa_local=A
+[DEBUG GAB] Q11 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q19 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q21 | gab='E' | origem=mapa_local | mapa_local=E
+127.0.0.1 - - [12/Dec/2026 08:48:51] "POST /upload-pdf HTTP/1.1" 200 -
+ * Detected change in 'C:\\files\\programacao\\web-design\\simulado\\servidor\\server.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+ * Detected change in 'C:\\files\\programacao\\web-design\\simulado\\servidor\\server.py', reloading
+ * Restarting with stat
+ * Serving Flask app 'server'
+ * Debug mode: on
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://10.99.241.80:5000
+Press CTRL+C to quit
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+127.0.0.1 - - [12/Dec/2026 09:09:14] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 09:09:14] "GET /plan HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 09:09:14] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 09:09:14] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 09:09:14] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 09:09:15] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 09:09:15] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 09:09:15] "GET /textos HTTP/1.1" 200 -
+[DEBUG GAB] Q9 | gab='B' | origem=mapa_local | mapa_local=B
+[DEBUG GAB] Q10 | gab='B' | origem=mapa_local | mapa_local=B
+[DEBUG GAB] Q11 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q19 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q21 | gab='E' | origem=mapa_local | mapa_local=E
+[DEBUG GAB] Q9 | gab='B' | origem=mapa_local | mapa_local=B
+[DEBUG GAB] Q10 | gab='B' | origem=mapa_local | mapa_local=B
+[DEBUG GAB] Q11 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q19 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q21 | gab='E' | origem=mapa_local | mapa_local=E
+127.0.0.1 - - [12/Dec/2026 09:09:54] "POST /upload-pdf HTTP/1.1" 200 -
+ * Serving Flask app 'server'
+ * Debug mode: on
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://10.99.241.80:5000
+Press CTRL+C to quit
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+127.0.0.1 - - [12/Dec/2026 16:46:35] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:46:35] "GET /plan HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:46:35] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:46:35] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:46:36] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:46:37] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:46:37] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:46:37] "GET /textos HTTP/1.1" 200 -
+[DEBUG GAB] Q9 | gab='B' | origem=mapa_local | mapa_local=B
+[DEBUG GAB] Q10 | gab='B' | origem=mapa_local | mapa_local=B
+[DEBUG GAB] Q11 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q19 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q21 | gab='E' | origem=mapa_local | mapa_local=E
+[DEBUG GAB] Q9 | gab='B' | origem=mapa_local | mapa_local=B
+[DEBUG GAB] Q10 | gab='B' | origem=mapa_local | mapa_local=B
+[DEBUG GAB] Q11 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q19 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q21 | gab='E' | origem=mapa_local | mapa_local=E
+127.0.0.1 - - [12/Dec/2026 16:48:17] "POST /upload-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:57:49] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [12/Dec/2026 16:57:51] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:57:51] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:57:51] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:57:52] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:57:52] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:57:52] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:57:52] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:58:12] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:00:21] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:00:21] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:00:24] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:00:27] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:00:27] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:00:27] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:00:27] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:00:27] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:00:28] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:00:28] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:00:28] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:02:55] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [12/Dec/2026 17:02:57] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:02:57] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:02:57] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:02:57] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:02:58] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:02:58] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:02:58] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:05:45] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:07:50] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:07:50] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:07:52] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:07:55] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:07:55] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:07:55] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:07:55] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:07:55] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:07:55] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:07:55] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:07:56] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:08:26] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [12/Dec/2026 17:08:37] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:08:38] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:08:38] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:08:38] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:08:38] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:08:38] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:08:38] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:09:43] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [12/Dec/2026 17:09:46] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:09:46] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:09:46] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:09:46] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:09:47] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:09:47] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:09:47] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:10:06] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -

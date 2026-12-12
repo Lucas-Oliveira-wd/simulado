@@ -1,5 +1,6 @@
 // --- IMPORTAÇÃO PDF & DRAG DROP ---
 async function lerPDF() {
+
   let lista = el("imp-lista-questoes");
   if (lista && lista.children.length > 0)
     if (!confirm("Substituir lista atual?")) return;
@@ -21,9 +22,12 @@ async function lerPDF() {
   }
 
   let disciplinaAlvo = el("imp-disciplina").value;
-  if (!isProva && !disciplinaAlvo) return alert("Selecione a disciplina!");
+  
   fd.append("disciplina", disciplinaAlvo);
   fd.append("is_prova", isProva);
+
+  // [CÓDIGO INSERIDO] - Envia todas as regras customizadas do parser
+  fd.append("config_parser", JSON.stringify(coletarConfigParser()));
 
   el("imp-preview-container").style.display = "none";
   el("imp-lista-questoes").innerHTML = "";
@@ -41,8 +45,6 @@ async function lerPDF() {
 
     renderPreview(questoes);
 
-    atualizarTodosSelectsTexto();
-
   } catch (e) {
     // [MODIFICADO] Agora loga o erro real no console e mostra no alerta
       console.error("Falha no processamento:", e);
@@ -52,19 +54,29 @@ async function lerPDF() {
   }
 }
 
+// [CÓDIGO MODIFICADO] - Renderização otimizada da prévia sem reconstruir innerHTML a cada questão
 function renderPreview(lista) {
   let div = el("imp-lista-questoes");
   div.innerHTML = "";
   el("imp-titulo-preview").innerText = `Prévia (${lista.length})`;
   el("imp-preview-container").style.display = "block";
 
-  // Captura valores globais atuais para inicializar os campos
   const gBanca = el("imp-global-banca").value || "CESGRANRIO";
   const gInst = el("imp-global-inst").value || "";
   const gAno = el("imp-global-ano").value || "2025";
   const gAssunto = el("imp-assunto").value || "Geral";
-  const gDisc = el("imp-disciplina").value;
   const modoProvaAtivo = el("imp-modo-prova").checked;
+
+  // [CÓDIGO INSERIDO] - Gera o HTML das opções de texto de apoio uma única vez
+  const listaTextosGlobal = (typeof cacheTextos !== "undefined" && Array.isArray(cacheTextos)) ? cacheTextos : [];
+  const optionsTextoHtml = `<option value="">-- Sem Texto de Apoio --</option>` + listaTextosGlobal.map(t => {
+    const tituloLimpo = String(t.titulo || "").replace(/<[^>]+>/g, "");
+    const resumo = tituloLimpo + " - " + String(t.conteudo || "").replace(/<[^>]+>/g, "").substring(0, 50).replace(/\n/g, " ") + "...";
+    return `<option value="${t.id}">${resumo}</option>`;
+  }).join("");
+
+  // [CÓDIGO INSERIDO] - Acumula todas as linhas em memória antes de jogar no DOM
+  const fragmento = document.createDocumentFragment();
 
   lista.forEach((q, i) => {
     let statusHtml = q.ja_cadastrada
@@ -72,7 +84,7 @@ function renderPreview(lista) {
       : "";
     let classeRow = q.ja_cadastrada ? "imp-row ja-cadastrada" : "imp-row";
     let optionsGab = `<option value="">?</option>`;
-    let letrasGabarito = (q.tipo === "CE") ? ["C", "E"] : ["A", "B", "C", "D", "E"]
+    let letrasGabarito = (q.tipo === "CE") ? ["C", "E"] : ["A", "B", "C", "D", "E"];
 
     letrasGabarito.forEach((l) => {
       let sel = q.gabarito === l ? "selected" : "";
@@ -81,9 +93,9 @@ function renderPreview(lista) {
 
     let areaAlternativas = "";
     if (q.tipo === "CE") {
-        areaAlternativas = `<div class="area-alternativas-ce" style="padding:10px; color:#555; font-style:italic">Questão do tipo Certo/Errado (Sem alternativas A-E)</div>`;
+      areaAlternativas = `<div class="area-alternativas-ce" style="padding:10px; color:#555; font-style:italic">Questão do tipo Certo/Errado (Sem alternativas A-E)</div>`;
     } else {
-        areaAlternativas = `
+      areaAlternativas = `
         <div style="margin-top:5px; display:grid; gap:5px">
             <div class="input-group"><span>A)</span><input type="text" class="imp-alt-a" value="${q.alt_a}" onfocus="showToolbar(this)" oninput="verificarDuplicidadeDinamica(${i})"></div>
             <div class="input-group"><span>B)</span><input type="text" class="imp-alt-b" value="${q.alt_b}" onfocus="showToolbar(this)" oninput="verificarDuplicidadeDinamica(${i})"></div>
@@ -91,73 +103,73 @@ function renderPreview(lista) {
             <div class="input-group"><span>D)</span><input type="text" class="imp-alt-d" value="${q.alt_d}" onfocus="showToolbar(this)" oninput="verificarDuplicidadeDinamica(${i})"></div>
             <div class="input-group"><span>E)</span><input type="text" class="imp-alt-e" value="${q.alt_e}" onfocus="showToolbar(this)" oninput="verificarDuplicidadeDinamica(${i})"></div>
         </div>`;
-    };
+    }
 
-    // [MODIFICADO] Lógica para aplicar valores globais se o modo prova estiver ativo
     let bancaFinal = modoProvaAtivo ? gBanca : (q.banca || "");
     let instFinal = modoProvaAtivo ? gInst : (q.instituicao || "");
     let anoFinal = modoProvaAtivo ? gAno : (q.ano || "");
-
     let assuntoFinal = gAssunto ? gAssunto : (q.assunto || "Geral");
     let disciplinaLinha = q.disciplina || el("imp-disciplina").value;
 
-    div.innerHTML += `
-<div class="${classeRow}" id="imp-row-${i}">
-    <div style="width:40px; font-weight:bold; text-align:center">${i + 1}<div id="status-${i}">${statusHtml}</div></div>
-    <div class="imp-meta">
-        <input type="text" class="imp-banca" placeholder="Banca" value="${bancaFinal}" list="lista-bancas">
-        <input type="text" class="imp-inst" placeholder="Instituição" value="${instFinal}" list="lista-instituicoes" style="font-size:0.85em">
-        <input type="number" class="imp-ano" placeholder="Ano" value="${anoFinal}">
+    // [CÓDIGO INSERIDO] - Cria o elemento da linha e anexa ao fragmento
+    const rowEl = document.createElement("div");
+    rowEl.className = classeRow;
+    rowEl.id = `imp-row-${i}`;
+    rowEl.innerHTML = `
+      <div style="width:40px; font-weight:bold; text-align:center">${i + 1}<div id="status-${i}">${statusHtml}</div></div>
+      <div class="imp-meta">
+          <input type="text" class="imp-banca" placeholder="Banca" value="${bancaFinal}" list="lista-bancas">
+          <input type="text" class="imp-inst" placeholder="Instituição" value="${instFinal}" list="lista-instituicoes" style="font-size:0.85em">
+          <input type="number" class="imp-ano" placeholder="Ano" value="${anoFinal}">
 
-        <input type="text" class="imp-disciplina-ind" placeholder="Disciplina" value="${disciplinaLinha}" list="lista-disciplinas" style="font-size:0.85em; color:var(--primary)">
+          <input type="text" class="imp-disciplina-ind" placeholder="Disciplina" value="${disciplinaLinha}" list="lista-disciplinas" style="font-size:0.85em; color:var(--primary)">
 
-        <input type="text" class="imp-assunto-ind" 
-               onfocus="atualizarSugestoesLinha(${i})" 
-               placeholder="Assunto" value="${assuntoFinal}" 
-               list="lista-assuntos" style="font-size:0.85em; color:var(--purple)">
+          <input type="text" class="imp-assunto-ind"
+                 onfocus="atualizarSugestoesLinha(${i})"
+                 placeholder="Assunto" value="${assuntoFinal}"
+                 list="lista-assuntos" style="font-size:0.85em; color:var(--purple)">
 
-        <select class="imp-dif"><option value="Médio">Médio</option><option value="Fácil">Fácil</option><option value="Difícil">Difícil</option></select>
+          <select class="imp-dif"><option value="Médio">Médio</option><option value="Fácil">Fácil</option><option value="Difícil">Difícil</option></select>
 
-        <div class="vinculo-texto-preview" style="margin-top: 5px;">
-            <select class="sel-texto-apoio imp-input" style="width:100%; font-size:0.8em; color:var(--sec);">
-                <option value="">-- Vincular Texto --</option>
-            </select>
-        </div>
-    </div>
-    <div class="imp-content">
-        <textarea class="imp-textarea imp-enunciado" rows="5" onfocus="showToolbar(this)" oninput="verificarDuplicidadeDinamica(${i})">${q.enunciado}</textarea>
-        <div style="margin:5px 0"><input type="file" class="imp-imagem-file" accept="image/*" style="font-size:0.8em"></div>
-        ${areaAlternativas}
-        <div style="margin-top:10px">
-            <label style="font-size:0.8rem; font-weight:bold; color:var(--sec)">Comentários:</label>
-            <textarea class="imp-textarea imp-comentario" rows="15" style="font-size:0.85em;" onfocus="showToolbar(this)">${q.comentarios || ""}</textarea>
-        </div>
-    </div>
-    <div class="imp-side-r">
-      <div class="imp-gab"><select class="imp-gabarito">${optionsGab}</select></div>
-      <div class="imp-acoes">
-        <div class="imp-acoes-top">
-          <button class="btn-icon" onclick="abrirPopupPreviewReal(${i})" title="Visualizar Questão Renderizada">👁️</button>
-          <button class="btn-icon" style="color:#27ae60" onclick="salvarIndividual(${i})">💾</button>
-          <button class="btn-icon" style="color:red" onclick="el('imp-row-${i}').remove()">✖</button>
-        </div>
-        <div class="imp-acoes-bottom">
-          <button class="btn-icon" style="color:var(--purple); font-size: 0.7rem; font-weight: bold;" 
-                  onclick="preencherPadraoFigura(${i}, 'UPPER')" title="Preencher: Figura A)">FIG</button>
-          
-          <button class="btn-icon" style="color:var(--purple); font-size: 0.7rem; font-weight: bold;" 
-                  onclick="preencherPadraoFigura(${i}, 'lower')" title="Preencher: Figura a)">fig</button>
-        </div>
-        
+          <div class="vinculo-texto-preview" style="margin-top: 5px;">
+              <select class="sel-texto-apoio imp-input" style="width:100%; font-size:0.8em; color:var(--sec);">
+                  ${optionsTextoHtml}
+              </select>
+          </div>
       </div>
-    </div>
-    
-    
-
-</div>`;
+      <div class="imp-content">
+          <textarea class="imp-textarea imp-enunciado input-com-toolbar" rows="5" onfocus="showToolbar(this)" oninput="verificarDuplicidadeDinamica(${i})">${q.enunciado}</textarea>
+          <div style="margin:5px 0"><input type="file" class="imp-imagem-file" accept="image/*" style="font-size:0.8em"></div>
+          ${areaAlternativas}
+          <div style="margin-top:10px">
+              <label style="font-size:0.8rem; font-weight:bold; color:var(--sec)">Comentários:</label>
+              <textarea class="imp-textarea imp-comentario input-com-toolbar" rows="15" style="font-size:0.85em;" onfocus="showToolbar(this)">${q.comentarios || ""}</textarea>
+          </div>
+      </div>
+      <div class="imp-side-r">
+        <div class="imp-gab"><select class="imp-gabarito">${optionsGab}</select></div>
+        <div class="imp-acoes">
+          <div class="imp-acoes-top">
+            <button class="btn-icon" onclick="abrirPopupPreviewReal(${i})" title="Visualizar Questão Renderizada">👁️</button>
+            <button class="btn-icon" style="color:#27ae60" onclick="salvarIndividual(${i})">💾</button>
+            <button class="btn-icon" style="color:red" onclick="el('imp-row-${i}').remove()">✖</button>
+          </div>
+          <div class="imp-acoes-bottom">
+            <button class="btn-icon" style="color:var(--purple); font-size: 0.7rem; font-weight: bold;"
+                    onclick="preencherPadraoFigura(${i}, 'UPPER')" title="Preencher: Figura A)">FIG</button>
+            <button class="btn-icon" style="color:var(--purple); font-size: 0.7rem; font-weight: bold;"
+                    onclick="preencherPadraoFigura(${i}, 'lower')" title="Preencher: Figura a)">fig</button>
+          </div>
+        </div>
+      </div>
+    `;
+    fragmento.appendChild(rowEl);
   });
-  atualizarTodosSelectsTexto();
-}
+
+  div.appendChild(fragmento);
+  // [CÓDIGO INSERIDO] - Converte os textareas recém-criados da prévia em editores visuais
+  if (typeof initRichEditors === "function") initRichEditors();
+};
 
 /**
  * Visualização de questões ainda não salvas na aba Importar
@@ -485,4 +497,362 @@ function atualizarSugestoesLinha(index) {
     if (disciplinaLinha) {
         carregarAssuntos('imp', disciplinaLinha); 
     }
+};
+
+// [CÓDIGO INSERIDO] - Carregar, aplicar, guardar e eliminar Perfis de PDF
+let perfisPdfCache = [];
+
+async function carregarPerfisPDF() {
+    const sel = el("imp-perfil-select");
+    if (!sel) return;
+    try {
+        const resp = await fetch(`${API}/perfis-pdf`);
+        perfisPdfCache = await resp.json();
+        sel.innerHTML = `<option value="">-- Perfil de Extração (Padrão) --</option>` +
+            perfisPdfCache.map(p => `<option value="${p.id}">${p.nome}</option>`).join("");
+    } catch (e) {
+        console.error("Erro ao carregar perfis PDF:", e);
+    }
+}
+
+function aplicarPerfilPDF() {
+    const id = el("imp-perfil-select").value;
+    const p = perfisPdfCache.find(x => String(x.id) === String(id));
+    if (!p) return;
+
+    el("imp-perfil-nome").value = p.nome || "";
+    el("imp-disciplina").value = p.disciplina || "";
+    if (typeof carregarAssuntos === "function") carregarAssuntos("imp");
+    el("imp-assunto").value = p.assunto || "";
+    el("imp-global-banca").value = p.banca || "";
+    el("imp-global-inst").value = p.instituicao || "";
+    el("imp-global-ano").value = p.ano || "";
+    el("imp-modo-prova").checked = Boolean(p.modo_prova);
+    toggleCamposProva();
+    if (el("imp-padroes-ruido")) el("imp-padroes-ruido").value = p.padroes_ruido || "";
+
+    // [CÓDIGO INSERIDO] - Restaura as regras do parser salvas no perfil
+    try {
+        aplicarConfigParser(JSON.parse(p.config_json || "{}"));
+    } catch {
+        aplicarConfigParser({});
+    }
+}
+
+async function salvarPerfilPDF() {
+    const nome = el("imp-perfil-nome").value.trim();
+    if (!nome) return alert("Indique um nome para o perfil.");
+
+    const payload = {
+        nome,
+        disciplina: el("imp-disciplina").value,
+        assunto: el("imp-assunto").value,
+        banca: el("imp-global-banca").value,
+        instituicao: el("imp-global-inst").value,
+        ano: el("imp-global-ano").value,
+        modo_prova: el("imp-modo-prova").checked,
+        padroes_ruido: el("imp-padroes-ruido")?.value || "",
+        regex_questao: "",
+        // [CÓDIGO INSERIDO] - Salva o JSON completo das regras do parser
+        config_json: coletarConfigParser(),
+    };
+
+    const resp = await fetch(`${API}/perfis-pdf`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    });
+    if (resp.ok) {
+        await carregarPerfisPDF();
+        alert("Perfil de PDF guardado!");
+    }
+}
+
+async function excluirPerfilPDF() {
+    const id = el("imp-perfil-select").value;
+    if (!id) return alert("Selecione um perfil para eliminar.");
+    if (!confirm("Eliminar este perfil de extração?")) return;
+
+    const resp = await fetch(`${API}/perfis-pdf/${id}`, { method: "DELETE" });
+    if (resp.ok) {
+        el("imp-perfil-nome").value = "";
+        await carregarPerfisPDF();
+    }
+};
+
+// [CÓDIGO INSERIDO] - Estado e gestão visual da lista de ruídos
+let impRuidosLista = [];
+
+function _escaparRegex(texto) {
+    return String(texto || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+
+
+function removerRuidoUI(idx) {
+    impRuidosLista.splice(idx, 1);
+    renderListaRuidosUI();
+}
+
+// [CÓDIGO INSERIDO] - Estado e compilador dos blocos (Legos) de ruído
+let impLegoAtual = [];
+
+function atualizarPlaceholderLego() {
+    const tipo = el("imp-lego-tipo")?.value;
+    const inp = el("imp-lego-valor");
+    if (!inp) return;
+    const placeholders = {
+        texto: "Ex: Aula ",
+        num_intervalo: "Ex: 0-9 ou 1-9",
+        num_qualquer: "(não precisa digitar)",
+        letra_intervalo: "Ex: A-Z ou a-z",
+        espaco: "(não precisa digitar)",
+        simbolos: "Ex: .-/"
+    };
+    inp.placeholder = placeholders[tipo] || "";
+    inp.disabled = (tipo === "num_qualquer" || tipo === "espaco");
+    if (inp.disabled) inp.value = "";
+}
+
+// [CÓDIGO MODIFICADO] - Assume padrão 0-9 / A-Z se clicar em + Bloco sem digitar o intervalo
+function adicionarBlocoLego() {
+    const tipo = el("imp-lego-tipo")?.value || "texto";
+    let valor = el("imp-lego-valor")?.value || "";
+
+    // [CÓDIGO INSERIDO] - Valores padrão para intervalos quando o input está vazio
+    if (!valor && tipo === "num_intervalo") valor = "0-9";
+    if (!valor && tipo === "letra_intervalo") valor = "A-Z";
+
+    if (!["num_qualquer", "espaco"].includes(tipo) && !valor) return;
+
+    impLegoAtual.push({ tipo, valor });
+    if (el("imp-lego-valor")) el("imp-lego-valor").value = "";
+    renderLegoAtual();
+}
+
+function removerBlocoLego(idx) {
+    impLegoAtual.splice(idx, 1);
+    renderLegoAtual();
+}
+
+function limparBlocosLego() {
+    impLegoAtual = [];
+    renderLegoAtual();
+}
+
+function _blocoParaRegex(b) {
+    if (b.tipo === "texto") return _escaparRegex(b.valor);
+    if (b.tipo === "num_intervalo") return `[${b.valor}]`;
+    if (b.tipo === "num_qualquer") return `\\d+`;
+    if (b.tipo === "letra_intervalo") return `[${b.valor}]`;
+    if (b.tipo === "espaco") return `\\s+`;
+    if (b.tipo === "simbolos") return `[${_escaparRegex(b.valor)}]`;
+    return _escaparRegex(b.valor);
+}
+
+function _blocoLabel(b) {
+    if (b.tipo === "texto") return `Texto: "${b.valor}"`;
+    if (b.tipo === "num_intervalo") return `Núm: [${b.valor}]`;
+    if (b.tipo === "num_qualquer") return `Número (\\d+)`;
+    if (b.tipo === "letra_intervalo") return `Letra: [${b.valor}]`;
+    if (b.tipo === "espaco") return `Espaço`;
+    if (b.tipo === "simbolos") return `Símb: [${b.valor}]`;
+    return b.valor;
+}
+
+function renderLegoAtual() {
+    const div = el("imp-lego-preview");
+    if (!div) return;
+    if (impLegoAtual.length === 0) {
+        div.innerHTML = `<small style="color:#888;">Monte os blocos acima (ex: [Texto: "Aula "] + [Núm: 0-9] + [Núm: 0-9])...</small>`;
+        return;
+    }
+    div.innerHTML = impLegoAtual.map((b, i) => `
+        <span style="display:inline-flex; align-items:center; gap:5px; background:var(--purple); color:#fff; padding:3px 8px; border-radius:12px; font-size:0.8rem;">
+            ${_blocoLabel(b)}
+            <button type="button" onclick="removerBlocoLego(${i})" style="background:none; border:none; color:#fff; cursor:pointer; font-weight:bold; padding:0;">×</button>
+        </span>
+    `).join("<span>+</span>");
+}
+
+function adicionarRuidoUI() {
+    // [CÓDIGO EXCLUÍDO]
+    // const chk = el("imp-novo-ruido-linha");
+
+    // [CÓDIGO INSERIDO] - Lê o modo selecionado no combobox
+    const modo = el("imp-novo-ruido-modo")?.value || "linha";
+    let blocos = [...impLegoAtual];
+
+    // Se o usuário digitou no input e clicou direto em salvar sem clicar "+ Bloco"
+    if (blocos.length === 0 && el("imp-lego-valor")?.value) {
+        blocos.push({ tipo: el("imp-lego-tipo")?.value || "texto", valor: el("imp-lego-valor").value });
+        el("imp-lego-valor").value = "";
+    }
+    if (blocos.length === 0) return;
+
+    const regexGerada = blocos.map(_blocoParaRegex).join("");
+    const resumo = blocos.map(_blocoLabel).join(" + ");
+
+    // [CÓDIGO MODIFICADO] - Salva o modo mantendo linha_inteira por compatibilidade
+    impRuidosLista.push({
+        resumo,
+        regex: regexGerada,
+        blocos,
+        modo,
+        linha_inteira: modo === "linha"
+    });
+
+    limparBlocosLego();
+    renderListaRuidosUI();
+};
+
+function renderListaRuidosUI() {
+    const div = el("imp-lista-ruidos");
+    if (!div) return;
+    if (impRuidosLista.length === 0) {
+        div.innerHTML = `<small style="color:#888;">Nenhum ruído configurado.</small>`;
+        return;
+    }
+    // [CÓDIGO INSERIDO] - Mapa de rótulos para os 3 modos de exclusão
+    const mapaModoTxt = {
+        linha: "linha inteira",
+        sozinho: "sozinho na linha",
+        trecho: "apenas o trecho"
+    };
+    div.innerHTML = impRuidosLista.map((r, i) => {
+        // [CÓDIGO INSERIDO] - Fallback para regras salvas antes da criação do campo 'modo'
+        const modoItem = r.modo || (r.linha_inteira ? "linha" : "trecho");
+        return `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 8px; background:#f4f4f4; border-radius:4px;">
+            <span>
+                <b>${r.resumo || r.texto}</b>
+                <!-- [CÓDIGO MODIFICADO] - Exibe o modo a partir de mapaModoTxt -->
+                <small style="color:var(--purple); margin-left:6px;">(${mapaModoTxt[modoItem] || "apenas o trecho"})</small>
+            </span>
+            <button type="button" class="btn-icon" style="color:red;" onclick="removerRuidoUI(${i})">✖</button>
+        </div>
+    `;
+    }).join("");
+};
+
+// [CÓDIGO INSERIDO] - Coleta as regras visuais (incluindo múltiplos separadores e Legos de ruído)
+function coletarConfigParser() {
+    // [CÓDIGO INSERIDO] - Monta as regexes da tabela de gabarito a partir da UI
+    const gabTituloTxt = (el("imp-ui-gab-titulo")?.value || "").trim();
+    const gabTabelaTipo = el("imp-ui-gab-tabela")?.value || "num_ponto";
+
+    const mapaGabTabela = {
+        num_ponto: "\\b(\\d{1,3})\\.[ \\t]+(CERTO|ERRADO|Certo|Errado|[A-E])(?=[ \\t\\r\\n]|$)",
+        num_hifen: "\\b(\\d{1,3})[ \\t]*-[ \\t]*(CERTO|ERRADO|Certo|Errado|[A-E])(?=[ \\t\\r\\n]|$)",
+        num_letra: "\\b(\\d{1,3})[.\\- \\t]+Letra[ \\t]+([A-E])(?=[ \\t\\r\\n]|$)",
+        num_espaco: "\\b(\\d{1,3})[ \\t]+(CERTO|ERRADO|Certo|Errado|[A-E])(?=[ \\t\\r\\n]|$)",
+        nenhum: ""
+    };
+
+    const regexGabTitulo = gabTituloTxt ? `(?im)^\\s*${_escaparRegex(gabTituloTxt)}\\s*$` : "";
+    const regexGabTabela = mapaGabTabela[gabTabelaTipo] ?? mapaGabTabela.num_ponto;
+
+    const inicioTipo = el("imp-ui-inicio-q")?.value || "num_meta";
+    const altFmt = el("imp-ui-alt-formato")?.value || "fecha_par";
+    const altCaixa = el("imp-ui-alt-caixa")?.value || "ambas";
+    const gabPadrao = el("imp-ui-gab-padrao")?.value || "auto";
+    const comPadrao = el("imp-ui-comentario")?.value ?? "Comentários?[:\\s\\-]*";
+
+    const mapaInicio = {
+        num_meta: "(?:^|\\n)\\s*(\\d+)\\s*[\\.\\-\\)]\\s*(\\([^)]+\\))",
+        num_meta_opc: "(?:^|\\n)\\s*(?:(\\d+)\\s*[\\.\\-\\)]\\s*)?(\\([^)]+\\))",
+        num_ponto: "(?:^|\\n)\\s*(\\d{1,3})[\\.\\)]\\s+(?=[A-ZÀ-Ú“\"\\(])",
+        num_espaco: "(?:^|\\n)\\s*(\\d{1,3})\\s+(?=[A-ZÀ-Ú“\"\\(])"
+    };
+
+    const faixaLetra = altCaixa === "maiuscula" ? "A-E" : (altCaixa === "minuscula" ? "a-e" : "A-Ea-e");
+    const mapaAlt = {
+        fecha_par: `(?:^|\\n|\\s)([${faixaLetra}])\\)`,
+        ambos_par: `(?:^|\\n|\\s)\\(([${faixaLetra}])\\)`,
+        ponto: `(?:^|\\n)\\s*([${faixaLetra}])\\.\\s+`,
+        hifen: `(?:^|\\n)\\s*([${faixaLetra}])\\s*-\\s+`
+    };
+
+    const mapaGab = {
+        auto: "(?:Gabarito|Gab\\.?|Letra|Correta)[:\\s\\.]+(?:(?:Alternativa|Opção)\\s+)?([A-E]|Certo|Errado|C|E)(?![a-z])",
+        gab_simples: "Gabarito[:\\s\\.]+([A-E]|Certo|Errado|C|E)(?![a-z])",
+        gab_letra: "Gabarito[:\\s\\.]+Letra\\s+([A-E])(?![a-z])",
+        letra_simples: "Letra[:\\s\\.]+([A-E])(?![a-z])",
+        nenhum: ""
+    };
+
+    const metaSeps = Array.from(document.querySelectorAll(".chk-meta-sep:checked")).map(c => c.value);
+    const sepExtras = (el("imp-meta-sep-extra")?.value || "").split(/\s+/).filter(Boolean);
+    const metaSeparadores = [...new Set([...metaSeps, ...sepExtras])];
+
+    // [CÓDIGO MODIFICADO] - Compila os 3 modos de exclusão de ruído
+    const padroesRuidoStr = impRuidosLista.map(r => {
+        const base = r.regex || _escaparRegex(r.texto || "");
+        const modo = r.modo || (r.linha_inteira ? "linha" : "trecho");
+        if (modo === "sozinho") return `^\\s*(?:${base})\\s*$`;
+        if (modo === "linha") return `^.*${base}.*$`;
+        return base;
+    }).join("\n");
+
+    return {
+        regex_questao: mapaInicio[inicioTipo] || mapaInicio.num_meta,
+        regex_alternativas: mapaAlt[altFmt] || mapaAlt.fecha_par,
+        regex_gabarito: mapaGab[gabPadrao] ?? mapaGab.auto,
+        regex_comentario: comPadrao,
+        meta_separadores: metaSeparadores.length ? metaSeparadores : ["/"],
+        meta_ordem: el("imp-meta-ordem")?.value || "banca,instituicao,ano",
+        regex_bloco: el("imp-regex-bloco")?.value.trim() || "",
+        extrair_assunto_bloco: Boolean(el("imp-extrair-assunto")?.checked),
+        padroes_ruido: padroesRuidoStr,
+        banca_padrao: el("imp-global-banca")?.value || "",
+        inst_padrao: el("imp-global-inst")?.value || "",
+        ano_padrao: el("imp-global-ano")?.value || "",
+        assunto_padrao: el("imp-assunto")?.value || "Geral",
+        // [CÓDIGO INSERIDO] - Envia as regexes da tabela de gabarito para o backend
+        regex_gab_titulo: regexGabTitulo,
+        regex_gab_tabela: regexGabTabela,
+        ui_builder: {
+            // [CÓDIGO INSERIDO] - Salva a seleção da tabela de gabarito no perfil
+            gabTituloTxt,
+            gabTabelaTipo,
+
+            inicioTipo,
+            altFmt,
+            altCaixa,
+            gabPadrao,
+            comPadrao,
+            metaSepExtras: el("imp-meta-sep-extra")?.value || "",
+            ruidos: impRuidosLista
+        }
+    };
+}
+
+// [CÓDIGO INSERIDO] - Restaura as regras visuais ao selecionar um perfil salvo
+function aplicarConfigParser(cfg = {}) {
+
+    const ui = cfg.ui_builder || {};
+
+    // [CÓDIGO INSERIDO] - Restaura título e formato da tabela de gabarito
+    if (el("imp-ui-gab-titulo") && ui.gabTituloTxt !== undefined) el("imp-ui-gab-titulo").value = ui.gabTituloTxt;
+    if (el("imp-ui-gab-tabela") && ui.gabTabelaTipo) el("imp-ui-gab-tabela").value = ui.gabTabelaTipo;
+
+    
+    if (el("imp-ui-inicio-q") && ui.inicioTipo) el("imp-ui-inicio-q").value = ui.inicioTipo;
+    if (el("imp-ui-alt-formato") && ui.altFmt) el("imp-ui-alt-formato").value = ui.altFmt;
+    if (el("imp-ui-alt-caixa") && ui.altCaixa) el("imp-ui-alt-caixa").value = ui.altCaixa;
+    if (el("imp-ui-gab-padrao") && ui.gabPadrao) el("imp-ui-gab-padrao").value = ui.gabPadrao;
+    if (el("imp-ui-comentario") && ui.comPadrao !== undefined) el("imp-ui-comentario").value = ui.comPadrao;
+
+    const sepsSalvos = Array.isArray(cfg.meta_separadores) ? cfg.meta_separadores : [cfg.meta_separador || "/"];
+    document.querySelectorAll(".chk-meta-sep").forEach(chk => {
+        chk.checked = sepsSalvos.includes(chk.value);
+    });
+    if (el("imp-meta-sep-extra")) el("imp-meta-sep-extra").value = ui.metaSepExtras || "";
+
+    if (el("imp-meta-ordem")) el("imp-meta-ordem").value = cfg.meta_ordem || "banca,instituicao,ano";
+    if (el("imp-regex-bloco")) el("imp-regex-bloco").value = cfg.regex_bloco || "QUESTÕES COMENTADAS|LISTA DE QUESTÕES";
+    if (el("imp-extrair-assunto")) el("imp-extrair-assunto").checked = Boolean(cfg.extrair_assunto_bloco);
+
+    impRuidosLista = Array.isArray(ui.ruidos) ? [...ui.ruidos] : [];
+    renderListaRuidosUI();
 }

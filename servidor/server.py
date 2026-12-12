@@ -57,6 +57,12 @@ from database import (
     atualizar_resumo_db,
     registrar_leitura_resumo_db,
     excluir_resumo_db,
+
+    atualizar_edital_db,
+
+    listar_perfis_pdf_db,
+    salvar_perfil_pdf_db,
+    excluir_perfil_pdf_db
 )
 
 app = Flask(__name__)
@@ -68,6 +74,12 @@ inicializar_banco()
 
 # --- CONFIGURAÇÕES ---
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# [CÓDIGO INSERIDO] - Redireciona prints e erros do servidor para log.txt em tempo real
+import sys
+LOG_FILE = os.path.join(BASE_DIR, "log.txt")
+sys.stdout = open(LOG_FILE, "a", encoding="utf-8", buffering=1)
+sys.stderr = sys.stdout
+
 DB_DIR = os.path.join(BASE_DIR, "../banco_de_dados")
 UPLOAD_FOLDER = os.path.join(DB_DIR, "img", "q_img")
 # [CÓDIGO INSERIDO] - Pasta dedicada para imagens inseridas no meio de textos, comentários, resumos e flashcards
@@ -287,293 +299,45 @@ def gerar_assinatura(q):
     )
 
 
-# --- RECONSTRUÇÃO DE TEXTO ---
-def reconstruir_header_logico(texto, disciplina=""):
 
-    if disciplina == "Contabilidade Gerencial" or disciplina == "Contabilidade de Custos":
-        # CÓDIGO MODIFICADO: O pattern agora proíbe quebras de linha dentro dos grupos através de [^\r\n]*.
-        # Cada grupo de palavras (G2 e G4) é interrompido obrigatoriamente no fim da linha.
-        # G1: Linha 1 (Letras) | G2: Linha 2 (Palavras) | G3: Linha 3 (Letras) | G4: Linha 4 (Palavras)
-        pattern = r"([A-ZÀ-Ú \t\-\–—]+)[\r\n]+\s*((?:QUESTÕES|ISTA|UESTÕES|LISTA)[^\r\n]*)[\r\n]+\s*([A-ZÀ-Ú \t\-\–—]+)[\r\n]+\s*([A-ZÀ-Ú \t]+)(?:\r?\n|$)"
-
-
-        def resolver_match_cg(m):
-            # CÓDIGO INSERIDO: Extração segura de até 4 grupos
-            grupos = m.groups()
-
-            # CÓDIGO INSERIDO: Atribuição direta para as 4 linhas detectadas
-            raw_letras_l1 = grupos[0] or ""
-            raw_palavras_l2 = grupos[1] or ""
-            raw_letras_l3 = grupos[2] or ""
-            raw_palavras_l4 = grupos[3] or ""
-
-            # Unifica as pilhas de peças: L1+L3 (Letras) e L2+L4 (Palavras)
-            raw_letras = (raw_letras_l1.strip() + " " + raw_letras_l3.strip()).strip()
-            raw_palavras = (raw_palavras_l2.strip() + " " + raw_palavras_l4.strip()).strip()
-
-
-            # Processa a intercalação com suporte a acentos e travessões
-            matches_guia = list(re.finditer(r'([A-ZÀ-Ú]|\-|–|—)', raw_letras))
-            palavras_quebradas = raw_palavras.split()
-            stopwords = ["VERBAL", "TRAIÇOEIROS", "PARA", "COM", "DE", "DA", "DO", "DOS", "DAS",
-                "EM", "QUE", "SE", "E", "O", "A", "AO", "AOS", "NAS", "NOS"]
-
-            resultado_final = ""
-            idx_p2 = 0
-
-            # CÓDIGO MODIFICADO: Loop de encaixe peça por peça (letra -> palavra).
-            for i, match in enumerate(matches_guia):
-                token = match.group(1)
-
-                # CÓDIGO INSERIDO: Antes de usar uma letra, verifica se as próximas palavras são stopwords.
-                # Se forem, elas são encaixadas direto, sem consumir o token atual.
-                while idx_p2 < len(palavras_quebradas):
-                    palavra_candidata = palavras_quebradas[idx_p2].upper().strip(".,:;")
-                    if palavra_candidata in stopwords:
-                        resultado_final += palavras_quebradas[idx_p2] + " "
-                        idx_p2 += 1
-                    else:
-                        break
-
-                termo_para_adicionar = token
-                if token not in ['-', '–', '—']:
-                    # Encaixa a letra (token) no início da próxima palavra disponível.
-                    if idx_p2 < len(palavras_quebradas):
-                        termo_para_adicionar = token + palavras_quebradas[idx_p2]
-                        idx_p2 += 1
-                else:
-                    # Normaliza hífens e travessões para o padrão do parser.
-                    termo_para_adicionar = "-"
-
-                resultado_final += termo_para_adicionar
-
-                # Mantém o espaçamento original entre as peças se houver espaço no buffer de letras.
-                if i < len(matches_guia) - 1:
-                    if matches_guia[i + 1].start() > match.end():
-                        resultado_final += " "
-
-            # Adiciona qualquer sobra de palavras que não foram processadas.
-            if idx_p2 < len(palavras_quebradas):
-                resultado_final += " " + " ".join(palavras_quebradas[idx_p2:])
-
-            return "\n" + re.sub(r'\s+', ' ', resultado_final).strip() + "\n"
-
-        return re.sub(pattern, resolver_match_cg, texto)
-
-    else:
-        pattern = r"([A-Z\s\-\–]+)\n\s*((?:UESTÕES|ISTA).*)"
-
-        def resolver_match(m):
-            raw_letras = m.group(1)
-            raw_palavras = m.group(2)
-
-            matches_guia = list(re.finditer(r'([A-Z]|-)', raw_letras))
-            palavras_quebradas = raw_palavras.split()
-            stopwords = ["VERBAL", "TRAIÇOEIROS", "PARA", "COM", "DE", "DA", "DO", "DOS", "DAS", "EM", "QUE", "SE"]
-            resultado_final = ""
-            idx_p2 = 0
-            for i, match in enumerate(matches_guia):
-                token = match.group(1)
-                termo_para_adicionar = token
-                if token != '-':
-                    while idx_p2 < len(palavras_quebradas):
-                        palavra_atual = palavras_quebradas[idx_p2]
-                        if palavra_atual.upper().strip(".,:;") in stopwords:
-                            resultado_final += palavra_atual + " "
-                            idx_p2 += 1
-                        else:
-                            break
-                    if idx_p2 < len(palavras_quebradas):
-                        termo_para_adicionar = token + palavras_quebradas[idx_p2]
-                        idx_p2 += 1
-                resultado_final += termo_para_adicionar
-                if i < len(matches_guia) - 1:
-                    fim_atual = match.end()
-                    inicio_prox = matches_guia[i + 1].start()
-                    if inicio_prox > fim_atual:
-                        resultado_final += " "
-            if idx_p2 < len(palavras_quebradas):
-                resultado_final += " " + " ".join(palavras_quebradas[idx_p2:])
-
-            final = "\n" + re.sub(r'\s+', ' ', resultado_final).strip() + "\n"
-
-            return final
-
-        return re.sub(pattern, resolver_match, texto)
-
-
-def limpar_ruido(texto, disciplina="", modo_prova=False):
-
-    if not modo_prova:
-        texto = reconstruir_header_logico(texto, disciplina)
-
-    if not texto:
-        print("[ERRO] Extração de texto resultou em string vazia.")
-
-    # Verificar o estado do texto IMEDIATAMENTE após a reconstrução
-    titulos_pos_rec = re.findall(r'(?:QUESTÕES|LISTA).*', texto, re.IGNORECASE)
-
-
-    # Normaliza a palavra GABARITO que pode vir espaçada ou quebrada
-    texto = re.sub(r'G\s*\n?\s*A\s*B\s*A\s*R\s*I\s*T\s*O', 'Gabarito', texto, flags=re.IGNORECASE)
-
-    patterns_to_remove = [
-        r"PETROBRAS \(Nível Superior\) Português\s*\d*",
-        r"TRANSPETRO \(Profissional Nível Superior - Ênfase 19: Engenharia de Produção\)",
-        r"ANSA\s*\(.nfase\s*9\s*[\-\–\—]\s*Engenharia\s*de\s*Produ..o\)(?:\s*Conhecimentos\s*Espec.ficos)?\s*[\-\–\—]?\s*2026\s*\(Pós.Edital\)",
-        r"[\-\–\—]\s*Lucas\s*de\s*Oliveira\s*",
-        r"www\.estrategiaconcursos\.com\.br\s*\d*",
-        r".*Ricardo Aciole.*",
-        r"Equipe Português Estratégia Concursos, Felipe Luccas",
-        r"Aula \d+",
-        r"==\w+==",
-        r"^\.\d+\.\.\)\.",
-        r"10763321451",
-        r"70925316407\s*[\-\–\—]\s*Lucas\s*de\s*Oliveira",  # Limpa sua marca d'água/ID de usuário
-        r"70925316407"
-    ]
-    # [INSERIDO] Adiciona a limpeza de números purosx APENAS se NÃO for Modo Prova
-    # Isso protege os números das questões no layout da Eletronuclear/Cesgranrio
-    if not modo_prova:
-        patterns_to_remove.append(r"^\s*\d+\s*$")
-
-    if modo_prova == True:
-        patterns_to_remove.extend([
-            r"pcimarkpci\s[A-Za-z0-9:/=]+",  # Marcador de segurança PCI Concursos
-            r"U3VuLCAyNyBBcHI.*",  # Fragmentos de data codificada
-            r"www\.pciconcursos\.com\.br",  # Link do site de provas
-            r"Pág\.\s*\d+",  # Numeração de página
-            r"FAURGS\s*–\s*Edital.*",  # Cabeçalho repetitivo do edital
-            r"SECRETARIA DA SAÚDE DO ESTADO DO RS.*",
-            r"25\s*–\s*Engenheiro de Produção",
-            r"EDITAL\sNo\s\d+/\d+",
-            r"ELETROBRAS\s+TERMONUCLEAR\s+S\.A\.\s+-.*",
-            r"ELETRONUCLEAR",
-            r"(?s)LEIA\s+ATENTAMENTE\s+AS\s+INSTRUÇÕES\s+ABAIXO.*?www\.pciconcursos\.com\.br",
-            r"CONHECIMENTOS\sBÁSICOS",
-            r"CONHECIMENTOS\sESPECÍFICOS",
-            r"LÍNGUA\sPORTUGUESA\sII",
-            r"LÍNGUA\sINGLESA\sII",
-            r"PROFISSIONAL\sDE\sNÍVEL\sSUPERIOR.*",
-            r"FORMAÇÃO:\sENGENHEIRO\sDE\sPRODUÇÃO",
-            r"LEIA\sATENTAMENTE\sAS\sINSTRUÇÕES\sABAIXO\.",
-            r"zo2NzY2:UCLEAR",
-            r"ELETRON"
-        ])
-    if disciplina == "Conhecimentos Específicos":
-        patterns_to_remove.extend([
-            # Fragmentos do cabeçalho/rodapé
-            r"Prefeitura de Ponta Grossa.*",
-            r"\(Pós[\W_]*Edital\)",
-
-            # Fragmentos de professores e equipes (o .* apaga a linha inteira onde o nome aparecer)
-            r".*Daniel Almeida.*",
-            r".*Felipe Canella.*",
-            r".*Antonio Daud.*",
-            r".*Stefan Fantini.*",
-            r".*Luciano Rosa.*",
-            r".*Júlio Cardozo.*",
-            r".*Equipe Exatas Estratégia Concursos.*",
-
-            # Outros cabeçalhos de PDFs anteriores
-            r"PETROBRAS \(Engenharia de Produção\)",
-            r"TRANSPETRO\s*\(Profissional\s+(?:de\s+)?Nível\s+Superior\s*-\s*Ênfase\s*19:\s*Engenharia\s+de\s+Produção\)(?:\s*Conhecimentos\s+Específicos\s*-\s*\d{4})?",
-            r"Conhecimentos Específicos",
-            r"\(Parte de Engenharia de Produção\).*"
-        ])
-    elif disciplina == "Inglês":
-        patterns_to_remove.extend([
-            r"^.*PETROBRAS \(Nível Superior\) Inglês.*$",
-            r"^.*Ena Smith.*$",
-            r"^.*Available at:.*$",
-            r"^\d+\s*de\s*[A-Z][a-z]+\s*de\s*\d+",
-        ])
-    elif disciplina == "Estatística":
-        patterns_to_remove.extend([
-            r"^.*PETROBRAS \(Engenharia de Produção\).*\n?",
-            r"Conhecimentos Específicos",
-            r"Equipe Exatas Estratégia Concursos",
-        ])
-    elif disciplina == "Matemática Financeira":
-        patterns_to_remove.extend([
-            r"PETROBRAS \(Engenharia de Produção\) Matemática Financeira\s*\d*",
-            r"Equipe Exatas Estratégia Concursos",
-        ])
-    elif disciplina == "Contabilidade Gerencial":
-        patterns_to_remove.extend([
-            r"^.*PETROBRAS \(Engenharia de Produção\) Contabilidade Gerencial\s*\d*.*$\n?",
-            r"^.*Luciano Rosa.*$\n?",
-            r"^.*Júlio Cardozo.*$\n?"
-        ])
-    elif disciplina == "Contabilidade de Custos":
-        patterns_to_remove.extend([
-            r"^.*PETROBRAS \(Engenharia de Produção\) Contabilidade de Custos\s*\d*.*$\n?",
-            r"^.*Eliseu Martins.*$\n?",
-            r"^.*Júlio Cardozo.*$\n?",
-            r"^.*Luciano Rosa.*$\n?"
-        ])
-    elif disciplina == "Raciocínio Lógico":
-        patterns_to_remove.extend([
-            r"ANSA\s*-\s*Raciocínio\s*Lógico\s*-\s*2026\s*\(Pós-Edital\)\s*\d*",
-            # Limpa o cabeçalho/rodapé com número de página
-            r"Equipe\s*Exatas\s*Estratégia\s*Concursos",  # Limpa a identificação da equipe
-            r"08\s+de\s+Março\s+de\s+2026"
-        ])
-    elif disciplina == "Informática":
-        patterns_to_remove.extend([
-            r"ANSA - Noções de Informática - 2026 \(Pós-Edital\) \d*",
-            r"Prefeitura de Ponta Grossa-PR \(Nível Médio e Superior\) Informática Básica - 2026 \(Pós-Edital\) \d*",
-            r"Diego Carvalho, Equipe Informática e TI, Fernando Pedrosa Lopes , Paolla Ramos, Renato da Costa, Antonio Daud",
-            # [MODIFICADO] \d+ torna o número da aula flexível
-            r"Aula \d+ - Prof\. Diego Carvalho e Renato da Costa",
-            # [INSERIDO] Remove a assinatura quando ela vier colada no fim do enunciado
-            r" - Prof\. Diego Carvalho e Renato da Costa",
-            r" - Prof\. Diego Carvalho e Emannuelle Gouveia",
-            r" - Prof\. Diego Carvalho e Fernando Pedrosa",
-            r"Diego Carvalho, Renato da Costa, Equipe Informática e TI"
-        ])
-    elif disciplina == "Matemática":
-        patterns_to_remove.extend([
-            r"Prefeitura de Ponta Grossa-PR \(Nível Médio e Superior\) Matemática - 2026 \(Pós-Edital\) \d*",
-            r"Equipe Exatas Estratégia Concursos",
-        ])
-    elif disciplina == "Conhecimentos Gerais":
-        patterns_to_remove.extend([
-            r"Prefeitura de Ponta Grossa-PR \(Nível Médio e Superior\) Conhecimentos Gerais - 2026 \(Pós-Edital\) \d*",
-            r"Sergio Henrique, Equipe Direito Constitucional Estratégia Concursos",
-            r"- Equipe Direito Constitucional \(Somente em PDF\)",
-    ])
-    elif disciplina == "Contratação":
-        patterns_to_remove.extend([
-            r"Prefeitura de Ponta Grossa-PR \(Nível Médio e Superior\) Conhecimentos Gerais - 2026 \(Pós-Edital\) \d*",
-            r"Sergio Henrique, Equipe Direito Constitucional Estratégia Concursos",
-            r"- Equipe Direito Constitucional \(Somente em PDF\)",
-    ])
-
-
-
-    # Loop de limpeza com rastreamento de capturas
-    for pattern in patterns_to_remove:
-        # Busca todas as ocorrências antes de deletar
-        matches = re.findall(pattern, texto, flags=re.MULTILINE | re.IGNORECASE | re.DOTALL)
-
-
-        # Realiza a remoção efetiva
-        texto = re.sub(pattern, "", texto, flags=re.MULTILINE | re.IGNORECASE)
-
-    texto = re.sub(r'\n{3,}', '\n\n', texto)
-
-    return texto
-
-
-def extrair_mapa_gabaritos_local(texto_bloco):
-
+# [CÓDIGO MODIFICADO] - Trata títulos com capitular quebrada (ex: G\nABARITO) e evita falsos positivos em frases
+def extrair_mapa_gabaritos_local(texto_bloco, regex_gab_titulo="", regex_gab_tabela="", regex_bloco=""):
     mapa = {}
-    # Procura por número + (ponto/traço opcional) + (LETRA opcional) + A-E
-    # Ex: "1. A", "1. Letra A", "01 - A"
-    padrao_tabela = r'\b(\d+)[\.\-\s]+\s*(?:[Ll][Ee][Tt][Rr][Aa])?\s*([A-E]|Certo|Errado|C|E)(?=[\s\d\.\-]|$)'
-    matches = re.finditer(padrao_tabela, texto_bloco, re.IGNORECASE)
+    if not regex_gab_tabela:
+        return mapa
+
+    trecho_gab = texto_bloco
+    if regex_gab_titulo:
+        m_ini = re.search(regex_gab_titulo, texto_bloco)
+        # [CÓDIGO INSERIDO] - Fallback para título com letra capitular separada por quebra de linha (ex: "G\nABARITO")
+        if not m_ini:
+            regex_cap = re.sub(r'([A-Za-zÀ-ÿ])([A-Za-zÀ-ÿ]{3,})', r'\1\\s*\2', regex_gab_titulo, count=1)
+            m_ini = re.search(regex_cap, texto_bloco)
+
+        if m_ini:
+            trecho_gab = texto_bloco[m_ini.end():]
+            # [CÓDIGO MODIFICADO] - Encerra no delimitador de bloco, em título capitular (Q C\nUESTÕES) ou na 1ª questão comentada
+            padroes_fim = [r'(?im)^\s*Q\s+C\s*\r?\n\s*UESTÕES\b', r'(?m)^\s*1\s*[\.\-\)]\s*\(']
+            if regex_bloco:
+                padroes_fim.insert(0, rf'(?im)^\s*(?:{regex_bloco})\b')
+            for pf in padroes_fim:
+                m_fim = re.search(pf, trecho_gab)
+                if m_fim:
+                    trecho_gab = trecho_gab[:m_fim.start()]
+                    break
+
+        # [CÓDIGO EXCLUÍDO]
+        # print(f"[DEBUG TRECHO_GAB] regex_titulo={repr(regex_gab_titulo)} | regex_bloco={repr(regex_bloco)}")
+        # print(
+        #     f"[DEBUG TRECHO_GAB] achou_ini={bool(m_ini) if regex_gab_titulo else False} | tam_bloco={len(texto_bloco)} | tam_trecho={len(trecho_gab)}")
+        # print(f"[DEBUG TRECHO_GAB] inicio_trecho={repr(trecho_gab[:150])}")
+
+    matches = re.finditer(regex_gab_tabela, trecho_gab)
     for m in matches:
+        # [CÓDIGO INSERIDO] - Só aceita se após a letra vier outro número, quebra de linha ou fim do trecho
+        resto = trecho_gab[m.end():]
+        if not re.match(r'[ \t]*(?:[\|\-–][ \t]*)?(?:\d+|$|\r?\n)', resto):
+            continue
         val = m.group(2).upper()
         if val == "CERTO": val = "C"
         elif val == "ERRADO": val = "E"
@@ -581,465 +345,177 @@ def extrair_mapa_gabaritos_local(texto_bloco):
     return mapa
 
 
-def parsear_questoes(texto_bruto, disciplina="", modo_prova=False, mapa_externo=None):
-    if modo_prova == False:
-        texto_limpo = limpar_ruido(texto_bruto, disciplina)
-
-        desc_g1 = ["Português",
-                   "Conhecimentos Específicos",
-                   "Estatística",
-                   "Matemática Financeira",
-                   "Contabilidade Gerencial",
-                   "Contabilidade de Custos",
-                   "Raciocínio Lógico",
-                   "Informática",
-                   "Matemática",
-                   "Conhecimentos Gerais",
-                   "Contratação"]
-
-        desc_g2 = ["Conhecimentos Específicos",
-                   "Estatística",
-                   "Matemática Financeira",
-                   "Contabilidade Gerencial",
-                   "Contabilidade de Custos",
-                   "Raciocínio Lógico",
-                   "Informática",
-                    "Matemática",
-                   "Conhecimentos Gerais",
-                   "Contratação"]
-
-        questoes = []
-
-        if disciplina in desc_g1:
-
-            # Segmentação por Blocos Lógicos
-            regex_divisao_blocos = re.compile(
-                r'((?:QUESTÕES\s+COMENTADAS|LISTA\s+(?:DE|E)\s+QUESTÕES)(?:.|\n)+?)(?=(?:QUESTÕES\s+COMENTADAS|LISTA\s+(?:DE|E)\s+QUESTÕES)|$)',
-                re.IGNORECASE)
-
-            ###############################         trava temporária            ############################################
-            #########       blocos = [m.group(1) for m in regex_divisao_blocos.finditer(texto_limpo)]      #################
-            ################################################################################################################
-
-            # CÓDIGO MODIFICADO: Captura e log de segmentação
-            matches_blocos = list(regex_divisao_blocos.finditer(texto_limpo))
-            blocos = [m.group(1) for m in matches_blocos]
-
-            if not blocos:
-                blocos = [texto_limpo]
-
-            assunto_atual = "Geral"
-
-            for idx_bloco, bloco in enumerate(blocos):
-                # CÓDIGO INSERIDO: Debug do início exato do bloco para conferir o re.match
-                bloco_clean = bloco.strip()
-
-                # Detecta o assunto do bloco pelo título
-                match_titulo = re.match(r'((?:QUESTÕES\s+COMENTADAS|LISTA\s+(?:DE|E)\s+QUESTÕES).+?)(?:\n|$)', bloco,
-                                    re.IGNORECASE)
-
-                if match_titulo:
-                    linha_completa = match_titulo.group(1).strip()
-
-
-                    idx_primeiro_hifen = linha_completa.find('-')
-                    idx_ultimo_hifen = linha_completa.rfind('-')
-
-
-                    if idx_primeiro_hifen != -1 and idx_ultimo_hifen != -1 and idx_primeiro_hifen < idx_ultimo_hifen:
-                        assunto_raw = linha_completa[idx_primeiro_hifen + 1: idx_ultimo_hifen].strip()
-                        assunto_atual = re.sub(r'Cesgranrio', '', assunto_raw.title(), flags=re.IGNORECASE).strip()
-                    elif "CORRELAÇÃO" in linha_completa.upper():
-                        assunto_atual = "Correlação Verbal"
-                    elif "SINTÁTICAS" in linha_completa.upper():
-                        assunto_atual = "Funções Sintáticas"
-                    elif "SEMÂNTICO" in linha_completa.upper():
-                        assunto_atual = "Campo Semântico"
-                    elif "SINÔNIMO" in linha_completa.upper():
-                        assunto_atual = "Sinônimos e Antônimos"
-                    elif "DENOTAÇÃO" in linha_completa.upper():
-                        assunto_atual = "Denotação e Conotação"
-
-                banca = "CESGRANRIO"
-                instituicao = ""
-                ano = "2025"
-
-                # Extrai o mapa de respostas contido neste bloco (agora pega inline também)
-                mapa_gabaritos_local = extrair_mapa_gabaritos_local(bloco)
-
-                if disciplina == "Português":
-                    # Regex estrita para identificar início de questão
-                    pattern_questao = re.compile(
-                        r'^\s*(\d+)\.\s*(?:\(?)\s*((?:\(|CESGRANRIO|FGV|CEBRASPE|FCC|VUNESP|INSTITUTO|BANCO|PETROBRAS|EQUIPE|[A-Z][a-zçãõâêô]+).+?)\s*(?:\)?)\s*$',
-                        re.MULTILINE
-                    )
-
-                # CÓDIGO INSERIDO: Pattern flexível para Contabilidade Gerencial (Metadados sem número ou com número)
-                elif disciplina in ["Contabilidade Gerencial", "Raciocínio Lógico", "Matemática"]:
-                # O (?:(\d+)\s*[\.\-\)]\s*)? torna a captura do número opcional no início da questão.
-                # O padrão ([^)]+) captura o conteúdo dos parênteses em múltiplas linhas devido ao re.S.
-                    pattern_questao = re.compile(
-                    r'(?:^|\n)\s*(?:(\d+)\s*[\.\-\)]\s*)?(\((?:CESGRANRIO|QUADRIX|FGV|CEBRASPE|FCC|VUNESP|INSTITUTO|'
-                    r'BANCO|PETROBRAS|CFC|CVM|BNDES|FAFIPA|NC UFPR|FEPESE|IBGP|FUNDEP|FAURGS|FUNDATEC|LEGALLE|FUMARC|AOCP|'
-                    r'IBFC|ANS|CONSULPLAN|FAUEL|IDECAN|SELECON|CENTEC|FBC|ACCESS|IBADE|IBAM|Instituto Consulplan|IADES|COSEAC)[^)]+\))',
-                    re.IGNORECASE | re.S)
-
-
-                elif disciplina in desc_g2:
-                    # Sem ^ (início de linha) e sem $ (fim de linha). Pega inline.
-                    pattern_questao = re.compile(r'(?:^|\n)\s*(\d+)\s*[\.\-–—\)]\s*(\(.*?\))', re.MULTILINE)
-
-                matches_questoes = list(pattern_questao.finditer(bloco))
-
-                # --- Extração do Conteúdo do Texto de Apoio ---
-                texto_apoio_bloco = ""
-
-                for i, m in enumerate(matches_questoes):
-                    q_numero = m.group(1) if m.group(1) else str(i + 1)
-                    q_meta = m.group(2)
-
-                    if disciplina == "Português":
-                        # Filtro para evitar falsos positivos (como "1. Noções..." no índice)
-                        if not re.search(r'^\(|CESGRANRIO|FGV|CEBRASPE|FCC|VUNESP|INSTITUTO|BANCO|PETROBRAS',
-                                         q_meta.upper().strip()):
-                            continue
-                    elif disciplina in desc_g2:
-                        if len(q_meta) < 3:
-                            continue
-
-
-                    start_index = m.end()
-                    end_index = matches_questoes[i + 1].start() if i + 1 < len(matches_questoes) else len(bloco)
-
-
-                    q_conteudo_bruto = bloco[start_index:end_index]
-
-
-                    # Remover tabela de gabarito do final do texto da questão
-                    # Se encontrar "Gabarito 1." ou "Gabarito 1 ", corta o texto ali.
-                    # Isso evita que a tabela vá para a Alternativa E da última questão.
-                    q_conteudo_bruto = re.split(r'\n\s*Gabarito\s+1[\.\s]', q_conteudo_bruto, flags=re.IGNORECASE)[0]
-
-                    # INSERÇÃO: Detecção Universal de Certo/Errado
-                    tipo = "ME"
-                    if re.search(r'\(\s*\)\s*(?:Certo|Errado)|(?:Certo|Errado)\s*\(\s*\)|julgue\s+o\s+item|julgue\s+os\s+itens', q_conteudo_bruto, re.IGNORECASE):
-                        tipo = "CE"
-
-                    # Processamento de metadados (Banca, Ano, etc)
-                    # CORREÇÃO: Busca o ano via regex (19xx ou 20xx) antes de quebrar a string
-                    match_ano = re.search(r'\b(19|20)\d{2}\b', q_meta)
-                    if match_ano:
-                        ano = match_ano.group(0)
-
-                    # Remove o ano encontrado da string para limpar a área para Banca/Instituição
-                    meta_sem_ano = q_meta
-                    if match_ano:
-                        meta_sem_ano = q_meta.replace(ano, "")
-
-                    meta_limpa = meta_sem_ano.replace("–", "/").replace("-", "/")
-
-                    # Removemos parênteses extras que podem sobrar após a limpeza
-                    partes_meta = [p.strip().replace('(', '').replace(')', '') for p in meta_limpa.split('/') if p.strip()]
-
-                    # Filtra strings vazias resultantes
-                    partes_meta = [p for p in partes_meta if p.strip()]
-
-                    if len(partes_meta) > 0:
-                        banca_cand = partes_meta[0].replace('(', '')
-                        if len(banca_cand) > 2: banca = banca_cand
-                    if len(partes_meta) > 1: instituicao = partes_meta[1].replace(')', '')
-
-                    #substituindo BB por Banco do Brasil
-                    if instituicao == "BB": instituicao = "Banco do Brasil"
-
-                    # Busca Gabarito
-                    gabarito = ""
-                    # 1. Prioridade: Comentário local (questões comentadas)
-                    if disciplina == "Português":
-                        gabarito_pattern_local = r'(?:Gabarito|Gab\.?|Letra|Correta)[:\s\.]+\s*([A-E])'
-                    else:
-                        # 2. [A-E](?![a-z]): Pega a letra A-E SÓ SE não tiver letra minúscula depois (Evita o A de Alternativa).
-                        gabarito_pattern_local = r'(?:Gabarito|Gab\.?|Letra|Correta)[:\s\.]+\s*(?:(?:Alternativa|Opção)\s+)?(?:[\"“\']\s*)?([A-Ea-e])(?:[\"”\']\.?)?(?![a-z])'
-                    matches_gab = list(re.finditer(gabarito_pattern_local, q_conteudo_bruto.strip(), re.IGNORECASE))
-                    if matches_gab:
-                        gab_raw = matches_gab[-1].group(1).upper()
-                        if gab_raw in ["CERTO", "C"]:
-                            gabarito = "C"
-                        elif gab_raw in ["ERRADO", "E"]:
-                            gabarito = "E"
-                        else:
-                            gabarito = gab_raw
-
-                    # 2. Fallback: Mapa local (listas de questões)
-                    # Só usa se não achou no comentário E se não parece ter comentário no texto
-                    if not gabarito and q_numero in mapa_gabaritos_local:
-                        if "Comentário" not in q_conteudo_bruto and "COMENTÁRIO" not in q_conteudo_bruto.upper():
-                            gabarito = mapa_gabaritos_local[q_numero]
-
-                    partes_coment = re.split(r"(?i)Comentários?[:\s\-]*", q_conteudo_bruto, maxsplit=1)
-
-                    comentario_extraido = ""
-                    if len(partes_coment) > 1:
-                        comentario_extraido = partes_coment[1].strip()
-                        # Remove qualquer resquício de pontuação ou número de página no início
-                        comentario_extraido = re.sub(r'^[:\-\s\d\.]+', '', comentario_extraido)
-
-                    # --- EXTRAÇÃO DO ENUNCIADO/ALTERNATIVAS (Corte anterior ao comentário) ---
-                    content_no_comments = partes_coment[0].strip()
-                    content_no_comments = re.sub(r'www\.estrategia.*', '', content_no_comments)
-
-
-                    # Separação Enunciado/Alternativas
-                    if tipo == "CE":
-                        enunciado = re.sub(r'\(\s*\)\s*(?:Certo|Errado)|(?:Certo|Errado)\s*\(\s*\)', '', content_no_comments,
-                                           flags=re.IGNORECASE)
-                        enunciado = sanitizar_texto(enunciado)
-                        alts = {"A": "", "B": "", "C": "", "D": "", "E": ""}
-                    else:
-                        # CÓDIGO MODIFICADO: Interceptação exclusiva para evitar sobreposição de lógica
-                        if disciplina == "Contabilidade Gerencial" or disciplina == "Contabilidade de Custos":
-                            # 1. Normaliza o padrão específico "A - texto" ou "A texto" -> "A) "
-                            content_no_comments = re.sub(r'(?<!^)\n\s*([A-E])(?:\s*-\s*|\s+)', r'\n\1) ',
-                                                         content_no_comments)
-                            # 2. Também aplica a normalização de "(A)" -> "A) " para esta disciplina
-                            content_no_comments = re.sub(r'(?i)(?:^|\s)\(([A-E])\)(?=\s)', r'\n\1)', content_no_comments)
-                        # --- CORREÇÃO PARA FORMATO (A), (B)... ---
-                        elif disciplina in desc_g2:
-                            content_no_comments = re.sub(r'(?:^|\s)\(([A-E])\)(?=\s)', r'\n\1)', content_no_comments)
-
-
-                        if disciplina == "Contabilidade Gerencial":
-                            parts_alt = re.split(r'(?i)(?:^|\n|\s)([A-E])\)', content_no_comments)
-                        else:
-                            parts_alt = re.split(r'(?i)(?:^|\n|\s)([A-E])\)', content_no_comments, flags=re.IGNORECASE)
-                        enunciado = sanitizar_texto(parts_alt[0].strip())
-                        alts = {"A": "", "B": "", "C": "", "D": "", "E": ""}
-                        if len(parts_alt) > 1:
-                            for k in range(1, len(parts_alt), 2):
-                                letra = parts_alt[k].upper()
-                                if k + 1 < len(parts_alt):
-                                    alts[letra] = sanitizar_texto(parts_alt[k + 1].strip())
-
-                        if disciplina == "Informática" and not alts["A"] and not alts["B"]:
-                            tipo = "CE"
-
-                    if enunciado:
-                        if (tipo == "ME" and (alts["A"] or alts["B"])) or (tipo == "CE"):
-                            questao_final = {
-                                "temp_id": str(uuid.uuid4()),
-                                "banca": banca, "instituicao": instituicao, "ano": ano,
-                                "assunto": assunto_atual, "enunciado": enunciado,
-                                "alt_a": alts["A"], "alt_b": alts["B"], "alt_c": alts["C"], "alt_d": alts["D"],
-                                "alt_e": alts["E"],
-                                "gabarito": gabarito, "dificuldade": "Médio", "tipo": tipo, "imagem": "",
-                                "comentarios": comentario_extraido
-                            }
-
-                            questoes.append(questao_final)
-
-
-        elif disciplina == "Inglês":
-
-            # Segmentação por Blocos Lógicos
-            regex_divisao_blocos = re.compile(
-                r'((?:QUESTÕES\s+COMENTADAS|LISTA\s+(?:DE|E)\s+QUESTÕES)(?:.|\n)+?)(?=(?:QUESTÕES\s+COMENTADAS|LISTA\s+(?:DE|E)\s+QUESTÕES)|$)',
-                re.IGNORECASE)
-
-            blocos = [m.group(1) for m in regex_divisao_blocos.finditer(texto_limpo)]
-
-            if not blocos:
-                blocos = [texto_limpo]
-
-            assunto_atual = "Interpretação de Texto"
-
-            for bloco in blocos:
-
-                banca = "CESGRANRIO"
-                instituicao = ""
-                ano = "2025"
-
-                # O regex busca: Qualquer coisa -> Hífen/Travessão -> (Instituição) -> Hífen/Travessão -> (Banca)
-                match_meta_ing = re.search(r'.+?\s*[-–]\s*(.+?)\s*[-–]\s*(.+?)\s*(?:\n|$)', bloco[:600])
-                if match_meta_ing:
-                    instituicao = match_meta_ing.group(1).strip()  # Grupo 1: BNDES
-                    banca = match_meta_ing.group(2).strip()  # Grupo 2: CESGRANRIO
-                # Extrai o mapa de respostas contido neste bloco (agora pega inline também)
-                mapa_gabaritos_local = extrair_mapa_gabaritos_local(bloco)
-
-                # --- NOVO FILTRO DE UNICIDADE ---
-                # Identifica todos os inícios (Número + Espaço + Letra Maiúscula)
-                pattern_questao = re.compile(r'\b(\d+)[\.\s\)]+\s*(?=[A-Z])')
-                todos_matches = list(pattern_questao.finditer(bloco))
-
-                matches_questoes = []
-                numeros_vistos = set()
-
-                for idx, m in enumerate(todos_matches):
-                    q_num = m.group(1)
-                    pos_match = m.start()
-
-                    # Define o fim da janela de busca: o início do próximo número encontrado ou o fim do bloco
-                    prox_pos_candidata = todos_matches[idx + 1].start() if idx + 1 < len(todos_matches) else len(bloco)
-                    janela_de_texto = bloco[m.end():prox_pos_candidata]
-
-                    # VALIDAÇÃO: Não importa se o enunciado é longo.
-                    # Se for uma QUESTÃO, as alternativas (A e B) DEVEM aparecer antes do próximo número.
-                    # Se for um NÚMERO DE LINHA (margem), as alternativas nunca aparecerão.
-                    tem_alts = re.search(r'\bA[\)\.]|\(A\)', janela_de_texto) and \
-                               re.search(r'\bB[\)\.]|\(B\)', janela_de_texto)
-                    if q_num not in numeros_vistos and tem_alts:
-                        matches_questoes.append(m)
-                        numeros_vistos.add(q_num)
-
-                matches_questoes.sort(key=lambda m: m.start())
-
-                for i, m in enumerate(matches_questoes):
-                    q_numero = m.group(1)
-                    start_index = m.end()
-                    end_index = matches_questoes[i + 1].start() if i + 1 < len(matches_questoes) else len(bloco)
-
-                    # O end_index define o limite da questão atual. Se estiver errado, a questão "engole" a próxima.
-                    if i + 1 < len(matches_questoes):
-                        prox_match = matches_questoes[i + 1]
-                        end_index = prox_match.start()
-
-                    else:
-                        end_index = len(bloco)
-                    # 1. PEGA O BLOCO BRUTO (GIGANTE)
-                    q_conteudo_bruto = bloco[start_index:end_index]
-
-                    # 2. BUSCA O GABARITO (Independente do corte)
-                    gabarito = ""
-                    match_gab = re.search(r'(?i)GABARITO\s*:\s*([A-E])(?![a-z])', q_conteudo_bruto)
-                    if match_gab:
-                        gabarito = match_gab.group(1).upper()
-                    elif q_numero in mapa_gabaritos_local:
-                        gabarito = mapa_gabaritos_local[q_numero]
-
-                    # 3. IDENTIFICAÇÃO DO ENUNCIADO PARA CRIAR A ÂNCORA
-                    # Fazemos o split temporário apenas no bloco bruto
-                    temp_norm = re.sub(r'(?:^|\s)\(([A-E])\)(?=\s)', r'\n\1)', q_conteudo_bruto)
-                    parts_alt_temp = re.split(r'\b([A-E])\)', temp_norm, flags=re.IGNORECASE)
-
-                    enunciado_temp = parts_alt_temp[0].strip()
-                    limiar = 15
-                    # Pega os primeiros 15 caracteres do enunciado para ser a âncora de repetição
-                    ancora = enunciado_temp[:limiar] if len(enunciado_temp) >= limiar else enunciado_temp
-
-                    # 4. CORTE DA REPETIÇÃO (Limpando o vazamento para a Alt E)
-                    corpo_util = q_conteudo_bruto
-                    comentarios_extraidos = "" # Inicializa vazio
-
-                    if ancora:
-                        # Padroniza espaços para a busca ser robusta contra quebras de linha do PDF
-                        padrao_ancora = re.sub(r'\s+', r'\\s+', re.escape(ancora))
-                        matches_ancora = list(re.finditer(padrao_ancora, q_conteudo_bruto, re.IGNORECASE))
-
-                        # Se achou a repetição (segunda ocorrência), corta ali
-                        if len(matches_ancora) > 1:
-                            posicao_corte = matches_ancora[1].start()
-                            corpo_util = q_conteudo_bruto[:posicao_corte].strip()
-
-                            # TUDO após o corte vira comentário
-                            comentarios_extraidos = q_conteudo_bruto[posicao_corte:].strip()
-                        else:
-                            # Fallback: Se não achou a repetição do texto, corta se o número da questão se repetir
-                            # Isso evita o efeito dominó se a tradução começar com "11. De acordo..."
-                            match_num = re.search(rf'\n\s*{q_numero}\s+', q_conteudo_bruto[limiar:])
-                            if match_num:
-                                posicao_corte = limiar + match_num.start()
-                                corpo_util = q_conteudo_bruto[:posicao_corte].strip()
-                                # TUDO após o corte vira comentário
-                                comentarios_extraidos = q_conteudo_bruto[posicao_corte:].strip()
-
-
-                    # 5. SEPARAÇÃO FINAL DAS ALTERNATIVAS (Agora no corpo já cortado)
-                    content_final = re.sub(r'(?:^|\s)\(([A-E])\)(?=\s)', r'\n\1)', corpo_util)
-                    parts_alt = re.split(r'\b([A-E])\)', content_final, flags=re.IGNORECASE)
-
-                    enunciado = sanitizar_texto(parts_alt[0].strip())
-                    alts = {"A": "", "B": "", "C": "", "D": "", "E": ""}
-
-                    if len(parts_alt) > 1:
-                        for k in range(1, len(parts_alt), 2):
-                            letra = parts_alt[k].upper()
-                            if k + 1 < len(parts_alt):
-                                alts[letra] = sanitizar_texto(parts_alt[k + 1].strip())
-
-                    # 6. SALVAMENTO
-                    if enunciado and (alts["A"] or alts["B"]):
-                        questoes.append({
-                            "temp_id": str(uuid.uuid4()),
-                            "banca": banca, "instituicao": instituicao, "ano": ano,
-                            "assunto": assunto_atual, "enunciado": enunciado,
-                            "alt_a": alts["A"], "alt_b": alts["B"], "alt_c": alts["C"],
-                            "alt_d": alts["D"], "alt_e": alts["E"],
-                            "gabarito": gabarito, "dificuldade": "Médio", "tipo": "ME",
-                            "imagem": "", "comentarios": comentarios_extraidos
-                        })
-
+# [CÓDIGO INSERIDO] - Parser universal guiado pelas regras customizadas do perfil
+def parsear_questoes_custom(texto_bruto, cfg, mapa_externo=None):
+    texto = texto_bruto or ""
+
+    # 1. Remoção de ruídos customizados (um padrão/texto por linha)
+    padroes_ruido = (cfg.get("padroes_ruido") or "").strip()
+    if padroes_ruido:
+        for linha in padroes_ruido.splitlines():
+            pat = linha.strip()
+            if not pat:
+                continue
+            try:
+                texto = re.sub(pat, "", texto, flags=re.MULTILINE | re.IGNORECASE)
+            except re.error:
+                texto = texto.replace(pat, "")
+
+    texto = re.sub(r'\n{3,}', '\n\n', texto)
+
+    # 2. Segmentação opcional por blocos para extrair assunto do título
+    extrair_assunto = bool(cfg.get("extrair_assunto_bloco", False))
+    regex_bloco_str = (cfg.get("regex_bloco") or r'(?:QUESTÕES\s+COMENTADAS|LISTA\s+(?:DE|E)\s+QUESTÕES)').strip()
+
+    if extrair_assunto and regex_bloco_str:
+        padrao_bloco = re.compile(rf'((?:{regex_bloco_str})(?:.|\n)+?)(?=(?:{regex_bloco_str})|$)', re.IGNORECASE)
+        blocos = [m.group(1) for m in padrao_bloco.finditer(texto)] or [texto]
     else:
+        blocos = [texto]
 
-        # MODO PROVA: Parser Universal e Estrutural Corrigido
-        print(f"\n--- [DEBUG] INICIANDO MODO PROVA (PARSER UNIVERSAL) ---")
+    # 3. Parâmetros configuráveis de extração
+    regex_q_str = (cfg.get("regex_questao") or r'(?:^|\n)\s*(\d+)\s*[\.\-\)]\s*(\([^)]+\))').strip()
+    regex_alt_str = (cfg.get("regex_alternativas") or r'(?:^|\n|\s)\(?([A-E])\)').strip()
+    regex_gab_str = (cfg.get("regex_gabarito") or r'(?:Gabarito|Gab\.?|Letra|Correta)[:\s\.]+(?:Alternativa\s+)?([A-E]|Certo|Errado|C|E)(?![a-z])').strip()
+    regex_com_str = (cfg.get("regex_comentario") or r'Comentários?[:\s\-]*').strip()
+    # [CÓDIGO MODIFICADO] - Aceita uma lista de separadores definida pelo usuário
+    meta_seps = cfg.get("meta_separadores")
+    if not isinstance(meta_seps, list) or not meta_seps:
+        meta_seps = [(cfg.get("meta_separador") or "/").strip()]
+    regex_meta_sep = "|".join(re.escape(s) for s in meta_seps if s)
+    meta_ordem = [x.strip().lower() for x in (cfg.get("meta_ordem") or "banca,instituicao,ano").split(",") if x.strip()]
 
-        texto_limpo = limpar_ruido(texto_bruto, disciplina, modo_prova)
+    pattern_q = re.compile(regex_q_str, re.MULTILINE | re.IGNORECASE)
+    questoes = []
 
-        # Normaliza alternativas para garantir o split: (A) ou A. viram A)
-        texto_limpo = re.sub(r'(?i)(?:^|\s)\(?([A-E])\)(?=\s|\n)', r'\n\1) ', texto_limpo)
+    for bloco in blocos:
+        assunto_atual = cfg.get("assunto_padrao") or "Geral"
+        if extrair_assunto:
+            m_tit = re.match(rf'((?:{regex_bloco_str}).+?)(?:\n|$)', bloco.strip(), re.IGNORECASE)
+            if m_tit:
+                linha_tit = m_tit.group(1).strip()
+                if "-" in linha_tit:
+                    partes_t = [p.strip() for p in linha_tit.split("-") if p.strip()]
+                    if len(partes_t) >= 2:
+                        assunto_atual = partes_t[1].title()
 
-        # [CÓDIGO MODIFICADO] - Agora aceita Espaço OU Quebra de linha após o número
-        # Isso permite capturar "1 Dado..." e "1. \n Dado..."
-        segmentos = re.split(r'(?:^|\n)\s*(\d{1,3})[\.\)]?\s+(?=[A-ZÀ-Ú“"\(])', texto_limpo)
+        # [CÓDIGO EXCLUÍDO]
+        # mapa_local = extrair_mapa_gabaritos_local(bloco)
 
-        questoes = []
-        mapa_local = extrair_mapa_gabaritos_local(texto_limpo)
+        # [CÓDIGO MODIFICADO] - Envia as regras do frontend para o extrator da tabela de gabarito
+        mapa_local = extrair_mapa_gabaritos_local(
+            bloco,
+            regex_gab_titulo=(cfg.get("regex_gab_titulo") or "").strip(),
+            regex_gab_tabela=(cfg.get("regex_gab_tabela") or "").strip(),
+            regex_bloco=regex_bloco_str
+        )
+        matches = list(pattern_q.finditer(bloco))
 
-        for i in range(1, len(segmentos), 2):
-            q_num_raw = segmentos[i]
-            corpo = segmentos[i + 1]
+        for i, m in enumerate(matches):
+            grupos = m.groups()
+            q_num = str(i + 1)
+            q_meta = ""
 
-            # [CÓDIGO MODIFICADO] - Lógica dinâmica para definir tipo
-            # Se encontrar "A)", é ME. Se não, é CE.
-            tem_alternativas = re.search(r'[A-E]\)', corpo)
-            tipo_detectado = "ME" if tem_alternativas else "CE"
+            if len(grupos) >= 2:
+                q_num = grupos[0] or str(i + 1)
+                q_meta = grupos[1] or ""
+            elif len(grupos) == 1:
+                if grupos[0] and grupos[0].isdigit():
+                    q_num = grupos[0]
+                else:
+                    q_meta = grupos[0] or ""
 
-            # [CÓDIGO EXCLUÍDO] - Removida a trava obrigatória de A) e B)
-            # if not (re.search(r'A\)', corpo) and re.search(r'B\)', corpo)): continue
+            meta_dict = {
+                "banca": cfg.get("banca_padrao") or "",
+                "instituicao": cfg.get("inst_padrao") or "",
+                "ano": cfg.get("ano_padrao") or ""
+            }
+            if q_meta:
+                # [CÓDIGO MODIFICADO] - Extrai ano apenas com 4 dígitos (1900-2099)
+                m_ano = re.search(r'\b(?:19|20)\d{2}\b', q_meta)
+                ano_detectado = m_ano.group(0) if m_ano else ""
+                if ano_detectado:
+                    meta_dict["ano"] = ano_detectado
 
-            # Remove números de linha residuais (comum em textos de apoio)
-            corpo = re.sub(r'(?:^|\n)\s*\d{1,2}\.\s', ' ', corpo)
+                # [CÓDIGO MODIFICADO] - Divide os metadados usando todos os separadores escolhidos na UI
+                limpo = q_meta.strip("() ")
+                partes = [p.strip() for p in re.split(regex_meta_sep, limpo) if p.strip()] if regex_meta_sep else [
+                    limpo]
+                # [CÓDIGO INSERIDO] - Remove o token do ano isolado das partes para não cair em instituição/banca
+                if ano_detectado:
+                    partes = [p for p in partes if p != ano_detectado]
 
-            # Separação Enunciado/Alternativas
-            if tipo_detectado == "ME":
-                partes_alt = re.split(r'\n\s*([A-E])\)', corpo, flags=re.IGNORECASE)
+                for idx_c, campo in enumerate(meta_ordem):
+
+                    # [CÓDIGO INSERIDO] - Impede que o ano de 4 dígitos já encontrado seja sobrescrito por texto/UF
+                    if campo == "ano" and ano_detectado:
+                        continue
+
+                    if idx_c < len(partes) and campo in meta_dict:
+                        meta_dict[campo] = partes[idx_c]
+
+            start_idx = m.end()
+            end_idx = matches[i + 1].start() if i + 1 < len(matches) else len(bloco)
+            corpo_bruto = bloco[start_idx:end_idx]
+            corpo_bruto = re.split(r'\n\s*Gabarito\s+1[\.\s]', corpo_bruto, flags=re.IGNORECASE)[0]
+
+            gabarito = ""
+            if regex_gab_str:
+                m_gabs = list(re.finditer(regex_gab_str, corpo_bruto, re.IGNORECASE))
+                if m_gabs:
+                    g_raw = m_gabs[-1].group(1).upper()
+                    gabarito = "C" if g_raw in ("CERTO", "C") else ("E" if g_raw in ("ERRADO", "E") else g_raw)
+
+            q_idx_norm = str(int(q_num)) if q_num.isdigit() else q_num
+            # [CÓDIGO INSERIDO] - Rastreia a origem do gabarito atribuído
+            origem_gab = "regex_corpo" if gabarito else "vazio"
+            if not gabarito and mapa_externo and q_idx_norm in mapa_externo:
+                gabarito = mapa_externo[q_idx_norm]
+                origem_gab = "mapa_externo"
+            elif not gabarito and q_num in mapa_local:
+                gabarito = mapa_local[q_num]
+                origem_gab = "mapa_local"
+
+            if q_num in ("9", "10", "11", "19", "21"):
+                print(
+                    f"[DEBUG GAB] Q{q_num} | gab='{gabarito}' | origem={origem_gab} | mapa_local={mapa_local.get(q_num)}")
+
+            comentario_extraido = ""
+            corpo_sem_com = corpo_bruto
+            if regex_com_str:
+                partes_com = re.split(regex_com_str, corpo_bruto, maxsplit=1, flags=re.IGNORECASE)
+                corpo_sem_com = partes_com[0].strip()
+                if len(partes_com) > 1:
+                    comentario_extraido = partes_com[1].strip()
+
+            partes_alt = re.split(regex_alt_str, corpo_sem_com, flags=re.IGNORECASE)
+            alts = {"A": "", "B": "", "C": "", "D": "", "E": ""}
+            if len(partes_alt) > 2:
+                tipo = "ME"
                 enunciado = sanitizar_texto(partes_alt[0].strip())
-                alts = {"A": "", "B": "", "C": "", "D": "", "E": ""}
-                if len(partes_alt) > 1:
-                    for k in range(1, len(partes_alt), 2):
-                        letra = partes_alt[k].upper()
-                        if k + 1 < len(partes_alt): alts[letra] = sanitizar_texto(partes_alt[k + 1].strip())
+                for k in range(1, len(partes_alt), 2):
+                    letra = partes_alt[k].upper()
+                    if letra in alts and k + 1 < len(partes_alt):
+                        alts[letra] = sanitizar_texto(partes_alt[k + 1].strip())
             else:
-                # Se for CE, o corpo inteiro é o enunciado
-                enunciado = sanitizar_texto(corpo.strip())
-                alts = {"A": "", "B": "", "C": "", "D": "", "E": ""}
-
-            q_idx_norm = str(int(q_num_raw))
-            gabarito_final = ""
-
-            if mapa_externo and q_idx_norm in mapa_externo:
-                gabarito_final = mapa_externo[q_idx_norm]
-            elif q_num_raw in mapa_local:
-                gabarito_final = mapa_local[q_num_raw]
+                tipo = "CE"
+                enunciado = sanitizar_texto(corpo_sem_com)
 
             if enunciado:
                 questoes.append({
                     "temp_id": str(uuid.uuid4()),
+                    "banca": meta_dict["banca"],
+                    "instituicao": meta_dict["instituicao"],
+                    "ano": meta_dict["ano"],
+                    "assunto": assunto_atual,
                     "enunciado": enunciado,
                     "alt_a": alts["A"], "alt_b": alts["B"], "alt_c": alts["C"],
                     "alt_d": alts["D"], "alt_e": alts["E"],
-                    "gabarito": gabarito_final,
-                    "tipo": tipo_detectado  # Agora é dinâmico!
+                    "gabarito": gabarito,
+                    "dificuldade": "Médio",
+                    "tipo": tipo,
+                    "imagem": "",
+                    "comentarios": comentario_extraido
                 })
 
     return questoes
@@ -1232,6 +708,19 @@ def gerar_cronograma_inteligente(disciplinas_df, slots_disponiveis):
 
 # --- ROTAS ---
 
+# [CÓDIGO INSERIDO] - Salvar customização visual e banca padrão do edital
+@app.route("/editais/<int:edital_id>", methods=["PUT"])
+def atualizar_edital(edital_id):
+    data = request.json or {}
+    ok = atualizar_edital_db(
+        edital_id=edital_id,
+        titulo_sistema=data.get("titulo_sistema", ""),
+        banca_padrao=data.get("banca_padrao", ""),
+        cor_primaria=data.get("cor_primaria", "#006837"),
+        cor_destaque=data.get("cor_destaque", "#f39c12"),
+    )
+    return jsonify({"status": "Atualizado"}) if ok else (jsonify({"erro": "Edital não encontrado"}), 404)
+
 # [CÓDIGO INSERIDO] - Rota para cálculo de horas via TOPSIS
 @app.route("/plan/calculate", methods=["POST"])
 def calculate_plan_hours():
@@ -1341,6 +830,8 @@ def listar_historico():
 
 
 @app.route('/img/q_img/<filename>')
+def serve_image(filename):
+    return send_from_directory(UPLOAD_FOLDER, filename)
 
 # [CÓDIGO INSERIDO] - Servir e receber upload de imagens inline
 @app.route('/img/inline/<filename>')
@@ -1635,6 +1126,7 @@ def rota_leitura_resumo(rid):
 
 @app.route("/upload-pdf", methods=["POST"])
 def upload_pdf():
+
     f = request.files.get('file');
     f_gab = request.files.get('gabarito')  # [INSERIDO]
 
@@ -1642,8 +1134,18 @@ def upload_pdf():
     is_prova = request.form.get('is_prova') == 'true'
 
     if not f: return jsonify({"erro": "Sem arquivo"}), 400
-    if not is_prova and not disciplina:
-        return jsonify({"erro": "⚠️ Erro: Nenhuma disciplina selecionada."}), 400
+    # [CÓDIGO EXCLUÍDO]
+    # if not is_prova and not disciplina:
+    #     return jsonify({"erro": "⚠️ Erro: Nenhuma disciplina selecionada."}), 400
+
+    # [CÓDIGO INSERIDO] - Lê a configuração customizada enviada pelo frontend
+    config_parser = {}
+    raw_cfg = request.form.get('config_parser', '').strip()
+    if raw_cfg:
+        try:
+            config_parser = json.loads(raw_cfg)
+        except Exception:
+            config_parser = {}
 
     p = os.path.join(BASE_DIR, "temp.pdf");
     p_gab = os.path.join(BASE_DIR, "temp_gab.pdf")  # [INSERIDO]
@@ -1659,7 +1161,11 @@ def upload_pdf():
             if os.path.exists(p_gab): os.remove(p_gab)
 
         texto_pdf = extrair_texto_pdf(p, is_prova)
-        novas = parsear_questoes(texto_pdf, disciplina, is_prova, mapa_externo);
+        # [CÓDIGO EXCLUÍDO]
+        # novas = parsear_questoes(texto_pdf, disciplina, is_prova, mapa_externo);
+
+        # [CÓDIGO MODIFICADO] - Parser customizado como motor único
+        novas = parsear_questoes_custom(texto_pdf, config_parser, mapa_externo)
         banco = carregar_questoes();
         sigs = {gerar_assinatura(q) for q in banco}
         for n in novas: n['ja_cadastrada'] = gerar_assinatura(n) in sigs
@@ -1832,6 +1338,23 @@ def handle_assunto_item(assunto_id):
     if ok:
         return jsonify({"status": msg})
     return jsonify({"erro": msg}), 400
+
+
+# [CÓDIGO INSERIDO] - Rotas de Perfis de Extração de PDF
+@app.route("/perfis-pdf", methods=["GET", "POST"])
+def handle_perfis_pdf():
+    if request.method == "GET":
+        return jsonify(listar_perfis_pdf_db())
+    dados = request.json or {}
+    if not (dados.get("nome") or "").strip():
+        return jsonify({"erro": "Nome do perfil é obrigatório"}), 400
+    salvar_perfil_pdf_db(dados)
+    return jsonify({"status": "Guardado"}), 201
+
+
+@app.route("/perfis-pdf/<int:pid>", methods=["DELETE"])
+def del_perfil_pdf(pid):
+    return jsonify({"status": "Excluído"}) if excluir_perfil_pdf_db(pid) else (jsonify({"erro": "404"}), 404)
 
 
 if __name__ == "__main__":

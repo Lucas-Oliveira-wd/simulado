@@ -96,6 +96,10 @@ async function criarNovoEdital() {
 
 async function carregarEscopoEditalSelecionado() {
     const editalId = el("cfg-select-edital").value;
+
+    // [CÓDIGO INSERIDO] - Chama a função para preencher/ocultar o painel de customização
+    preencherCustomizacaoEdital(editalId);
+
     if (!editalId) {
         cfgAssuntosDoEdital = [];
         el("cfg-lista-escopo").innerHTML = "<p style='color:#777'>Selecione um edital acima para editar o escopo de disciplinas e assuntos.</p>";
@@ -104,6 +108,42 @@ async function carregarEscopoEditalSelecionado() {
     const res = await fetch(`${API}/editais/${editalId}/assuntos`);
     cfgAssuntosDoEdital = await res.json();
     renderEscopoEdital();
+}
+
+// [CÓDIGO INSERIDO] - Preenche o painel de customização visual ao trocar o edital no select
+function preencherCustomizacaoEdital(editalId) {
+    const card = el("cfg-card-custom-edital");
+    if (!card) return;
+    const ed = cfgEditais.find(x => String(x.id) === String(editalId));
+    if (!ed) {
+        card.style.display = "none";
+        return;
+    }
+    card.style.display = "block";
+    el("cfg-edit-titulo").value = ed.titulo_sistema || ed.nome || "";
+    el("cfg-edit-banca").value = ed.banca_padrao || "";
+    el("cfg-edit-cor1").value = ed.cor_primaria || "#006837";
+    el("cfg-edit-cor2").value = ed.cor_destaque || "#f39c12";
+}
+
+async function salvarCustomizacaoEdital() {
+    const editalId = el("cfg-select-edital").value;
+    if (!editalId) return;
+    const res = await fetch(`${API}/editais/${editalId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            titulo_sistema: el("cfg-edit-titulo").value,
+            banca_padrao: el("cfg-edit-banca").value,
+            cor_primaria: el("cfg-edit-cor1").value,
+            cor_destaque: el("cfg-edit-cor2").value
+        })
+    });
+    if (res.ok) {
+        await initConfiguracoes();
+        if (String(window.editalAtivoId) === String(editalId)) await init();
+        alert("Customização guardada!");
+    }
 }
 
 function renderEscopoEdital() {

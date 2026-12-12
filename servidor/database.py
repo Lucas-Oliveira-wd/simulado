@@ -90,6 +90,19 @@ def inicializar_banco():
                 erros INTEGER DEFAULT 0,
                 data_criacao TEXT
             );
+            
+            CREATE TABLE IF NOT EXISTS perfis_pdf (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                nome TEXT UNIQUE NOT NULL,
+                disciplina TEXT,
+                assunto TEXT,
+                banca TEXT,
+                instituicao TEXT,
+                ano TEXT,
+                modo_prova INTEGER DEFAULT 0,
+                padroes_ruido TEXT,
+                regex_questao TEXT
+            );
 
             CREATE TABLE IF NOT EXISTS historico_respostas (
                 id INTEGER PRIMARY KEY,
@@ -124,8 +137,20 @@ def inicializar_banco():
                 FOREIGN KEY (edital_id) REFERENCES editais(id) ON DELETE CASCADE
             );
         """)
+        # [CÓDIGO INSERIDO] - Garante colunas de customização visual na tabela editais
+        cols_ed = [r[1] for r in cur.execute("PRAGMA table_info(editais)").fetchall()]
+        if "cor_primaria" not in cols_ed:
+            cur.execute("ALTER TABLE editais ADD COLUMN cor_primaria TEXT DEFAULT '#006837'")
+        if "cor_destaque" not in cols_ed:
+            cur.execute("ALTER TABLE editais ADD COLUMN cor_destaque TEXT DEFAULT '#f39c12'")
+        # [CÓDIGO INSERIDO] - Coluna JSON para regras completas do parser customizado
+        cols_pdf = [r[1] for r in cur.execute("PRAGMA table_info(perfis_pdf)").fetchall()]
+        if "config_json" not in cols_pdf:
+            cur.execute("ALTER TABLE perfis_pdf ADD COLUMN config_json TEXT DEFAULT '{}'")
         conn.commit()
         conn.close()
+
+
 
 # [CÓDIGO INSERIDO] - Auxiliares de taxonomia (tags N:N e hierarquia recursiva)
 import json
@@ -1033,12 +1058,35 @@ def extrair_opcoes_db(edital_id=None):
         "assuntos": assuntos_final
     }
 
+# [CÓDIGO MODIFICADO] - Inclui cor_primaria e cor_destaque na listagem
 def listar_editais_db():
     conn = get_conn()
-    rows = conn.execute("SELECT id, nome, titulo_sistema, banca_padrao, ativo FROM editais ORDER BY id ASC").fetchall()
+    rows = conn.execute(
+        "SELECT id, nome, titulo_sistema, banca_padrao, cor_primaria, cor_destaque, ativo FROM editais ORDER BY id ASC"
+    ).fetchall()
     conn.close()
     return [dict(r) for r in rows]
 
+
+# [CÓDIGO INSERIDO] - Atualiza a customização (título, banca e cores) de um edital
+def atualizar_edital_db(edital_id, titulo_sistema, banca_padrao, cor_primaria, cor_destaque):
+    with db_lock:
+        conn = get_conn()
+        cur = conn.execute("""
+            UPDATE editais
+            SET titulo_sistema = ?, banca_padrao = ?, cor_primaria = ?, cor_destaque = ?
+            WHERE id = ?
+        """, (
+            (titulo_sistema or "").strip(),
+            (banca_padrao or "").strip(),
+            (cor_primaria or "#006837").strip(),
+            (cor_destaque or "#f39c12").strip(),
+            int(edital_id)
+        ))
+        ok = cur.rowcount > 0
+        conn.commit()
+        conn.close()
+        return ok
 
 def criar_edital_db(nome, titulo_sistema="", banca_padrao="", clonar_de_id=None):
     with db_lock:
@@ -1242,6 +1290,60 @@ def excluir_assunto_db(assunto_id):
     with db_lock:
         conn = get_conn()
         cur = conn.execute("DELETE FROM assuntos WHERE id = ?", (int(assunto_id),))
+        ok = cur.rowcount > 0
+        conn.commit()
+        conn.close()
+        return ok
+
+# [CÓDIGO INSERIDO] - CRUD de Perfis de Extração de PDF
+def listar_perfis_pdf_db():
+    conn = get_conn()
+    rows = conn.execute("SELECT * FROM perfis_pdf ORDER BY nome ASC").fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+# [CÓDIGO MODIFICADO] - Inclui config_json no salvamento do perfil
+def salvar_perfil_pdf_db(dados):
+    with db_lock:
+        conn = get_conn()
+        cur = conn.cursor()
+        cfg_str = dados.get("config_json", "{}")
+        if not isinstance(cfg_str, str):
+            cfg_str = json.dumps(cfg_str, ensure_ascii=False)
+
+        cur.execute("""
+            INSERT INTO perfis_pdf (nome, disciplina, assunto, banca, instituicao, ano, modo_prova, padroes_ruido, regex_questao, config_json)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(nome) DO UPDATE SET
+                disciplina = excluded.disciplina,
+                assunto = excluded.assunto,
+                banca = excluded.banca,
+                instituicao = excluded.instituicao,
+                ano = excluded.ano,
+                modo_prova = excluded.modo_prova,
+                padroes_ruido = excluded.padroes_ruido,
+                regex_questao = excluded.regex_questao,
+                config_json = excluded.config_json
+        """, (
+            dados.get("nome", "").strip(),
+            dados.get("disciplina", ""),
+            dados.get("assunto", ""),
+            dados.get("banca", ""),
+            dados.get("instituicao", ""),
+            str(dados.get("ano", "")),
+            1 if dados.get("modo_prova") else 0,
+            dados.get("padroes_ruido", ""),
+            dados.get("regex_questao", ""),
+            cfg_str
+        ))
+        conn.commit()
+        conn.close()
+        return True
+
+def excluir_perfil_pdf_db(pid):
+    with db_lock:
+        conn = get_conn()
+        cur = conn.execute("DELETE FROM perfis_pdf WHERE id = ?", (int(pid),))
         ok = cur.rowcount > 0
         conn.commit()
         conn.close()
