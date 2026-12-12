@@ -375,3 +375,247 @@ Press CTRL+C to quit
 127.0.0.1 - - [12/Dec/2026 17:09:47] "GET /perfis-pdf HTTP/1.1" 200 -
 127.0.0.1 - - [12/Dec/2026 17:09:47] "GET /textos HTTP/1.1" 200 -
 127.0.0.1 - - [12/Dec/2026 17:10:06] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:12:42] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:12:42] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:12:45] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:14:06] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:14:06] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:14:09] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:14:53] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:14:54] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:14:55] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:14:59] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:00] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:00] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:21] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:22] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:22] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:25] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:25] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:30] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:31] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:31] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:34] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:34] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:37] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:37] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:38] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:41] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:41] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:44] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:44] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:45] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:49] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:49] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:53] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:53] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:54] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:57] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:59] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:15:59] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:02] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:03] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:05] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:06] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:06] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:09] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:09] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:12] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:12] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:13] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:18] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:18] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:19] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:25] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:26] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:29] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:32] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:33] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:35] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:37] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:38] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:40] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:41] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:45] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:45] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:49] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:53] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:54] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:16:59] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:17:03] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:17:03] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:17:06] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:17:17] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:17:18] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:17:24] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [12/Dec/2026 17:18:32] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:18:33] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:18:34] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:18:36] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:18:37] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:18:37] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:18:38] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:19:53] "POST /upload-img-inline HTTP/1.1" 201 -
+127.0.0.1 - - [12/Dec/2026 17:19:54] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:19:54] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:20:08] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:20:08] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:20:08] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:20:08] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:20:09] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:20:09] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:20:09] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:20:34] "GET /img/inline/7f865f22-5aaa-4094-88ac-1b3ba188afd5.png HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:25:00] "POST /upload-img-inline HTTP/1.1" 201 -
+127.0.0.1 - - [12/Dec/2026 17:25:00] "GET /img/inline/6e8154e4-e9cb-4c88-80ba-3a6efd7daf4d.png HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:26:09] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [12/Dec/2026 17:26:10] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:26:10] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:26:10] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:26:11] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:26:11] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:26:11] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:26:11] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:32:16] "GET /plan HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:32:16] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:32:16] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:32:16] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:32:16] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:32:17] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:32:17] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:32:17] "GET /textos HTTP/1.1" 200 -
+[DEBUG GAB] Q9 | gab='B' | origem=mapa_local | mapa_local=B
+[DEBUG GAB] Q10 | gab='B' | origem=mapa_local | mapa_local=B
+[DEBUG GAB] Q11 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q19 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q21 | gab='E' | origem=mapa_local | mapa_local=E
+[DEBUG GAB] Q9 | gab='B' | origem=mapa_local | mapa_local=B
+[DEBUG GAB] Q10 | gab='B' | origem=mapa_local | mapa_local=B
+[DEBUG GAB] Q11 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q19 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q21 | gab='E' | origem=mapa_local | mapa_local=E
+127.0.0.1 - - [12/Dec/2026 17:32:53] "POST /upload-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:34:42] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:34:42] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:34:52] "POST /upload-img-inline HTTP/1.1" 201 -
+127.0.0.1 - - [12/Dec/2026 17:34:52] "GET /img/inline/0de1e085-78f3-4457-8abb-097c07af34a7.png HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:34:52] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:34:53] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:35:59] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [12/Dec/2026 17:36:02] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:36:02] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:36:02] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:36:02] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:36:03] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:36:03] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:36:03] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:43:29] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:43:30] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:44:06] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [12/Dec/2026 17:44:43] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [12/Dec/2026 17:45:12] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [12/Dec/2026 17:45:44] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [12/Dec/2026 17:46:50] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:46:53] "GET /questoes?page=1&edital_id=1&texto=Qual+é+a+principal+diferença+entre+just-in-time+e+just-in-sequenc&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:46:53] "GET /questoes?page=1&edital_id=1&texto=Qual+é+a+principal+diferença+entre+just-in-time+e+just-in-sequenc&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:47:21] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:47:21] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:47:21] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:47:22] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:47:22] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:47:22] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:47:22] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:52:06] "POST /upload-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:53:00] "GET /questoes?page=1&edital_id=1&texto=Qual+é+a+principal+diferença+entre+just-in-time+e+just-in-sequenc&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:53:02] "GET /questoes?page=1&edital_id=1&texto=Qual+é+a+principal+diferença+entre+just-in-time+e+just-in-sequenc&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:53:02] "GET /questoes?page=1&edital_id=1&texto=O+ciclo+de+vida+de+um+dado+projeto,+já+compl&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:53:02] "GET /questoes?page=1&edital_id=1&texto=O+ciclo+de+vida+de+um+dado+projeto,+já+compl&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:53:10] "GET /img/q_img/6fc69feb-a9af-477f-9f93-4930918c431f.png HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:53:16] "GET /img/q_img/274865fb-bd34-4df1-9fa9-989f05fb7e6d.png HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:53:29] "OPTIONS /questoes/408 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:53:29] "DELETE /questoes/408 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:53:29] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:53:29] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:53:29] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:53:30] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:53:30] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:53:30] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:53:30] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:53:30] "GET /questoes?page=1&edital_id=1&texto=O+ciclo+de+vida+de+um+dado+projeto,+já+compl&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:54:34] "OPTIONS /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:54:34] "POST /perfis-pdf HTTP/1.1" 201 -
+127.0.0.1 - - [12/Dec/2026 17:54:34] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:55:07] "POST /upload-pdf HTTP/1.1" 200 -
+[DEBUG GAB] Q9 | gab='D' | origem=mapa_local | mapa_local=D
+[DEBUG GAB] Q10 | gab='D' | origem=mapa_local | mapa_local=D
+[DEBUG GAB] Q9 | gab='D' | origem=mapa_local | mapa_local=D
+[DEBUG GAB] Q10 | gab='D' | origem=mapa_local | mapa_local=D
+127.0.0.1 - - [12/Dec/2026 18:00:22] "POST /upload-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:01:06] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:01:08] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:01:08] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:01:09] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:01:09] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:01:10] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:01:11] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:01:11] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:01:12] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:02:18] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:02:18] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:02:19] "POST /upload-img-inline HTTP/1.1" 201 -
+127.0.0.1 - - [12/Dec/2026 18:02:19] "GET /img/inline/010ca5e3-b84f-4054-944b-c1547ecb1a65.png HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:02:20] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:03:33] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [12/Dec/2026 18:04:10] "GET /questoes?page=1&edital_id=1&texto=O+ciclo+de+vida+de+um+dado+projeto,+já+compl&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:04:13] "GET /questoes?page=1&edital_id=1&texto=O+ciclo+de+vida+de+um+dado+projeto,+já+compl&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:04:14] "GET /questoes?page=1&edital_id=1&texto=A+tabela+acima+apresenta+dados+de+fluxos+de+caixa+esperados+dos+investimentos+relativo&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:04:14] "GET /questoes?page=1&edital_id=1&texto=A+tabela+acima+apresenta+dados+de+fluxos+de+caixa+esperados+dos+investimentos+relativo&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:04:18] "GET /img/q_img/1117c73d-2c61-4478-8af9-8a5e9905ec44.png HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:04:58] "GET /questoes?page=1&edital_id=1&texto=A+tabela+acima+apresenta+dados+de+fluxos+de+caixa+esperados+dos+investimentos+relativo&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:05:00] "GET /questoes?page=1&edital_id=1&texto=A+tabela+acima+apresenta+dados+de+fluxos+de+caixa+esperados+dos+investimentos+relativo&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:05:01] "GET /questoes?page=1&edital_id=1&texto=A+taxa+interna+de+retorno+(TIR)+do+fluxo+financeiro+de+qualquer+projeto+de+&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:05:01] "GET /questoes?page=1&edital_id=1&texto=A+taxa+interna+de+retorno+(TIR)+do+fluxo+financeiro+de+qualquer+projeto+de+&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:05:35] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:05:35] "POST /check-duplicidade HTTP/1.1" 200 -
+[DEBUG GAB] Q9 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q10 | gab='D' | origem=mapa_local | mapa_local=D
+[DEBUG GAB] Q11 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q9 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q10 | gab='D' | origem=mapa_local | mapa_local=D
+[DEBUG GAB] Q11 | gab='C' | origem=mapa_local | mapa_local=C
+127.0.0.1 - - [12/Dec/2026 18:07:48] "POST /upload-pdf HTTP/1.1" 200 -
+[DEBUG GAB] Q9 | gab='E' | origem=mapa_local | mapa_local=E
+[DEBUG GAB] Q10 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q9 | gab='E' | origem=mapa_local | mapa_local=E
+[DEBUG GAB] Q10 | gab='C' | origem=mapa_local | mapa_local=C
+127.0.0.1 - - [12/Dec/2026 18:34:58] "POST /upload-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:35:07] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:35:07] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:35:08] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:35:09] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:35:09] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:35:10] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:35:11] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:35:12] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:35:12] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:35:13] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:35:13] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:35:13] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:35:20] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:35:21] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:35:23] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:35:24] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:35:24] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:35:26] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:35:27] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:35:36] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:35:36] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:35:56] "OPTIONS /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:35:56] "POST /perfis-pdf HTTP/1.1" 201 -
+127.0.0.1 - - [12/Dec/2026 18:35:56] "GET /perfis-pdf HTTP/1.1" 200 -
+[DEBUG GAB] Q9 | gab='E' | origem=mapa_local | mapa_local=E
+[DEBUG GAB] Q10 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q9 | gab='E' | origem=mapa_local | mapa_local=E
+[DEBUG GAB] Q10 | gab='C' | origem=mapa_local | mapa_local=C
+127.0.0.1 - - [12/Dec/2026 18:36:07] "POST /upload-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 18:42:56] "POST /upload-pdf HTTP/1.1" 200 -
