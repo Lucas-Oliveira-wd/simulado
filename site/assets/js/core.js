@@ -1053,6 +1053,19 @@ async function adicionarTagInput(prefixo) {
             border-radius: 6px;
             border: 1px solid #ddd;
         }
+        /* [CÓDIGO INSERIDO] - Versão compacta do editor rico para alternativas */
+        .rich-editor-box.alt-rich-box {
+            min-height: 38px !important;
+            max-height: 220px;
+            padding: 6px 10px;
+            margin-bottom: 0;
+            flex: 1;
+        }
+        .rich-editor-box.alt-rich-box img.img-inline {
+            max-height: 120px;
+            width: auto;
+            margin: 4px 0;
+        }
     `;
     document.head.appendChild(st);
 })();
@@ -1076,7 +1089,7 @@ function initRichEditors() {
         ta.dataset.richInit = "1";
 
         const editor = document.createElement('div');
-        editor.className = 'rich-editor-box';
+        editor.className = ta.classList.contains('alt-rich') ? 'rich-editor-box alt-rich-box' : 'rich-editor-box';
         editor.contentEditable = 'true';
         editor.dataset.modoCodigo = '0';
         editor._linkedTextarea = ta;
@@ -1180,7 +1193,11 @@ async function uploadEInserirImagemInline(file, alvo) {
             return alert(data.erro || "Erro ao enviar imagem.");
         }
 
-        const imgHtml = `<p><img src="${API}${data.url}" class="img-inline" alt="Imagem"></p><p><br></p>`;
+        // [CÓDIGO MODIFICADO] - Insere imagem limpa sem parágrafos vazios quando o alvo for alternativa
+        const ehAlt = alvo && alvo.classList && alvo.classList.contains('alt-rich-box');
+        const imgHtml = ehAlt
+            ? `<img src="${API}${data.url}" class="img-inline" alt="Imagem">`
+            : `<p><img src="${API}${data.url}" class="img-inline" alt="Imagem"></p><p><br></p>`;
 
         if (alvo && alvo.classList && alvo.classList.contains('rich-editor-box')) {
             alvo.focus();

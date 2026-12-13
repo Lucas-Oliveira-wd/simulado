@@ -95,13 +95,24 @@ function renderPreview(lista) {
     if (q.tipo === "CE") {
       areaAlternativas = `<div class="area-alternativas-ce" style="padding:10px; color:#555; font-style:italic">Questão do tipo Certo/Errado (Sem alternativas A-E)</div>`;
     } else {
+      // [CÓDIGO EXCLUÍDO]
+      // areaAlternativas = `
+      //   <div style="margin-top:5px; display:grid; gap:5px">
+      //       <div class="input-group"><span>A)</span><input type="text" class="imp-alt-a" value="${q.alt_a}" onfocus="showToolbar(this)" oninput="verificarDuplicidadeDinamica(${i})"></div>
+      //       <div class="input-group"><span>B)</span><input type="text" class="imp-alt-b" value="${q.alt_b}" onfocus="showToolbar(this)" oninput="verificarDuplicidadeDinamica(${i})"></div>
+      //       <div class="input-group"><span>C)</span><input type="text" class="imp-alt-c" value="${q.alt_c}" onfocus="showToolbar(this)" oninput="verificarDuplicidadeDinamica(${i})"></div>
+      //       <div class="input-group"><span>D)</span><input type="text" class="imp-alt-d" value="${q.alt_d}" onfocus="showToolbar(this)" oninput="verificarDuplicidadeDinamica(${i})"></div>
+      //       <div class="input-group"><span>E)</span><input type="text" class="imp-alt-e" value="${q.alt_e}" onfocus="showToolbar(this)" oninput="verificarDuplicidadeDinamica(${i})"></div>
+      //   </div>`;
+
+      // [CÓDIGO MODIFICADO] - Alternativas convertidas para textarea com editor rico compacto
       areaAlternativas = `
         <div style="margin-top:5px; display:grid; gap:5px">
-            <div class="input-group"><span>A)</span><input type="text" class="imp-alt-a" value="${q.alt_a}" onfocus="showToolbar(this)" oninput="verificarDuplicidadeDinamica(${i})"></div>
-            <div class="input-group"><span>B)</span><input type="text" class="imp-alt-b" value="${q.alt_b}" onfocus="showToolbar(this)" oninput="verificarDuplicidadeDinamica(${i})"></div>
-            <div class="input-group"><span>C)</span><input type="text" class="imp-alt-c" value="${q.alt_c}" onfocus="showToolbar(this)" oninput="verificarDuplicidadeDinamica(${i})"></div>
-            <div class="input-group"><span>D)</span><input type="text" class="imp-alt-d" value="${q.alt_d}" onfocus="showToolbar(this)" oninput="verificarDuplicidadeDinamica(${i})"></div>
-            <div class="input-group"><span>E)</span><input type="text" class="imp-alt-e" value="${q.alt_e}" onfocus="showToolbar(this)" oninput="verificarDuplicidadeDinamica(${i})"></div>
+            <div class="input-group"><span>A)</span><textarea class="imp-alt-a input-com-toolbar alt-rich" rows="1" onfocus="showToolbar(this)" oninput="verificarDuplicidadeDinamica(${i})">${q.alt_a}</textarea></div>
+            <div class="input-group"><span>B)</span><textarea class="imp-alt-b input-com-toolbar alt-rich" rows="1" onfocus="showToolbar(this)" oninput="verificarDuplicidadeDinamica(${i})">${q.alt_b}</textarea></div>
+            <div class="input-group"><span>C)</span><textarea class="imp-alt-c input-com-toolbar alt-rich" rows="1" onfocus="showToolbar(this)" oninput="verificarDuplicidadeDinamica(${i})">${q.alt_c}</textarea></div>
+            <div class="input-group"><span>D)</span><textarea class="imp-alt-d input-com-toolbar alt-rich" rows="1" onfocus="showToolbar(this)" oninput="verificarDuplicidadeDinamica(${i})">${q.alt_d}</textarea></div>
+            <div class="input-group"><span>E)</span><textarea class="imp-alt-e input-com-toolbar alt-rich" rows="1" onfocus="showToolbar(this)" oninput="verificarDuplicidadeDinamica(${i})">${q.alt_e}</textarea></div>
         </div>`;
     }
 
