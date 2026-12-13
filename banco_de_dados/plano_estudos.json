@@ -7,71 +7,480 @@
         "Conhecimentos Específicos": {
             "peso": 42,
             "tipo": "classificatorio",
-            "min": 4,
+            "min": 1,
             "max": 6
-        },
-        "Contabilidade De Custos": {
-            "peso": 1,
-            "tipo": "classificatorio",
-            "min": 2,
-            "max": 4
-        },
-        "Contabilidade Gerencial": {
-            "peso": 1,
-            "tipo": "classificatorio",
-            "min": 2,
-            "max": 4
-        },
-        "Contratação": {
-            "peso": 4,
-            "tipo": "classificatorio",
-            "min": 2,
-            "max": 4
-        },
-        "Estatística": {
-            "peso": 1,
-            "tipo": "classificatorio",
-            "min": 2,
-            "max": 4
-        },
-        "Fundamentos De Engenharia": {
-            "peso": 0,
-            "tipo": "eliminatorio",
-            "min": 0,
-            "max": 1
         },
         "Inglês": {
             "peso": 10,
             "tipo": "classificatorio",
-            "min": 2,
-            "max": 4
-        },
-        "Matemática Financeira": {
-            "peso": 1,
-            "tipo": "classificatorio",
-            "min": 2,
+            "min": 1,
             "max": 4
         },
         "Português": {
             "peso": 10,
             "tipo": "classificatorio",
-            "min": 2,
+            "min": 1,
             "max": 4
         }
     },
+    "detalhes": {
+        "cell-Segunda-06:00": {
+            "assunto": "Matemática Financeira",
+            "atividade": "Teoria"
+        },
+        "cell-Segunda-06:30": {
+            "assunto": "Matemática Financeira",
+            "atividade": "Teoria"
+        },
+        "cell-Segunda-07:00": {
+            "assunto": "Matemática Financeira",
+            "atividade": "Teoria"
+        },
+        "cell-Segunda-07:30": {
+            "assunto": "Matemática Financeira",
+            "atividade": "Teoria"
+        },
+        "cell-Segunda-08:00": {
+            "assunto": "Matemática Financeira",
+            "atividade": "Teoria"
+        },
+        "cell-Segunda-08:30": {
+            "assunto": "Matemática Financeira",
+            "atividade": "Teoria"
+        },
+        "cell-Segunda-09:00": {
+            "assunto": "Matemática Financeira",
+            "atividade": "Teoria"
+        },
+        "cell-Segunda-09:30": {
+            "assunto": "Matemática Financeira",
+            "atividade": "Teoria"
+        },
+        "cell-Segunda-10:00": {
+            "assunto": "Matemática Financeira",
+            "atividade": "Teoria"
+        },
+        "cell-Segunda-10:30": {
+            "assunto": "Matemática Financeira",
+            "atividade": "Teoria"
+        },
+        "cell-Terça-09:00": {
+            "assunto": "Matemática Financeira",
+            "atividade": "Questões"
+        },
+        "cell-Terça-09:30": {
+            "assunto": "Matemática Financeira",
+            "atividade": "Questões"
+        },
+        "cell-Terça-10:00": {
+            "assunto": "Matemática Financeira",
+            "atividade": "Questões"
+        },
+        "cell-Terça-10:30": {
+            "assunto": "Matemática Financeira",
+            "atividade": "Questões"
+        },
+        "cell-Segunda-12:00": {
+            "assunto": "Gestão Econômica",
+            "atividade": "Teoria"
+        },
+        "cell-Segunda-12:30": {
+            "assunto": "Gestão Econômica",
+            "atividade": "Teoria"
+        },
+        "cell-Segunda-13:00": {
+            "assunto": "Gestão Econômica",
+            "atividade": "Teoria"
+        },
+        "cell-Segunda-13:30": {
+            "assunto": "Gestão Econômica",
+            "atividade": "Teoria"
+        },
+        "cell-Segunda-14:00": {
+            "assunto": "Gestão Econômica",
+            "atividade": "Teoria"
+        },
+        "cell-Segunda-14:30": {
+            "assunto": "Gestão Econômica",
+            "atividade": "Teoria"
+        },
+        "cell-Terça-12:00": {
+            "assunto": "Gestão Econômica",
+            "atividade": "Questões"
+        },
+        "cell-Terça-12:30": {
+            "assunto": "Gestão Econômica",
+            "atividade": "Questões"
+        },
+        "cell-Terça-13:00": {
+            "assunto": "Gestão Econômica",
+            "atividade": "Questões"
+        },
+        "cell-Terça-13:30": {
+            "assunto": "Gestão Econômica",
+            "atividade": "Questões"
+        },
+        "cell-Terça-14:00": {
+            "assunto": "Gestão Econômica",
+            "atividade": "Questões"
+        },
+        "cell-Terça-14:30": {
+            "assunto": "Gestão Econômica",
+            "atividade": "Questões"
+        },
+        "cell-Quarta-09:00": {
+            "assunto": "Gestão da Manutenção e Confiabilidade",
+            "atividade": "Teoria"
+        },
+        "cell-Quarta-09:30": {
+            "assunto": "Gestão da Manutenção e Confiabilidade",
+            "atividade": "Teoria"
+        },
+        "cell-Quarta-10:00": {
+            "assunto": "Gestão da Manutenção e Confiabilidade",
+            "atividade": "Teoria"
+        },
+        "cell-Quarta-10:30": {
+            "assunto": "Gestão da Manutenção e Confiabilidade",
+            "atividade": "Teoria"
+        },
+        "cell-Quinta-09:00": {
+            "assunto": "Gestão da Manutenção e Confiabilidade",
+            "atividade": "Questões"
+        },
+        "cell-Quinta-09:30": {
+            "assunto": "Gestão da Manutenção e Confiabilidade",
+            "atividade": "Questões"
+        },
+        "cell-Quinta-10:00": {
+            "assunto": "Gestão da Manutenção e Confiabilidade",
+            "atividade": "Questões"
+        },
+        "cell-Quinta-10:30": {
+            "assunto": "Gestão da Manutenção e Confiabilidade",
+            "atividade": "Questões"
+        },
+        "cell-Quarta-12:00": {
+            "assunto": "Gestão do Conhecimento",
+            "atividade": "Teoria"
+        },
+        "cell-Quarta-12:30": {
+            "assunto": "Gestão do Conhecimento",
+            "atividade": "Teoria"
+        },
+        "cell-Quarta-13:00": {
+            "assunto": "Gestão do Conhecimento",
+            "atividade": "Teoria"
+        },
+        "cell-Quarta-13:30": {
+            "assunto": "Gestão do Conhecimento",
+            "atividade": "Teoria"
+        },
+        "cell-Quarta-14:00": {
+            "assunto": "Gestão do Conhecimento",
+            "atividade": "Teoria"
+        },
+        "cell-Quarta-14:30": {
+            "assunto": "Gestão do Conhecimento",
+            "atividade": "Teoria"
+        },
+        "cell-Quinta-12:00": {
+            "assunto": "Gestão do Conhecimento",
+            "atividade": "Questões"
+        },
+        "cell-Quinta-12:30": {
+            "assunto": "Gestão do Conhecimento",
+            "atividade": "Questões"
+        },
+        "cell-Quinta-13:00": {
+            "assunto": "Gestão do Conhecimento",
+            "atividade": "Questões"
+        },
+        "cell-Quinta-13:30": {
+            "assunto": "Gestão do Conhecimento",
+            "atividade": "Questões"
+        },
+        "cell-Quinta-14:00": {
+            "assunto": "Gestão do Conhecimento",
+            "atividade": "Questões"
+        },
+        "cell-Quinta-14:30": {
+            "assunto": "Gestão do Conhecimento",
+            "atividade": "Questões"
+        },
+        "cell-Sexta-09:00": {
+            "assunto": "Engenharia do Trabalho",
+            "atividade": "Teoria"
+        },
+        "cell-Sexta-09:30": {
+            "assunto": "Engenharia do Trabalho",
+            "atividade": "Teoria"
+        },
+        "cell-Sexta-10:00": {
+            "assunto": "Engenharia do Trabalho",
+            "atividade": "Teoria"
+        },
+        "cell-Sexta-10:30": {
+            "assunto": "Engenharia do Trabalho",
+            "atividade": "Teoria"
+        },
+        "cell-Sábado-12:00": {
+            "assunto": "Engenharia do Trabalho",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-12:30": {
+            "assunto": "Engenharia do Trabalho",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-13:00": {
+            "assunto": "Engenharia do Trabalho",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-13:30": {
+            "assunto": "Engenharia do Trabalho",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-14:00": {
+            "assunto": "Engenharia do Trabalho",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-14:30": {
+            "assunto": "Engenharia do Trabalho",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-15:00": {
+            "assunto": "Engenharia do Trabalho",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-15:30": {
+            "assunto": "Engenharia do Trabalho",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-16:00": {
+            "assunto": "Engenharia do Trabalho",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-16:30": {
+            "assunto": "Engenharia do Trabalho",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-17:00": {
+            "assunto": "Engenharia do Trabalho",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-17:30": {
+            "assunto": "Engenharia do Trabalho",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-18:00": {
+            "assunto": "Engenharia do Trabalho",
+            "atividade": "Questões"
+        },
+        "cell-Sexta-13:30": {
+            "assunto": "Gestão da Informação",
+            "atividade": "Teoria"
+        },
+        "cell-Sexta-14:00": {
+            "assunto": "Gestão da Informação",
+            "atividade": "Teoria"
+        },
+        "cell-Sexta-14:30": {
+            "assunto": "Gestão da Informação",
+            "atividade": "Teoria"
+        },
+        "cell-Sábado-20:00": {
+            "assunto": "Gestão da Informação",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-20:30": {
+            "assunto": "Gestão da Informação",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-21:00": {
+            "assunto": "Gestão da Informação",
+            "atividade": "Questões"
+        },
+        "cell-Domingo-08:00": {
+            "assunto": "Previsão da Demanda",
+            "atividade": "Teoria"
+        },
+        "cell-Domingo-08:30": {
+            "assunto": "Previsão da Demanda",
+            "atividade": "Teoria"
+        },
+        "cell-Domingo-09:00": {
+            "assunto": "Previsão da Demanda",
+            "atividade": "Teoria"
+        },
+        "cell-Domingo-09:30": {
+            "assunto": "Previsão da Demanda",
+            "atividade": "Questões"
+        },
+        "cell-Domingo-10:00": {
+            "assunto": "Previsão da Demanda",
+            "atividade": "Questões"
+        },
+        "cell-Domingo-10:30": {
+            "assunto": "Previsão da Demanda",
+            "atividade": "Questões"
+        },
+        "cell-Domingo-14:00": {
+            "assunto": "Engenharia de Produto",
+            "atividade": "Teoria"
+        },
+        "cell-Domingo-14:30": {
+            "assunto": "Engenharia de Produto",
+            "atividade": "Teoria"
+        },
+        "cell-Domingo-15:00": {
+            "assunto": "Engenharia de Produto",
+            "atividade": "Teoria"
+        },
+        "cell-Domingo-15:30": {
+            "assunto": "Engenharia de Produto",
+            "atividade": "Teoria"
+        },
+        "cell-Domingo-16:00": {
+            "assunto": "Engenharia de Produto",
+            "atividade": "Teoria"
+        },
+        "cell-Domingo-16:30": {
+            "assunto": "Engenharia de Produto",
+            "atividade": "Questões"
+        },
+        "cell-Domingo-17:00": {
+            "assunto": "Engenharia de Produto",
+            "atividade": "Questões"
+        },
+        "cell-Domingo-17:30": {
+            "assunto": "Engenharia de Produto",
+            "atividade": "Questões"
+        },
+        "cell-Domingo-18:00": {
+            "assunto": "Engenharia de Produto",
+            "atividade": "Questões"
+        },
+        "cell-Domingo-18:30": {
+            "assunto": "Engenharia de Produto",
+            "atividade": "Questões"
+        },
+        "cell-Domingo-20:00": {
+            "assunto": "Engenharia de Métodos e Processos",
+            "atividade": "Teoria"
+        },
+        "cell-Domingo-20:30": {
+            "assunto": "Engenharia de Métodos e Processos",
+            "atividade": "Teoria"
+        },
+        "cell-Domingo-21:00": {
+            "assunto": "Engenharia de Métodos e Processos",
+            "atividade": "Questões"
+        },
+        "cell-Sexta-12:00": {
+            "assunto": "Funções Sintáticas",
+            "atividade": "Teoria"
+        },
+        "cell-Sexta-12:30": {
+            "assunto": "Funções Sintáticas",
+            "atividade": "Teoria"
+        },
+        "cell-Sexta-13:00": {
+            "assunto": "Funções Sintáticas",
+            "atividade": "Teoria"
+        },
+        "cell-Sábado-18:30": {
+            "assunto": "Funções Sintáticas",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-21:30": {
+            "assunto": "Ortografia e Acentuação",
+            "atividade": "Teoria"
+        },
+        "cell-Domingo-06:00": {
+            "assunto": "Ortografia e Acentuação",
+            "atividade": "Questões"
+        },
+        "cell-Domingo-06:30": {
+            "assunto": "Ortografia e Acentuação",
+            "atividade": "Questões"
+        },
+        "cell-Domingo-07:00": {
+            "assunto": "Ortografia e Acentuação",
+            "atividade": "Questões"
+        },
+        "cell-Domingo-07:30": {
+            "assunto": "Ortografia e Acentuação",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-09:00": {
+            "assunto": "Vocabulary & Semantic",
+            "atividade": "Teoria"
+        },
+        "cell-Sábado-09:30": {
+            "assunto": "Vocabulary & Semantic",
+            "atividade": "Teoria"
+        },
+        "cell-Sábado-10:00": {
+            "assunto": "Vocabulary & Semantic",
+            "atividade": "Teoria"
+        },
+        "cell-Sábado-10:30": {
+            "assunto": "Vocabulary & Semantic",
+            "atividade": "Teoria"
+        },
+        "cell-Domingo-12:00": {
+            "assunto": "Vocabulary & Semantic",
+            "atividade": "Questões"
+        },
+        "cell-Domingo-12:30": {
+            "assunto": "Vocabulary & Semantic",
+            "atividade": "Questões"
+        },
+        "cell-Domingo-13:00": {
+            "assunto": "Vocabulary & Semantic",
+            "atividade": "Questões"
+        },
+        "cell-Domingo-13:30": {
+            "assunto": "Vocabulary & Semantic",
+            "atividade": "Questões"
+        },
+        "cell-Domingo-21:30": {
+            "assunto": "Connectives & Adverbs",
+            "atividade": "Teoria + Questões"
+        }
+    },
     "grade": {
+        "cell-Segunda-00:00": "Descanso",
+        "cell-Segunda-00:30": "Descanso",
+        "cell-Segunda-01:00": "Descanso",
+        "cell-Segunda-01:30": "Descanso",
+        "cell-Segunda-02:00": "Descanso",
+        "cell-Segunda-02:30": "Descanso",
+        "cell-Segunda-03:00": "Descanso",
+        "cell-Segunda-03:30": "Descanso",
+        "cell-Segunda-04:00": "Descanso",
+        "cell-Segunda-04:30": "Descanso",
+        "cell-Segunda-05:00": "Descanso",
+        "cell-Segunda-05:30": "Descanso",
+        "cell-Segunda-06:00": "Conhecimentos Específicos",
+        "cell-Segunda-06:30": "Conhecimentos Específicos",
+        "cell-Segunda-07:00": "Conhecimentos Específicos",
+        "cell-Segunda-07:30": "Conhecimentos Específicos",
+        "cell-Segunda-08:00": "Conhecimentos Específicos",
+        "cell-Segunda-08:30": "Conhecimentos Específicos",
+        "cell-Segunda-09:00": "Conhecimentos Específicos",
         "cell-Segunda-09:30": "Conhecimentos Específicos",
         "cell-Segunda-10:00": "Conhecimentos Específicos",
         "cell-Segunda-10:30": "Conhecimentos Específicos",
-        "cell-Segunda-11:00": "Conhecimentos Específicos",
-        "cell-Segunda-11:30": "Conhecimentos Específicos",
+        "cell-Segunda-11:00": "Descanso",
+        "cell-Segunda-11:30": "Descanso",
         "cell-Segunda-12:00": "Conhecimentos Específicos",
-        "cell-Segunda-12:30": "Contabilidade De Custos",
-        "cell-Segunda-13:00": "Contabilidade De Custos",
-        "cell-Segunda-13:30": "Contabilidade De Custos",
-        "cell-Segunda-14:00": "Inglês",
-        "cell-Segunda-14:30": "Inglês",
-        "cell-Segunda-15:00": "Inglês",
+        "cell-Segunda-12:30": "Conhecimentos Específicos",
+        "cell-Segunda-13:00": "Conhecimentos Específicos",
+        "cell-Segunda-13:30": "Conhecimentos Específicos",
+        "cell-Segunda-14:00": "Conhecimentos Específicos",
+        "cell-Segunda-14:30": "Conhecimentos Específicos",
+        "cell-Segunda-15:00": "Descanso",
         "cell-Segunda-15:30": "Descanso",
         "cell-Segunda-16:00": "Descanso",
         "cell-Segunda-16:30": "Descanso",
@@ -89,18 +498,37 @@
         "cell-Segunda-22:30": "Descanso",
         "cell-Segunda-23:00": "Descanso",
         "cell-Segunda-23:30": "Descanso",
+        "cell-Terça-00:00": "Descanso",
+        "cell-Terça-00:30": "Descanso",
+        "cell-Terça-01:00": "Descanso",
+        "cell-Terça-01:30": "Descanso",
+        "cell-Terça-02:00": "Descanso",
+        "cell-Terça-02:30": "Descanso",
+        "cell-Terça-03:00": "Descanso",
+        "cell-Terça-03:30": "Descanso",
+        "cell-Terça-04:00": "Descanso",
+        "cell-Terça-04:30": "Descanso",
+        "cell-Terça-05:00": "Descanso",
+        "cell-Terça-05:30": "Descanso",
+        "cell-Terça-06:00": "Descanso",
+        "cell-Terça-06:30": "Descanso",
+        "cell-Terça-07:00": "Descanso",
+        "cell-Terça-07:30": "Descanso",
+        "cell-Terça-08:00": "Descanso",
+        "cell-Terça-08:30": "Descanso",
+        "cell-Terça-09:00": "Conhecimentos Específicos",
         "cell-Terça-09:30": "Conhecimentos Específicos",
         "cell-Terça-10:00": "Conhecimentos Específicos",
         "cell-Terça-10:30": "Conhecimentos Específicos",
-        "cell-Terça-11:00": "Conhecimentos Específicos",
-        "cell-Terça-11:30": "Conhecimentos Específicos",
+        "cell-Terça-11:00": "Descanso",
+        "cell-Terça-11:30": "Descanso",
         "cell-Terça-12:00": "Conhecimentos Específicos",
-        "cell-Terça-12:30": "Contratação",
-        "cell-Terça-13:00": "Contratação",
-        "cell-Terça-13:30": "Inglês",
-        "cell-Terça-14:00": "Inglês",
-        "cell-Terça-14:30": "Inglês",
-        "cell-Terça-15:00": "Inglês",
+        "cell-Terça-12:30": "Conhecimentos Específicos",
+        "cell-Terça-13:00": "Conhecimentos Específicos",
+        "cell-Terça-13:30": "Conhecimentos Específicos",
+        "cell-Terça-14:00": "Conhecimentos Específicos",
+        "cell-Terça-14:30": "Conhecimentos Específicos",
+        "cell-Terça-15:00": "Descanso",
         "cell-Terça-15:30": "Descanso",
         "cell-Terça-16:00": "Descanso",
         "cell-Terça-16:30": "Descanso",
@@ -118,18 +546,37 @@
         "cell-Terça-22:30": "Descanso",
         "cell-Terça-23:00": "Descanso",
         "cell-Terça-23:30": "Descanso",
-        "cell-Quarta-09:30": "Contratação",
-        "cell-Quarta-10:00": "Contratação",
+        "cell-Quarta-00:00": "Descanso",
+        "cell-Quarta-00:30": "Descanso",
+        "cell-Quarta-01:00": "Descanso",
+        "cell-Quarta-01:30": "Descanso",
+        "cell-Quarta-02:00": "Descanso",
+        "cell-Quarta-02:30": "Descanso",
+        "cell-Quarta-03:00": "Descanso",
+        "cell-Quarta-03:30": "Descanso",
+        "cell-Quarta-04:00": "Descanso",
+        "cell-Quarta-04:30": "Descanso",
+        "cell-Quarta-05:00": "Descanso",
+        "cell-Quarta-05:30": "Descanso",
+        "cell-Quarta-06:00": "Descanso",
+        "cell-Quarta-06:30": "Descanso",
+        "cell-Quarta-07:00": "Descanso",
+        "cell-Quarta-07:30": "Descanso",
+        "cell-Quarta-08:00": "Descanso",
+        "cell-Quarta-08:30": "Descanso",
+        "cell-Quarta-09:00": "Conhecimentos Específicos",
+        "cell-Quarta-09:30": "Conhecimentos Específicos",
+        "cell-Quarta-10:00": "Conhecimentos Específicos",
         "cell-Quarta-10:30": "Conhecimentos Específicos",
-        "cell-Quarta-11:00": "Conhecimentos Específicos",
-        "cell-Quarta-11:30": "Conhecimentos Específicos",
+        "cell-Quarta-11:00": "Descanso",
+        "cell-Quarta-11:30": "Descanso",
         "cell-Quarta-12:00": "Conhecimentos Específicos",
         "cell-Quarta-12:30": "Conhecimentos Específicos",
         "cell-Quarta-13:00": "Conhecimentos Específicos",
         "cell-Quarta-13:30": "Conhecimentos Específicos",
-        "cell-Quarta-14:00": "Matemática Financeira",
-        "cell-Quarta-14:30": "Matemática Financeira",
-        "cell-Quarta-15:00": "Matemática Financeira",
+        "cell-Quarta-14:00": "Conhecimentos Específicos",
+        "cell-Quarta-14:30": "Conhecimentos Específicos",
+        "cell-Quarta-15:00": "Descanso",
         "cell-Quarta-15:30": "Descanso",
         "cell-Quarta-16:00": "Descanso",
         "cell-Quarta-16:30": "Descanso",
@@ -147,18 +594,37 @@
         "cell-Quarta-22:30": "Descanso",
         "cell-Quarta-23:00": "Descanso",
         "cell-Quarta-23:30": "Descanso",
+        "cell-Quinta-00:00": "Descanso",
+        "cell-Quinta-00:30": "Descanso",
+        "cell-Quinta-01:00": "Descanso",
+        "cell-Quinta-01:30": "Descanso",
+        "cell-Quinta-02:00": "Descanso",
+        "cell-Quinta-02:30": "Descanso",
+        "cell-Quinta-03:00": "Descanso",
+        "cell-Quinta-03:30": "Descanso",
+        "cell-Quinta-04:00": "Descanso",
+        "cell-Quinta-04:30": "Descanso",
+        "cell-Quinta-05:00": "Descanso",
+        "cell-Quinta-05:30": "Descanso",
+        "cell-Quinta-06:00": "Descanso",
+        "cell-Quinta-06:30": "Descanso",
+        "cell-Quinta-07:00": "Descanso",
+        "cell-Quinta-07:30": "Descanso",
+        "cell-Quinta-08:00": "Descanso",
+        "cell-Quinta-08:30": "Descanso",
+        "cell-Quinta-09:00": "Conhecimentos Específicos",
         "cell-Quinta-09:30": "Conhecimentos Específicos",
         "cell-Quinta-10:00": "Conhecimentos Específicos",
         "cell-Quinta-10:30": "Conhecimentos Específicos",
-        "cell-Quinta-11:00": "Conhecimentos Específicos",
-        "cell-Quinta-11:30": "Conhecimentos Específicos",
+        "cell-Quinta-11:00": "Descanso",
+        "cell-Quinta-11:30": "Descanso",
         "cell-Quinta-12:00": "Conhecimentos Específicos",
-        "cell-Quinta-12:30": "Português",
-        "cell-Quinta-13:00": "Português",
-        "cell-Quinta-13:30": "Português",
-        "cell-Quinta-14:00": "Português",
-        "cell-Quinta-14:30": "Contabilidade Gerencial",
-        "cell-Quinta-15:00": "Contabilidade Gerencial",
+        "cell-Quinta-12:30": "Conhecimentos Específicos",
+        "cell-Quinta-13:00": "Conhecimentos Específicos",
+        "cell-Quinta-13:30": "Conhecimentos Específicos",
+        "cell-Quinta-14:00": "Conhecimentos Específicos",
+        "cell-Quinta-14:30": "Conhecimentos Específicos",
+        "cell-Quinta-15:00": "Descanso",
         "cell-Quinta-15:30": "Descanso",
         "cell-Quinta-16:00": "Descanso",
         "cell-Quinta-16:30": "Descanso",
@@ -176,18 +642,37 @@
         "cell-Quinta-22:30": "Descanso",
         "cell-Quinta-23:00": "Descanso",
         "cell-Quinta-23:30": "Descanso",
+        "cell-Sexta-00:00": "Descanso",
+        "cell-Sexta-00:30": "Descanso",
+        "cell-Sexta-01:00": "Descanso",
+        "cell-Sexta-01:30": "Descanso",
+        "cell-Sexta-02:00": "Descanso",
+        "cell-Sexta-02:30": "Descanso",
+        "cell-Sexta-03:00": "Descanso",
+        "cell-Sexta-03:30": "Descanso",
+        "cell-Sexta-04:00": "Descanso",
+        "cell-Sexta-04:30": "Descanso",
+        "cell-Sexta-05:00": "Descanso",
+        "cell-Sexta-05:30": "Descanso",
+        "cell-Sexta-06:00": "Descanso",
+        "cell-Sexta-06:30": "Descanso",
+        "cell-Sexta-07:00": "Descanso",
+        "cell-Sexta-07:30": "Descanso",
+        "cell-Sexta-08:00": "Descanso",
+        "cell-Sexta-08:30": "Descanso",
+        "cell-Sexta-09:00": "Conhecimentos Específicos",
         "cell-Sexta-09:30": "Conhecimentos Específicos",
         "cell-Sexta-10:00": "Conhecimentos Específicos",
         "cell-Sexta-10:30": "Conhecimentos Específicos",
-        "cell-Sexta-11:00": "Conhecimentos Específicos",
-        "cell-Sexta-11:30": "Conhecimentos Específicos",
-        "cell-Sexta-12:00": "Conhecimentos Específicos",
-        "cell-Sexta-12:30": "Estatística",
-        "cell-Sexta-13:00": "Estatística",
-        "cell-Sexta-13:30": "Estatística",
-        "cell-Sexta-14:00": "Português",
-        "cell-Sexta-14:30": "Português",
-        "cell-Sexta-15:00": "Português",
+        "cell-Sexta-11:00": "Descanso",
+        "cell-Sexta-11:30": "Descanso",
+        "cell-Sexta-12:00": "Português",
+        "cell-Sexta-12:30": "Português",
+        "cell-Sexta-13:00": "Português",
+        "cell-Sexta-13:30": "Conhecimentos Específicos",
+        "cell-Sexta-14:00": "Conhecimentos Específicos",
+        "cell-Sexta-14:30": "Conhecimentos Específicos",
+        "cell-Sexta-15:00": "Descanso",
         "cell-Sexta-15:30": "Descanso",
         "cell-Sexta-16:00": "Descanso",
         "cell-Sexta-16:30": "Descanso",
@@ -205,107 +690,149 @@
         "cell-Sexta-22:30": "Descanso",
         "cell-Sexta-23:00": "Descanso",
         "cell-Sexta-23:30": "Descanso",
-        "cell-Sábado-09:30": "Descanso",
-        "cell-Sábado-10:00": "Descanso",
-        "cell-Sábado-10:30": "Descanso",
+        "cell-Sábado-00:00": "Descanso",
+        "cell-Sábado-00:30": "Descanso",
+        "cell-Sábado-01:00": "Descanso",
+        "cell-Sábado-01:30": "Descanso",
+        "cell-Sábado-02:00": "Descanso",
+        "cell-Sábado-02:30": "Descanso",
+        "cell-Sábado-03:00": "Descanso",
+        "cell-Sábado-03:30": "Descanso",
+        "cell-Sábado-04:00": "Descanso",
+        "cell-Sábado-04:30": "Descanso",
+        "cell-Sábado-05:00": "Descanso",
+        "cell-Sábado-05:30": "Descanso",
+        "cell-Sábado-06:00": "Descanso",
+        "cell-Sábado-06:30": "Descanso",
+        "cell-Sábado-07:00": "Descanso",
+        "cell-Sábado-07:30": "Descanso",
+        "cell-Sábado-08:00": "Descanso",
+        "cell-Sábado-08:30": "Descanso",
+        "cell-Sábado-09:00": "Inglês",
+        "cell-Sábado-09:30": "Inglês",
+        "cell-Sábado-10:00": "Inglês",
+        "cell-Sábado-10:30": "Inglês",
         "cell-Sábado-11:00": "Descanso",
         "cell-Sábado-11:30": "Descanso",
-        "cell-Sábado-12:00": "Descanso",
-        "cell-Sábado-12:30": "Descanso",
-        "cell-Sábado-13:00": "Descanso",
-        "cell-Sábado-13:30": "Descanso",
-        "cell-Sábado-14:00": "Descanso",
-        "cell-Sábado-14:30": "Descanso",
-        "cell-Sábado-15:00": "Descanso",
-        "cell-Sábado-15:30": "Descanso",
-        "cell-Sábado-16:00": "Descanso",
-        "cell-Sábado-16:30": "Descanso",
-        "cell-Sábado-17:00": "Descanso",
-        "cell-Sábado-17:30": "Descanso",
-        "cell-Sábado-18:00": "Descanso",
-        "cell-Sábado-18:30": "Descanso",
+        "cell-Sábado-12:00": "Conhecimentos Específicos",
+        "cell-Sábado-12:30": "Conhecimentos Específicos",
+        "cell-Sábado-13:00": "Conhecimentos Específicos",
+        "cell-Sábado-13:30": "Conhecimentos Específicos",
+        "cell-Sábado-14:00": "Conhecimentos Específicos",
+        "cell-Sábado-14:30": "Conhecimentos Específicos",
+        "cell-Sábado-15:00": "Conhecimentos Específicos",
+        "cell-Sábado-15:30": "Conhecimentos Específicos",
+        "cell-Sábado-16:00": "Conhecimentos Específicos",
+        "cell-Sábado-16:30": "Conhecimentos Específicos",
+        "cell-Sábado-17:00": "Conhecimentos Específicos",
+        "cell-Sábado-17:30": "Conhecimentos Específicos",
+        "cell-Sábado-18:00": "Conhecimentos Específicos",
+        "cell-Sábado-18:30": "Português",
         "cell-Sábado-19:00": "Descanso",
         "cell-Sábado-19:30": "Descanso",
-        "cell-Sábado-20:00": "Descanso",
-        "cell-Sábado-20:30": "Descanso",
-        "cell-Sábado-21:00": "Descanso",
-        "cell-Sábado-21:30": "Descanso",
+        "cell-Sábado-20:00": "Conhecimentos Específicos",
+        "cell-Sábado-20:30": "Conhecimentos Específicos",
+        "cell-Sábado-21:00": "Conhecimentos Específicos",
+        "cell-Sábado-21:30": "Português",
         "cell-Sábado-22:00": "Descanso",
         "cell-Sábado-22:30": "Descanso",
         "cell-Sábado-23:00": "Descanso",
         "cell-Sábado-23:30": "Descanso",
-        "cell-Domingo-09:30": "Descanso",
-        "cell-Domingo-10:00": "Descanso",
-        "cell-Domingo-10:30": "Descanso",
+        "cell-Domingo-00:00": "Descanso",
+        "cell-Domingo-00:30": "Descanso",
+        "cell-Domingo-01:00": "Descanso",
+        "cell-Domingo-01:30": "Descanso",
+        "cell-Domingo-02:00": "Descanso",
+        "cell-Domingo-02:30": "Descanso",
+        "cell-Domingo-03:00": "Descanso",
+        "cell-Domingo-03:30": "Descanso",
+        "cell-Domingo-04:00": "Descanso",
+        "cell-Domingo-04:30": "Descanso",
+        "cell-Domingo-05:00": "Descanso",
+        "cell-Domingo-05:30": "Descanso",
+        "cell-Domingo-06:00": "Português",
+        "cell-Domingo-06:30": "Português",
+        "cell-Domingo-07:00": "Português",
+        "cell-Domingo-07:30": "Português",
+        "cell-Domingo-08:00": "Conhecimentos Específicos",
+        "cell-Domingo-08:30": "Conhecimentos Específicos",
+        "cell-Domingo-09:00": "Conhecimentos Específicos",
+        "cell-Domingo-09:30": "Conhecimentos Específicos",
+        "cell-Domingo-10:00": "Conhecimentos Específicos",
+        "cell-Domingo-10:30": "Conhecimentos Específicos",
         "cell-Domingo-11:00": "Descanso",
         "cell-Domingo-11:30": "Descanso",
-        "cell-Domingo-12:00": "Descanso",
-        "cell-Domingo-12:30": "Descanso",
-        "cell-Domingo-13:00": "Descanso",
-        "cell-Domingo-13:30": "Descanso",
-        "cell-Domingo-14:00": "Descanso",
-        "cell-Domingo-14:30": "Descanso",
-        "cell-Domingo-15:00": "Descanso",
-        "cell-Domingo-15:30": "Descanso",
-        "cell-Domingo-16:00": "Descanso",
-        "cell-Domingo-16:30": "Descanso",
-        "cell-Domingo-17:00": "Descanso",
-        "cell-Domingo-17:30": "Descanso",
-        "cell-Domingo-18:00": "Descanso",
-        "cell-Domingo-18:30": "Descanso",
+        "cell-Domingo-12:00": "Inglês",
+        "cell-Domingo-12:30": "Inglês",
+        "cell-Domingo-13:00": "Inglês",
+        "cell-Domingo-13:30": "Inglês",
+        "cell-Domingo-14:00": "Conhecimentos Específicos",
+        "cell-Domingo-14:30": "Conhecimentos Específicos",
+        "cell-Domingo-15:00": "Conhecimentos Específicos",
+        "cell-Domingo-15:30": "Conhecimentos Específicos",
+        "cell-Domingo-16:00": "Conhecimentos Específicos",
+        "cell-Domingo-16:30": "Conhecimentos Específicos",
+        "cell-Domingo-17:00": "Conhecimentos Específicos",
+        "cell-Domingo-17:30": "Conhecimentos Específicos",
+        "cell-Domingo-18:00": "Conhecimentos Específicos",
+        "cell-Domingo-18:30": "Conhecimentos Específicos",
         "cell-Domingo-19:00": "Descanso",
         "cell-Domingo-19:30": "Descanso",
-        "cell-Domingo-20:00": "Descanso",
-        "cell-Domingo-20:30": "Descanso",
-        "cell-Domingo-21:00": "Descanso",
-        "cell-Domingo-21:30": "Descanso",
+        "cell-Domingo-20:00": "Conhecimentos Específicos",
+        "cell-Domingo-20:30": "Conhecimentos Específicos",
+        "cell-Domingo-21:00": "Conhecimentos Específicos",
+        "cell-Domingo-21:30": "Inglês",
         "cell-Domingo-22:00": "Descanso",
         "cell-Domingo-22:30": "Descanso",
         "cell-Domingo-23:00": "Descanso",
         "cell-Domingo-23:30": "Descanso"
     },
     "horas": {
-        "Conhecimentos Específicos": 12,
-        "Contabilidade De Custos": 2,
-        "Contabilidade Gerencial": 1.5,
-        "Contratação": 2.5,
-        "Estatística": 2,
-        "Fundamentos De Engenharia": 0.5,
-        "Inglês": 4,
-        "Matemática Financeira": 2,
-        "Português": 4
+        "Conhecimentos Específicos": 133.5,
+        "Inglês": 14,
+        "Português": 14
     },
     "intervalos": {
-        "Domingo": [],
+        "Domingo": [
+            {
+                "inicio": "00:00",
+                "fim": "23:00"
+            }
+        ],
         "Quarta": [
             {
-                "fim": "15:30",
-                "inicio": "09:30"
+                "inicio": "00:00",
+                "fim": "23:00"
             }
         ],
         "Quinta": [
             {
-                "fim": "15:30",
-                "inicio": "09:30"
+                "inicio": "00:00",
+                "fim": "23:00"
             }
         ],
         "Segunda": [
             {
-                "fim": "15:30",
-                "inicio": "09:30"
+                "inicio": "00:00",
+                "fim": "23:00"
             }
         ],
         "Sexta": [
             {
-                "fim": "15:30",
-                "inicio": "09:30"
+                "inicio": "00:00",
+                "fim": "23:00"
             }
         ],
-        "Sábado": [],
+        "Sábado": [
+            {
+                "inicio": "00:00",
+                "fim": "23:00"
+            }
+        ],
         "Terça": [
             {
-                "fim": "15:30",
-                "inicio": "09:30"
+                "inicio": "00:00",
+                "fim": "23:00"
             }
         ]
     },
@@ -313,5 +840,237 @@
         25,
         1,
         3
-    ]
+    ],
+    "rotina": {
+        "cell-Domingo-00:00": "Dormir",
+        "cell-Domingo-00:30": "Dormir",
+        "cell-Domingo-01:00": "Dormir",
+        "cell-Domingo-01:30": "Dormir",
+        "cell-Domingo-02:00": "Dormir",
+        "cell-Domingo-02:30": "Dormir",
+        "cell-Domingo-03:00": "Dormir",
+        "cell-Domingo-03:30": "Dormir",
+        "cell-Domingo-04:00": "Dormir",
+        "cell-Domingo-04:30": "Dormir",
+        "cell-Domingo-05:00": "Dormir",
+        "cell-Domingo-05:30": "Dormir",
+        "cell-Domingo-11:00": "Refeição",
+        "cell-Domingo-11:30": "Refeição",
+        "cell-Domingo-19:00": "Refeição",
+        "cell-Domingo-19:30": "Refeição",
+        "cell-Domingo-22:00": "Dormir",
+        "cell-Domingo-22:30": "Dormir",
+        "cell-Domingo-23:00": "Dormir",
+        "cell-Domingo-23:30": "Dormir",
+        "cell-Quarta-00:00": "Trabalho",
+        "cell-Quarta-00:30": "Trabalho",
+        "cell-Quarta-01:00": "Trabalho",
+        "cell-Quarta-01:30": "Trabalho",
+        "cell-Quarta-02:00": "Deslocamento",
+        "cell-Quarta-02:30": "Dormir",
+        "cell-Quarta-03:00": "Dormir",
+        "cell-Quarta-03:30": "Dormir",
+        "cell-Quarta-04:00": "Dormir",
+        "cell-Quarta-04:30": "Dormir",
+        "cell-Quarta-05:00": "Dormir",
+        "cell-Quarta-05:30": "Dormir",
+        "cell-Quarta-06:00": "Dormir",
+        "cell-Quarta-06:30": "Dormir",
+        "cell-Quarta-07:00": "Dormir",
+        "cell-Quarta-07:30": "Dormir",
+        "cell-Quarta-08:00": "Dormir",
+        "cell-Quarta-08:30": "Dormir",
+        "cell-Quarta-11:00": "Refeição",
+        "cell-Quarta-11:30": "Refeição",
+        "cell-Quarta-15:00": "Se Arrumar",
+        "cell-Quarta-15:30": "Deslocamento",
+        "cell-Quarta-16:00": "Trabalho",
+        "cell-Quarta-16:30": "Trabalho",
+        "cell-Quarta-17:00": "Trabalho",
+        "cell-Quarta-17:30": "Trabalho",
+        "cell-Quarta-18:00": "Trabalho",
+        "cell-Quarta-18:30": "Trabalho",
+        "cell-Quarta-19:00": "Trabalho",
+        "cell-Quarta-19:30": "Trabalho",
+        "cell-Quarta-20:00": "Trabalho",
+        "cell-Quarta-20:30": "Trabalho",
+        "cell-Quarta-21:00": "Trabalho",
+        "cell-Quarta-21:30": "Trabalho",
+        "cell-Quarta-22:00": "Trabalho",
+        "cell-Quarta-22:30": "Trabalho",
+        "cell-Quarta-23:00": "Trabalho",
+        "cell-Quarta-23:30": "Trabalho",
+        "cell-Quinta-00:00": "Trabalho",
+        "cell-Quinta-00:30": "Trabalho",
+        "cell-Quinta-01:00": "Trabalho",
+        "cell-Quinta-01:30": "Trabalho",
+        "cell-Quinta-02:00": "Deslocamento",
+        "cell-Quinta-02:30": "Dormir",
+        "cell-Quinta-03:00": "Dormir",
+        "cell-Quinta-03:30": "Dormir",
+        "cell-Quinta-04:00": "Dormir",
+        "cell-Quinta-04:30": "Dormir",
+        "cell-Quinta-05:00": "Dormir",
+        "cell-Quinta-05:30": "Dormir",
+        "cell-Quinta-06:00": "Dormir",
+        "cell-Quinta-06:30": "Dormir",
+        "cell-Quinta-07:00": "Dormir",
+        "cell-Quinta-07:30": "Dormir",
+        "cell-Quinta-08:00": "Dormir",
+        "cell-Quinta-08:30": "Dormir",
+        "cell-Quinta-11:00": "Refeição",
+        "cell-Quinta-11:30": "Refeição",
+        "cell-Quinta-15:00": "Se Arrumar",
+        "cell-Quinta-15:30": "Deslocamento",
+        "cell-Quinta-16:00": "Trabalho",
+        "cell-Quinta-16:30": "Trabalho",
+        "cell-Quinta-17:00": "Trabalho",
+        "cell-Quinta-17:30": "Trabalho",
+        "cell-Quinta-18:00": "Trabalho",
+        "cell-Quinta-18:30": "Trabalho",
+        "cell-Quinta-19:00": "Trabalho",
+        "cell-Quinta-19:30": "Trabalho",
+        "cell-Quinta-20:00": "Trabalho",
+        "cell-Quinta-20:30": "Trabalho",
+        "cell-Quinta-21:00": "Trabalho",
+        "cell-Quinta-21:30": "Trabalho",
+        "cell-Quinta-22:00": "Trabalho",
+        "cell-Quinta-22:30": "Trabalho",
+        "cell-Quinta-23:00": "Trabalho",
+        "cell-Quinta-23:30": "Trabalho",
+        "cell-Segunda-00:00": "Dormir",
+        "cell-Segunda-00:30": "Dormir",
+        "cell-Segunda-01:00": "Dormir",
+        "cell-Segunda-01:30": "Dormir",
+        "cell-Segunda-02:00": "Dormir",
+        "cell-Segunda-02:30": "Dormir",
+        "cell-Segunda-03:00": "Dormir",
+        "cell-Segunda-03:30": "Dormir",
+        "cell-Segunda-04:00": "Dormir",
+        "cell-Segunda-04:30": "Dormir",
+        "cell-Segunda-05:00": "Dormir",
+        "cell-Segunda-05:30": "Dormir",
+        "cell-Segunda-11:00": "Refeição",
+        "cell-Segunda-11:30": "Refeição",
+        "cell-Segunda-15:00": "Se Arrumar",
+        "cell-Segunda-15:30": "Deslocamento",
+        "cell-Segunda-16:00": "Trabalho",
+        "cell-Segunda-16:30": "Trabalho",
+        "cell-Segunda-17:00": "Trabalho",
+        "cell-Segunda-17:30": "Trabalho",
+        "cell-Segunda-18:00": "Trabalho",
+        "cell-Segunda-18:30": "Trabalho",
+        "cell-Segunda-19:00": "Trabalho",
+        "cell-Segunda-19:30": "Trabalho",
+        "cell-Segunda-20:00": "Trabalho",
+        "cell-Segunda-20:30": "Trabalho",
+        "cell-Segunda-21:00": "Trabalho",
+        "cell-Segunda-21:30": "Trabalho",
+        "cell-Segunda-22:00": "Trabalho",
+        "cell-Segunda-22:30": "Trabalho",
+        "cell-Segunda-23:00": "Trabalho",
+        "cell-Segunda-23:30": "Trabalho",
+        "cell-Sexta-00:00": "Trabalho",
+        "cell-Sexta-00:30": "Trabalho",
+        "cell-Sexta-01:00": "Trabalho",
+        "cell-Sexta-01:30": "Trabalho",
+        "cell-Sexta-02:00": "Deslocamento",
+        "cell-Sexta-02:30": "Dormir",
+        "cell-Sexta-03:00": "Dormir",
+        "cell-Sexta-03:30": "Dormir",
+        "cell-Sexta-04:00": "Dormir",
+        "cell-Sexta-04:30": "Dormir",
+        "cell-Sexta-05:00": "Dormir",
+        "cell-Sexta-05:30": "Dormir",
+        "cell-Sexta-06:00": "Dormir",
+        "cell-Sexta-06:30": "Dormir",
+        "cell-Sexta-07:00": "Dormir",
+        "cell-Sexta-07:30": "Dormir",
+        "cell-Sexta-08:00": "Dormir",
+        "cell-Sexta-08:30": "Dormir",
+        "cell-Sexta-11:00": "Refeição",
+        "cell-Sexta-11:30": "Refeição",
+        "cell-Sexta-15:00": "Se Arrumar",
+        "cell-Sexta-15:30": "Deslocamento",
+        "cell-Sexta-16:00": "Trabalho",
+        "cell-Sexta-16:30": "Trabalho",
+        "cell-Sexta-17:00": "Trabalho",
+        "cell-Sexta-17:30": "Trabalho",
+        "cell-Sexta-18:00": "Trabalho",
+        "cell-Sexta-18:30": "Trabalho",
+        "cell-Sexta-19:00": "Trabalho",
+        "cell-Sexta-19:30": "Trabalho",
+        "cell-Sexta-20:00": "Trabalho",
+        "cell-Sexta-20:30": "Trabalho",
+        "cell-Sexta-21:00": "Trabalho",
+        "cell-Sexta-21:30": "Trabalho",
+        "cell-Sexta-22:00": "Trabalho",
+        "cell-Sexta-22:30": "Trabalho",
+        "cell-Sexta-23:00": "Trabalho",
+        "cell-Sexta-23:30": "Trabalho",
+        "cell-Sábado-00:00": "Trabalho",
+        "cell-Sábado-00:30": "Trabalho",
+        "cell-Sábado-01:00": "Trabalho",
+        "cell-Sábado-01:30": "Trabalho",
+        "cell-Sábado-02:00": "Deslocamento",
+        "cell-Sábado-02:30": "Dormir",
+        "cell-Sábado-03:00": "Dormir",
+        "cell-Sábado-03:30": "Dormir",
+        "cell-Sábado-04:00": "Dormir",
+        "cell-Sábado-04:30": "Dormir",
+        "cell-Sábado-05:00": "Dormir",
+        "cell-Sábado-05:30": "Dormir",
+        "cell-Sábado-06:00": "Dormir",
+        "cell-Sábado-06:30": "Dormir",
+        "cell-Sábado-07:00": "Dormir",
+        "cell-Sábado-07:30": "Dormir",
+        "cell-Sábado-08:00": "Dormir",
+        "cell-Sábado-08:30": "Dormir",
+        "cell-Sábado-11:00": "Refeição",
+        "cell-Sábado-11:30": "Refeição",
+        "cell-Sábado-19:00": "Refeição",
+        "cell-Sábado-19:30": "Refeição",
+        "cell-Sábado-22:00": "Dormir",
+        "cell-Sábado-22:30": "Dormir",
+        "cell-Sábado-23:00": "Dormir",
+        "cell-Sábado-23:30": "Dormir",
+        "cell-Terça-00:00": "Trabalho",
+        "cell-Terça-00:30": "Trabalho",
+        "cell-Terça-01:00": "Trabalho",
+        "cell-Terça-01:30": "Trabalho",
+        "cell-Terça-02:00": "Deslocamento",
+        "cell-Terça-02:30": "Dormir",
+        "cell-Terça-03:00": "Dormir",
+        "cell-Terça-03:30": "Dormir",
+        "cell-Terça-04:00": "Dormir",
+        "cell-Terça-04:30": "Dormir",
+        "cell-Terça-05:00": "Dormir",
+        "cell-Terça-05:30": "Dormir",
+        "cell-Terça-06:00": "Dormir",
+        "cell-Terça-06:30": "Dormir",
+        "cell-Terça-07:00": "Dormir",
+        "cell-Terça-07:30": "Dormir",
+        "cell-Terça-08:00": "Dormir",
+        "cell-Terça-08:30": "Dormir",
+        "cell-Terça-11:00": "Refeição",
+        "cell-Terça-11:30": "Refeição",
+        "cell-Terça-15:00": "Se Arrumar",
+        "cell-Terça-15:30": "Deslocamento",
+        "cell-Terça-16:00": "Trabalho",
+        "cell-Terça-16:30": "Trabalho",
+        "cell-Terça-17:00": "Trabalho",
+        "cell-Terça-17:30": "Trabalho",
+        "cell-Terça-18:00": "Trabalho",
+        "cell-Terça-18:30": "Trabalho",
+        "cell-Terça-19:00": "Trabalho",
+        "cell-Terça-19:30": "Trabalho",
+        "cell-Terça-20:00": "Trabalho",
+        "cell-Terça-20:30": "Trabalho",
+        "cell-Terça-21:00": "Trabalho",
+        "cell-Terça-21:30": "Trabalho",
+        "cell-Terça-22:00": "Trabalho",
+        "cell-Terça-22:30": "Trabalho",
+        "cell-Terça-23:00": "Trabalho",
+        "cell-Terça-23:30": "Trabalho"
+    }
 }

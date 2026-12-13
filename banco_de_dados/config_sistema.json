@@ -1,0 +1,15 @@
+{
+    "disciplinas_bloqueadas": [],
+    "pesos_prova": {},
+    "plano_opcoes": {
+        "rotina_24h": true,
+        "incluir_assuntos": true,
+        "separar_teoria_questoes": true,
+        "preferencia_tq": "dia_seguinte",
+        "intervalo_min_valor": 24,
+        "intervalo_min_unidade": "horas",
+        "pomodoro_ativo": false,
+        "pomodoro_estudo": 50,
+        "pomodoro_pausa": 10
+    }
+}

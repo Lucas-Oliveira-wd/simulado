@@ -856,12 +856,77 @@
                     <div id="painel-agora">
                         <h3 style="color:#ecf0f1; margin-top:0;">📖 Estudando Agora</h3>
                         <div id="monitor-materia">Descanso</div>
+                        <!-- [CÓDIGO INSERIDO] - Subtítulo com assunto e atividade (Teoria/Questões) -->
+                        <div id="monitor-detalhe" style="font-size:0.95em; color:#ecf0f1; margin:4px 0;"></div>
                         <div id="monitor-tempo-restante" style="font-size:0.9em; color:#bdc3c7;">--:-- restante</div>
+                        <!-- [CÓDIGO INSERIDO] - Widget Pomodoro integrado ao monitor -->
+                        <div id="pomodoro-box" style="display:none; margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.2);">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                                <span id="pomo-fase" style="font-weight:bold; color:#f1c40f;">🍅 Estudo</span>
+                                <span id="pomo-timer" style="font-size:1.3em; font-weight:bold; color:#fff;">50:00</span>
+                                <div style="display:flex; gap:6px;">
+                                    <button type="button" id="btn-pomo-toggle" onclick="togglePomodoro()" style="padding:4px 10px; cursor:pointer; border-radius:4px; border:none; background:#27ae60; color:#fff;">Iniciar</button>
+                                    <button type="button" onclick="resetarPomodoro()" style="padding:4px 10px; cursor:pointer; border-radius:4px; border:none; background:#7f8c8d; color:#fff;">Reset</button>
+                                    <button type="button" onclick="alternarFasePomodoro()" style="padding:4px 10px; cursor:pointer; border-radius:4px; border:none; background:#2980b9; color:#fff;">Trocar</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div id="lista-sugestao-horas" class="card" style="padding:15px;"></div>
                 </div>
 
                 <div id="wrapper-grade-resultado" style="display:none;">
+                    <!-- [CÓDIGO EXCLUÍDO]
+                    <div id="barra-pincel-rotina" style="display:none; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:10px; padding:10px; border:1px solid #ddd; border-radius:6px;">
+                        <strong style="font-size:0.85em; margin-right:4px;">Rotina (Fundo):</strong>
+                        <button type="button" class="btn-pincel-rotina" data-pincel="" onclick="selecionarPincelRotina('')" style="padding:4px 10px; font-size:0.8em; cursor:pointer; border-radius:4px; border:1px solid #999;">🖱️ Editar Célula</button>
+                        <button type="button" class="btn-pincel-rotina" data-pincel="Dormir" onclick="selecionarPincelRotina('Dormir')" style="padding:4px 10px; font-size:0.8em; cursor:pointer; border-radius:4px; border:1px solid #ccc;">Dormir</button>
+                        <button type="button" class="btn-pincel-rotina" data-pincel="Trabalho" onclick="selecionarPincelRotina('Trabalho')" style="padding:4px 10px; font-size:0.8em; cursor:pointer; border-radius:4px; border:1px solid #ccc;">Trabalho</button>
+                        <button type="button" class="btn-pincel-rotina" data-pincel="Academia" onclick="selecionarPincelRotina('Academia')" style="padding:4px 10px; font-size:0.8em; cursor:pointer; border-radius:4px; border:1px solid #ccc;">Academia</button>
+                        <button type="button" class="btn-pincel-rotina" data-pincel="Refeição" onclick="selecionarPincelRotina('Refeição')" style="padding:4px 10px; font-size:0.8em; cursor:pointer; border-radius:4px; border:1px solid #ccc;">Refeição</button>
+                        <button type="button" class="btn-pincel-rotina" data-pincel="Lazer" onclick="selecionarPincelRotina('Lazer')" style="padding:4px 10px; font-size:0.8em; cursor:pointer; border-radius:4px; border:1px solid #ccc;">Lazer</button>
+                        <button type="button" class="btn-pincel-rotina" data-pincel="__CUSTOM__" onclick="selecionarPincelCustom()" style="padding:4px 10px; font-size:0.8em; cursor:pointer; border-radius:4px; border:1px solid #ccc;">+ Outro</button>
+                        <button type="button" class="btn-pincel-rotina" data-pincel="__LIMPAR__" onclick="selecionarPincelRotina('__LIMPAR__')" style="padding:4px 10px; font-size:0.8em; cursor:pointer; border-radius:4px; border:1px solid #e74c3c; color:#e74c3c;">🧹 Limpar Rotina</button>
+                    </div>
+                    -->
+
+                    <!-- [CÓDIGO MODIFICADO] - Preenchimento de rotina por atividade, intervalo e dias da semana -->
+                    <div id="barra-pincel-rotina" style="display:none; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:10px; padding:10px; border:1px solid #ddd; border-radius:6px;">
+                        <strong style="font-size:0.85em;">Rotina (Fundo):</strong>
+
+                        <input type="text" id="rot-atividade" list="lista-rotinas-sugestao" placeholder="Atividade (ex: Dormir)" style="width:160px; padding:4px 6px; font-size:0.85em;">
+                        <datalist id="lista-rotinas-sugestao">
+                            <option value="Dormir">
+                            <option value="Trabalho">
+                            <option value="Academia">
+                            <option value="Refeição">
+                            <option value="Lazer">
+                            <option value="Deslocamento">
+                        </datalist>
+
+                        <div style="display:flex; align-items:center; gap:4px; font-size:0.85em;">
+                            <input type="time" id="rot-inicio" value="23:00" style="padding:3px;">
+                            <span>até</span>
+                            <input type="time" id="rot-fim" value="07:00" style="padding:3px;">
+                        </div>
+
+                        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:0.8em;">
+                            <label style="cursor:pointer;"><input type="checkbox" class="chk-rot-dia" value="Segunda" checked> Seg</label>
+                            <label style="cursor:pointer;"><input type="checkbox" class="chk-rot-dia" value="Terça" checked> Ter</label>
+                            <label style="cursor:pointer;"><input type="checkbox" class="chk-rot-dia" value="Quarta" checked> Qua</label>
+                            <label style="cursor:pointer;"><input type="checkbox" class="chk-rot-dia" value="Quinta" checked> Qui</label>
+                            <label style="cursor:pointer;"><input type="checkbox" class="chk-rot-dia" value="Sexta" checked> Sex</label>
+                            <label style="cursor:pointer;"><input type="checkbox" class="chk-rot-dia" value="Sábado"> Sáb</label>
+                            <label style="cursor:pointer;"><input type="checkbox" class="chk-rot-dia" value="Domingo"> Dom</label>
+                            <button type="button" onclick="selecionarDiasRotina('todos')" style="padding:2px 6px; font-size:0.75em; cursor:pointer;">Todos</button>
+                            <button type="button" onclick="selecionarDiasRotina('uteis')" style="padding:2px 6px; font-size:0.75em; cursor:pointer;">Seg–Sex</button>
+                        </div>
+
+                        <div style="display:flex; gap:6px; margin-left:auto;">
+                            <button type="button" onclick="preencherRotinaEmLote(false)" style="padding:5px 10px; font-size:0.82em; cursor:pointer; border-radius:4px; border:none; background:var(--primary); color:#fff;">✓ Preencher</button>
+                            <button type="button" onclick="preencherRotinaEmLote(true)" style="padding:5px 10px; font-size:0.82em; cursor:pointer; border-radius:4px; border:1px solid #e74c3c; background:transparent; color:#e74c3c;">🧹 Limpar Trecho</button>
+                        </div>
+                    </div>
                     <div class="grid-plano-scroll" style="overflow-x:auto; max-height:80vh; border:1px solid #ddd; border-radius:8px;">
                         <table id="tabela-grade-estudos" class="planilha-estudos" style="width:100%; border-collapse: collapse;">
                             <thead style="position: sticky; top: 0; background: white; z-index: 10;">
@@ -882,9 +947,11 @@
         <div class="container">
             <div class="flex" style="justify-content:space-between; align-items:center; margin-bottom:20px;">
                 <h2>⚙️ Configurações do Sistema</h2>
-                <div style="display:flex; gap:10px;">
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
                     <button class="btn-padrao active" id="btn-cfg-editais" onclick="alternarSubAbaConfig('editais')">🎯 Editais e Escopo</button>
                     <button class="btn-padrao" id="btn-cfg-taxonomia" onclick="alternarSubAbaConfig('taxonomia')" style="background: var(--purple); color: white;">🏷️ Disciplinas e Assuntos</button>
+                    <!-- [CÓDIGO INSERIDO] - Botão da sub-aba de configurações do Plano de Estudos -->
+                    <button class="btn-padrao" id="btn-cfg-plano" onclick="alternarSubAbaConfig('plano')" style="background: var(--acc); color: white;">📊 Plano de Estudos</button>
                 </div>
             </div>
 
@@ -968,6 +1035,82 @@
 
                         <input type="text" id="cfg-busca-assunto" placeholder="Buscar assunto..." oninput="renderListaAssuntos()" style="width:100%; margin-bottom:10px;">
                         <div id="cfg-lista-assuntos" style="max-height:420px; overflow-y:auto;"></div>
+                    </div>
+                </div>
+            </div>
+            <!-- [CÓDIGO INSERIDO] - SUB-ABA 3: CONFIGURAÇÕES DO PLANO DE ESTUDOS -->
+            <div id="cfg-painel-plano" style="display:none;">
+                <div class="card" style="padding:18px; border:1px solid #ddd; border-radius:8px; display:grid; gap:18px;">
+                    <h3 style="margin:0;">📊 Preferências do Plano de Estudos</h3>
+
+                    <!-- 1. Rotina 24h -->
+                    <div style="padding-bottom:14px; border-bottom:1px solid #eee;">
+                        <label style="display:flex; align-items:center; gap:8px; font-weight:bold; cursor:pointer;">
+                            <input type="checkbox" id="cfg-plan-rotina-24h" style="width:16px; height:16px;">
+                            Exibir rotina completa (24 horas)
+                        </label>
+                        <small style="color:#666; display:block; margin-top:4px;">
+                            Expande a grade para 00:00–24:00 e libera preenchimento de atividades de rotina em plano de fundo cinza (Dormir, Trabalho, Academia, etc.).
+                        </small>
+                    </div>
+
+                    <!-- 2. Assuntos (1º nível) -->
+                    <div style="padding-bottom:14px; border-bottom:1px solid #eee;">
+                        <label style="display:flex; align-items:center; gap:8px; font-weight:bold; cursor:pointer;">
+                            <input type="checkbox" id="cfg-plan-assuntos" style="width:16px; height:16px;">
+                            Incluir assunto (1º nível da hierarquia) nas sessões de estudo
+                        </label>
+                        <small style="color:#666; display:block; margin-top:4px;">
+                            Seleciona automaticamente os assuntos raiz prioritários de cada disciplina com base no desempenho.
+                        </small>
+                    </div>
+
+                    <!-- 3. Teoria e Resolução de Questões -->
+                    <div style="padding-bottom:14px; border-bottom:1px solid #eee;">
+                        <label style="display:flex; align-items:center; gap:8px; font-weight:bold; cursor:pointer;">
+                            <input type="checkbox" id="cfg-plan-tq" onchange="toggleCamposConfigPlano()" style="width:16px; height:16px;">
+                            Separar blocos em Teoria e Resolução de Questões
+                        </label>
+                        <div id="cfg-plan-tq-opcoes" style="display:none; margin-top:10px; padding-left:24px; display:grid; gap:10px;">
+                            <div>
+                                <label style="display:block; font-size:0.85rem; margin-bottom:4px;"><b>Preferência de espaçamento:</b></label>
+                                <select id="cfg-plan-tq-pref" onchange="toggleCamposConfigPlano()" style="max-width:360px;">
+                                    <option value="seguida">Teoria seguida de Resolução de Questões</option>
+                                    <option value="dia_seguinte">Espaçamento de um dia para o outro (D+1)</option>
+                                    <option value="intervalo_min">Intervalo mínimo personalizado</option>
+                                </select>
+                            </div>
+                            <div id="cfg-plan-tq-intervalo-wrap" style="display:none; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <label style="font-size:0.85rem;">Intervalo mínimo:</label>
+                                <input type="number" id="cfg-plan-tq-intervalo-val" value="24" min="1" style="width:80px;">
+                                <select id="cfg-plan-tq-intervalo-unid" style="width:auto;">
+                                    <option value="horas">Hora(s)</option>
+                                    <option value="dias">Dia(s)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Pomodoro -->
+                    <div>
+                        <label style="display:flex; align-items:center; gap:8px; font-weight:bold; cursor:pointer;">
+                            <input type="checkbox" id="cfg-plan-pomodoro" onchange="toggleCamposConfigPlano()" style="width:16px; height:16px;">
+                            Ativar Pomodoro durante os horários de estudo
+                        </label>
+                        <div id="cfg-plan-pomodoro-opcoes" style="display:none; margin-top:10px; padding-left:24px; gap:15px; flex-wrap:wrap; align-items:center;">
+                            <div>
+                                <label style="font-size:0.85rem; display:block;">Tempo de Estudo (min):</label>
+                                <input type="number" id="cfg-plan-pomo-estudo" value="50" min="5" max="180" style="width:90px;">
+                            </div>
+                            <div>
+                                <label style="font-size:0.85rem; display:block;">Pausa / Diversão (min):</label>
+                                <input type="number" id="cfg-plan-pomo-pausa" value="10" min="1" max="60" style="width:90px;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <button type="button" class="btn-acao" style="width:auto; background:#27ae60;" onclick="salvarConfigPlano()">💾 Salvar Preferências do Plano</button>
                     </div>
                 </div>
             </div>

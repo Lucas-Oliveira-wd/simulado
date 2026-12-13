@@ -3,24 +3,44 @@ let cfgEditais = [];
 let cfgDisciplinas = [];
 let cfgAssuntos = [];
 let cfgAssuntosDoEdital = [];
+// [CÓDIGO INSERIDO] - Cache de config_sistema.json e valores padrão das opções do Plano de Estudos
+let cfgSistema = {};
+const PLANO_OPCOES_PADRAO = {
+    rotina_24h: false,
+    incluir_assuntos: false,
+    separar_teoria_questoes: false,
+    preferencia_tq: "seguida",
+    intervalo_min_valor: 24,
+    intervalo_min_unidade: "horas",
+    pomodoro_ativo: false,
+    pomodoro_estudo: 50,
+    pomodoro_pausa: 10
+};
 
 async function initConfiguracoes() {
     showLoader("Carregando configurações...");
     try {
-        const [rEd, rDisc, rAss] = await Promise.all([
+        // [CÓDIGO MODIFICADO] - Inclui fetch de /config para carregar as preferências do Plano de Estudos
+        const [rEd, rDisc, rAss, rCfg] = await Promise.all([
             fetch(`${API}/editais`),
             fetch(`${API}/disciplinas`),
-            fetch(`${API}/assuntos`)
+            fetch(`${API}/assuntos`),
+            fetch(`${API}/config`)
         ]);
         cfgEditais = await rEd.json();
         cfgDisciplinas = await rDisc.json();
         cfgAssuntos = await rAss.json();
+        // [CÓDIGO INSERIDO]
+        cfgSistema = await rCfg.json();
+        window.configPlano = { ...PLANO_OPCOES_PADRAO, ...(cfgSistema.plano_opcoes || {}) };
 
         renderSelectEditais();
         renderListaDisciplinas();
         renderChecksDisciplinasAssunto();
         renderSelectAssuntoPai();
         renderListaAssuntos();
+        // [CÓDIGO INSERIDO]
+        preencherConfigPlano();
         await carregarEscopoEditalSelecionado();
     } catch (e) {
         console.error(e);
@@ -30,11 +50,15 @@ async function initConfiguracoes() {
     }
 }
 
+// [CÓDIGO MODIFICADO] - Adicionado suporte à sub-aba 'plano'
 function alternarSubAbaConfig(aba) {
     el("cfg-painel-editais").style.display = aba === "editais" ? "block" : "none";
     el("cfg-painel-taxonomia").style.display = aba === "taxonomia" ? "block" : "none";
+    if (el("cfg-painel-plano")) el("cfg-painel-plano").style.display = aba === "plano" ? "block" : "none";
+
     el("btn-cfg-editais").classList.toggle("active", aba === "editais");
     el("btn-cfg-taxonomia").classList.toggle("active", aba === "taxonomia");
+    if (el("btn-cfg-plano")) el("btn-cfg-plano").classList.toggle("active", aba === "plano");
 }
 
 // --- EDITAIS ---
@@ -355,4 +379,63 @@ function renderListaAssuntos() {
             </div>
         `;
     }).join("");
+}
+
+// [CÓDIGO INSERIDO] - Controle de interface e persistência das opções do Plano de Estudos
+function toggleCamposConfigPlano() {
+    const tqAtivo = Boolean(el("cfg-plan-tq")?.checked);
+    const pref = el("cfg-plan-tq-pref")?.value || "seguida";
+    const pomoAtivo = Boolean(el("cfg-plan-pomodoro")?.checked);
+
+    if (el("cfg-plan-tq-opcoes")) el("cfg-plan-tq-opcoes").style.display = tqAtivo ? "grid" : "none";
+    if (el("cfg-plan-tq-intervalo-wrap")) {
+        el("cfg-plan-tq-intervalo-wrap").style.display = (tqAtivo && pref === "intervalo_min") ? "flex" : "none";
+    }
+    if (el("cfg-plan-pomodoro-opcoes")) el("cfg-plan-pomodoro-opcoes").style.display = pomoAtivo ? "flex" : "none";
+}
+
+function preencherConfigPlano() {
+    const opt = { ...PLANO_OPCOES_PADRAO, ...(window.configPlano || {}) };
+    if (!el("cfg-plan-rotina-24h")) return;
+
+    el("cfg-plan-rotina-24h").checked = Boolean(opt.rotina_24h);
+    el("cfg-plan-assuntos").checked = Boolean(opt.incluir_assuntos);
+    el("cfg-plan-tq").checked = Boolean(opt.separar_teoria_questoes);
+    el("cfg-plan-tq-pref").value = opt.preferencia_tq || "seguida";
+    el("cfg-plan-tq-intervalo-val").value = opt.intervalo_min_valor || 24;
+    el("cfg-plan-tq-intervalo-unid").value = opt.intervalo_min_unidade || "horas";
+    el("cfg-plan-pomodoro").checked = Boolean(opt.pomodoro_ativo);
+    el("cfg-plan-pomo-estudo").value = opt.pomodoro_estudo || 50;
+    el("cfg-plan-pomo-pausa").value = opt.pomodoro_pausa || 10;
+
+    toggleCamposConfigPlano();
+}
+
+async function salvarConfigPlano() {
+    const plano_opcoes = {
+        rotina_24h: Boolean(el("cfg-plan-rotina-24h").checked),
+        incluir_assuntos: Boolean(el("cfg-plan-assuntos").checked),
+        separar_teoria_questoes: Boolean(el("cfg-plan-tq").checked),
+        preferencia_tq: el("cfg-plan-tq-pref").value,
+        intervalo_min_valor: Math.max(1, parseInt(el("cfg-plan-tq-intervalo-val").value || "24", 10)),
+        intervalo_min_unidade: el("cfg-plan-tq-intervalo-unid").value,
+        pomodoro_ativo: Boolean(el("cfg-plan-pomodoro").checked),
+        pomodoro_estudo: Math.max(5, parseInt(el("cfg-plan-pomo-estudo").value || "50", 10)),
+        pomodoro_pausa: Math.max(1, parseInt(el("cfg-plan-pomo-pausa").value || "10", 10))
+    };
+
+    const payload = { ...cfgSistema, plano_opcoes };
+    const res = await fetch(`${API}/config`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    });
+
+    if (res.ok) {
+        cfgSistema = payload;
+        window.configPlano = plano_opcoes;
+        alert("Preferências do Plano de Estudos salvas!");
+    } else {
+        alert("Erro ao salvar preferências do plano.");
+    }
 }

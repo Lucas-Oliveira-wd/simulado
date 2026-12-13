@@ -131,27 +131,32 @@ async function init() {
         }
         const qsEdital = window.editalAtivoId ? `?edital_id=${window.editalAtivoId}` : "";
 
-        // [CÓDIGO EXCLUÍDO]
-        // let [r1, r2, r3] = await Promise.all([
-        //     fetch(`${API}/questoes${qsEdital}`),
-        //     fetch(`${API}/opcoes-dinamicas${qsEdital}`),
-        //     fetch(`${API}/flashcards${qsEdital}`),
-        //     fetch(`${API}/assuntos`)
-        // ]);
-        // db = await r1.json(); opcoes = await r2.json(); flashDb = await r3.json();
-
-        // [CÓDIGO MODIFICADO] - Captura r4 e preenche window.todosAssuntosDb
-        let [r1, r2, r3, r4] = await Promise.all([
+        // [CÓDIGO MODIFICADO] - Carrega também /config na inicialização para disponibilizar window.configPlano
+        let [r1, r2, r3, r4, r5] = await Promise.all([
             fetch(`${API}/questoes${qsEdital}`),
             fetch(`${API}/opcoes-dinamicas${qsEdital}`),
             fetch(`${API}/flashcards${qsEdital}`),
-            fetch(`${API}/assuntos`)
+            fetch(`${API}/assuntos`),
+            fetch(`${API}/config`)
         ]);
         db = await r1.json();
         opcoes = await r2.json();
         flashDb = await r3.json();
-        // [CÓDIGO INSERIDO]
         window.todosAssuntosDb = await r4.json();
+        // [CÓDIGO INSERIDO] - Popula as preferências do plano de estudos globalmente
+        const cfgGeral = await r5.json();
+        window.configPlano = {
+            rotina_24h: false,
+            incluir_assuntos: false,
+            separar_teoria_questoes: false,
+            preferencia_tq: "seguida",
+            intervalo_min_valor: 24,
+            intervalo_min_unidade: "horas",
+            pomodoro_ativo: false,
+            pomodoro_estudo: 50,
+            pomodoro_pausa: 10,
+            ...(cfgGeral.plano_opcoes || {})
+        };
 
 
         popSelGeral();

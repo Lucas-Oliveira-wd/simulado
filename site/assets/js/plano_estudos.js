@@ -6,6 +6,283 @@ window.planoAtual = window.planoAtual || {
         "Segunda": [], "Terça": [], "Quarta": [], "Quinta": [], "Sexta": [], "Sábado": [], "Domingo": []
     } };
 
+// [CÓDIGO INSERIDO] - Helpers de opções, pincel de rotina 24h, assuntos por desempenho, Teoria/Questões e Pomodoro
+function getOpcoesPlano() {
+    return {
+        rotina_24h: false,
+        incluir_assuntos: false,
+        separar_teoria_questoes: false,
+        preferencia_tq: "seguida",
+        intervalo_min_valor: 24,
+        intervalo_min_unidade: "horas",
+        pomodoro_ativo: false,
+        pomodoro_estudo: 50,
+        pomodoro_pausa: 10,
+        ...(window.configPlano || {})
+    };
+}
+
+function getLimitesGradeMinutos() {
+    if (getOpcoesPlano().rotina_24h) return { startMin: 0, endMin: 1440 };
+    return {
+        startMin: converterParaMinutos(el("plan-config-inicio")?.value || "03:00"),
+        endMin: converterParaMinutos(el("plan-config-fim")?.value || "17:00")
+    };
+}
+
+// --- ROTINA DE FUNDO (24H) ---
+// [NOVO] Seleciona dias úteis ou todos os dias na barra de rotina
+function selecionarDiasRotina(tipo) {
+    const uteis = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta"];
+    document.querySelectorAll(".chk-rot-dia").forEach(chk => {
+        chk.checked = tipo === "todos" ? true : uteis.includes(chk.value);
+    });
+}
+
+// [NOVO] Preenche ou limpa rotina em lote (suporta virada da meia-noite)
+function preencherRotinaEmLote(limpar = false) {
+    const atividade = (el("rot-atividade")?.value || "").trim();
+    const inicioStr = el("rot-inicio")?.value;
+    const fimStr = el("rot-fim")?.value;
+    const diasMarcados = Array.from(document.querySelectorAll(".chk-rot-dia:checked")).map(c => c.value);
+
+    if (!limpar && !atividade) return alert("Informe o nome da atividade.");
+    if (!inicioStr || !fimStr) return alert("Informe o horário de início e fim.");
+    if (diasMarcados.length === 0) return alert("Selecione pelo menos um dia da semana.");
+
+    const minI = converterParaMinutos(inicioStr);
+    const minF = converterParaMinutos(fimStr);
+    if (minI === minF) return alert("Início e fim não podem ser iguais.");
+
+    window.planoAtual.rotina = window.planoAtual.rotina || {};
+    window.planoAtual.detalhes = window.planoAtual.detalhes || {};
+
+    const aplicarCelula = (dia, minAtual) => {
+        const h = Math.floor(minAtual / 60).toString().padStart(2, "0");
+        const m = (minAtual % 60).toString().padStart(2, "0");
+        const chave = `cell-${dia}-${h}:${m}`;
+
+        if (limpar) {
+            delete window.planoAtual.rotina[chave];
+        } else {
+            window.planoAtual.rotina[chave] = atividade;
+            window.planoAtual.grade[chave] = "Descanso";
+            delete window.planoAtual.detalhes[chave];
+        }
+    };
+
+    diasMarcados.forEach(dia => {
+        const diaIdx = DIAS_SEMANA.indexOf(dia);
+        const proxDia = DIAS_SEMANA[(diaIdx + 1) % DIAS_SEMANA.length];
+
+        for (let m = 0; m < 1440; m += 30) {
+            if (minF > minI) {
+                if (m >= minI && m < minF) aplicarCelula(dia, m);
+            } else {
+                if (m >= minI) aplicarCelula(dia, m);
+                if (m < minF) aplicarCelula(proxDia, m);
+            }
+        }
+    });
+
+    renderizarGridPlano();
+}
+
+
+// --- ASSUNTOS RAIZ POR DESEMPENHO + TEORIA/QUESTÕES ---
+function obterAssuntosRaizPrioritarios(disciplina) {
+    const mapa = Object.fromEntries((window.todosAssuntosDb || []).map(a => [Number(a.id), a]));
+    const stats = {};
+
+    // Inicializa todos os assuntos raiz da disciplina (a partir de opcoes.assuntos)
+    (window.opcoes?.assuntos || []).forEach(a => {
+        if (String(a.disciplina || "").trim().toLowerCase() !== String(disciplina || "").trim().toLowerCase()) return;
+        let atual = mapa[Number(a.id)];
+        if (!atual) return;
+        const vis = new Set();
+        while (atual.parent_id && mapa[Number(atual.parent_id)] && !vis.has(atual.id)) {
+            vis.add(atual.id);
+            atual = mapa[Number(atual.parent_id)];
+        }
+        if (!stats[atual.nome]) stats[atual.nome] = { r: 0, a: 0 };
+    });
+
+    // Soma desempenho das questões em db agrupando no assunto raiz
+    (window.db || []).forEach(q => {
+        const pertence = Array.isArray(q.disciplinas_lista) && q.disciplinas_lista.length
+            ? q.disciplinas_lista.includes(disciplina)
+            : q.disciplina === disciplina;
+        if (!pertence) return;
+
+        const resp = q.respondidas || 0;
+        const acer = q.acertos || 0;
+        const contados = new Set();
+        (q.assuntos_ids || []).forEach(aid => {
+            let atual = mapa[Number(aid)];
+            if (!atual) return;
+            const vis = new Set();
+            while (atual.parent_id && mapa[Number(atual.parent_id)] && !vis.has(atual.id)) {
+                vis.add(atual.id);
+                atual = mapa[Number(atual.parent_id)];
+            }
+            if (contados.has(atual.nome)) return;
+            contados.add(atual.nome);
+            if (!stats[atual.nome]) stats[atual.nome] = { r: 0, a: 0 };
+            stats[atual.nome].r += resp;
+            stats[atual.nome].a += acer;
+        });
+    });
+
+    // Ordena do pior desempenho suavizado para o melhor: (acertos + 2) / (respondidas + 4)
+    return Object.entries(stats)
+        .map(([nome, s]) => ({ nome, taxaSuave: (s.a + 2) / (s.r + 4), r: s.r }))
+        .sort((x, y) => x.taxaSuave - y.taxaSuave)
+        .map(x => x.nome);
+}
+
+function atribuirDetalhesSessoes() {
+    const opt = getOpcoesPlano();
+    window.planoAtual.detalhes = {};
+    if (!opt.incluir_assuntos && !opt.separar_teoria_questoes) return;
+
+    // 1. Extrai todas as sessões contínuas da semana em ordem cronológica
+    const sessoesPorDisc = {};
+    DIAS_SEMANA.forEach((dia, diaIdx) => {
+        const chaves = Object.keys(window.planoAtual.grade)
+            .filter(k => k.startsWith(`cell-${dia}-`))
+            .sort();
+
+        let atual = null;
+        chaves.forEach(chave => {
+            const mat = window.planoAtual.grade[chave];
+            const ehMateria = Boolean(window.planConfig[mat]);
+            const horaStr = chave.split("-").pop();
+            const minAbs = diaIdx * 1440 + converterParaMinutos(horaStr);
+
+            if (ehMateria && atual && atual.materia === mat && minAbs === atual.ultimoMin + 30) {
+                atual.chaves.push(chave);
+                atual.ultimoMin = minAbs;
+            } else {
+                if (atual) {
+                    sessoesPorDisc[atual.materia] = sessoesPorDisc[atual.materia] || [];
+                    sessoesPorDisc[atual.materia].push(atual);
+                }
+                atual = ehMateria ? { materia: mat, diaIdx, inicioMin: minAbs, ultimoMin: minAbs, chaves: [chave] } : null;
+            }
+        });
+        if (atual) {
+            sessoesPorDisc[atual.materia] = sessoesPorDisc[atual.materia] || [];
+            sessoesPorDisc[atual.materia].push(atual);
+        }
+    });
+
+    // 2. Para cada disciplina, atribui assunto raiz e Teoria/Questões conforme preferência
+    Object.entries(sessoesPorDisc).forEach(([disc, sessoes]) => {
+        const assuntos = opt.incluir_assuntos ? obterAssuntosRaizPrioritarios(disc) : [];
+        let idxAssunto = 0;
+        const proxAssunto = () => assuntos.length ? assuntos[idxAssunto++ % assuntos.length] : "";
+
+        if (!opt.separar_teoria_questoes) {
+            sessoes.forEach(s => {
+                const ass = proxAssunto();
+                s.chaves.forEach(c => { window.planoAtual.detalhes[c] = { assunto: ass, atividade: "" }; });
+            });
+            return;
+        }
+
+        if (opt.preferencia_tq === "seguida") {
+            sessoes.forEach(s => {
+                const ass = proxAssunto();
+                const metade = Math.ceil(s.chaves.length / 2);
+                s.chaves.forEach((c, i) => {
+                    const ativ = s.chaves.length === 1 ? "Teoria + Questões" : (i < metade ? "Teoria" : "Questões");
+                    window.planoAtual.detalhes[c] = { assunto: ass, atividade: ativ };
+                });
+            });
+            return;
+        }
+
+        // dia_seguinte ou intervalo_min: emparelha sessões respeitando o espaçamento mínimo
+        const minGapMin = opt.preferencia_tq === "dia_seguinte"
+            ? 1440 - 720 // pelo menos no dia seguinte (diaIdx diferente)
+            : (opt.intervalo_min_unidade === "dias" ? opt.intervalo_min_valor * 1440 : opt.intervalo_min_valor * 60);
+
+        const usadas = new Set();
+        sessoes.forEach((s, i) => {
+            if (usadas.has(i)) return;
+            const ass = proxAssunto();
+
+            // Procura a primeira sessão futura que respeita o intervalo
+            let parIdx = -1;
+            for (let j = i + 1; j < sessoes.length; j++) {
+                if (usadas.has(j)) continue;
+                const s2 = sessoes[j];
+                const okGap = opt.preferencia_tq === "dia_seguinte"
+                    ? (s2.diaIdx > s.diaIdx)
+                    : ((s2.inicioMin - s.inicioMin) >= minGapMin);
+                if (okGap) { parIdx = j; break; }
+            }
+
+            if (parIdx !== -1) {
+                usadas.add(i);
+                usadas.add(parIdx);
+                s.chaves.forEach(c => { window.planoAtual.detalhes[c] = { assunto: ass, atividade: "Teoria" }; });
+                sessoes[parIdx].chaves.forEach(c => { window.planoAtual.detalhes[c] = { assunto: ass, atividade: "Questões" }; });
+            } else {
+                usadas.add(i);
+                const metade = Math.ceil(s.chaves.length / 2);
+                s.chaves.forEach((c, k) => {
+                    const ativ = s.chaves.length === 1 ? "Teoria + Questões" : (k < metade ? "Teoria" : "Questões");
+                    window.planoAtual.detalhes[c] = { assunto: ass, atividade: ativ };
+                });
+            }
+        });
+    });
+}
+
+// --- POMODORO INTEGRADO ---
+const pomoEstado = { rodando: false, fase: "estudo", restanteSeg: 3000 };
+
+function _tocarBeepPomodoro() {
+    try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.value = 880;
+        osc.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 300);
+    } catch {}
+}
+
+function atualizarUIPomodoro() {
+    const timerEl = el("pomo-timer");
+    const faseEl = el("pomo-fase");
+    const btnEl = el("btn-pomo-toggle");
+    if (!timerEl) return;
+    const mm = Math.floor(pomoEstado.restanteSeg / 60).toString().padStart(2, "0");
+    const ss = (pomoEstado.restanteSeg % 60).toString().padStart(2, "0");
+    timerEl.innerText = `${mm}:${ss}`;
+    if (faseEl) faseEl.innerText = pomoEstado.fase === "estudo" ? "🍅 Estudo" : "🎮 Pausa / Diversão";
+    if (btnEl) btnEl.innerText = pomoEstado.rodando ? "Pausar" : "Iniciar";
+}
+
+function resetarPomodoro() {
+    const opt = getOpcoesPlano();
+    pomoEstado.rodando = false;
+    pomoEstado.restanteSeg = (pomoEstado.fase === "estudo" ? opt.pomodoro_estudo : opt.pomodoro_pausa) * 60;
+    atualizarUIPomodoro();
+}
+
+function alternarFasePomodoro() {
+    pomoEstado.fase = pomoEstado.fase === "estudo" ? "pausa" : "estudo";
+    resetarPomodoro();
+}
+
+function togglePomodoro() {
+    pomoEstado.rodando = !pomoEstado.rodando;
+    atualizarUIPomodoro();
+}
 
 window.planConfig = window.planConfig || {};
 
@@ -25,9 +302,9 @@ const converterParaMinutos = (timeStr) => {
 // ==========================================
 // PARÂMETROS DO MOTOR DE ALOCAÇÃO (HEURÍSTICA)
 // ==========================================
-const MOTOR_MAX_TENTATIVAS = 5000; // Limite de exaustão do algoritmo
-const MOTOR_RELAX_NIVEL_1 = 1500;  // Permite repetir matéria no dia (não sequencial)
-const MOTOR_RELAX_NIVEL_2 = 3000;  // Permite repetir matéria colada (se necessário)
+const MOTOR_MAX_TENTATIVAS = 10000; // Limite de exaustão do algoritmo
+const MOTOR_RELAX_NIVEL_1 = 3000;  // Permite repetir matéria no dia (não sequencial)
+const MOTOR_RELAX_NIVEL_2 = 6000;  // Permite repetir matéria colada (se necessário)
 
 // [CÓDIGO INSERIDO] - Função para buscar o plano persistido no servidor Python
 async function carregarPlanoServidor() {
@@ -292,8 +569,9 @@ function calcularHorasTotaisDisponiveis() {
 
 // Força o reset completo da grade para "Estudar" antes da distribuição
 function aplicarIntervalosNaGrade() {
-    const startMin = converterParaMinutos(el("plan-config-inicio").value);
-    const endMin = converterParaMinutos(el("plan-config-fim").value);
+    // [CÓDIGO MODIFICADO] - Usa 00:00–24:00 se rotina_24h estiver ativo
+    const { startMin, endMin } = getLimitesGradeMinutos();
+    const usarRotina = getOpcoesPlano().rotina_24h;
 
     DIAS_SEMANA.forEach(dia => {
         const intervalos = window.planoAtual.intervalos[dia] || [];
@@ -303,6 +581,7 @@ function aplicarIntervalosNaGrade() {
             const m = minAtual % 60;
             const horaStr = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}`;
             const chave = `cell-${dia}-${horaStr}`;
+            const temRotina = usarRotina && Boolean(window.planoAtual.rotina && window.planoAtual.rotina[chave]);
             
             let estaNoIntervalo = false;
             intervalos.forEach(int => {
@@ -312,7 +591,8 @@ function aplicarIntervalosNaGrade() {
                 if (minAtual >= minI && minAtual < minF) estaNoIntervalo = true;
             });
 
-            if (estaNoIntervalo) {
+            // [CÓDIGO MODIFICADO] - Bloqueia horários ocupados pela rotina
+            if (estaNoIntervalo && !temRotina) {
                 window.planoAtual.grade[chave] = "Estudar";
             } else {
                 window.planoAtual.grade[chave] = "Descanso";
@@ -417,7 +697,8 @@ async function distribuirSugestoesNaGrade() {
         console.warn(`⚠️ O algoritmo exauriu o limite de ${MOTOR_MAX_TENTATIVAS} tentativas.`);
     }
 
-    
+    // [CÓDIGO INSERIDO] - Preenche assuntos (1º nível) e Teoria/Questões conforme preferências
+    atribuirDetalhesSessoes();
     renderizarGridPlano();
 }
 
@@ -441,8 +722,10 @@ function gerarCombinacoesAleatoriasComSlotsFixos(restricoes) {
 // MODIFICAÇÃO: Ajuste no helper de reset para respeitar os intervalos salvos
 function resetarGradeParaSlotsEstudar() {
     let novaGrade = {};
-    const startMin = converterParaMinutos(el("plan-config-inicio").value);
-    const endMin = converterParaMinutos(el("plan-config-fim").value);
+    
+    // [CÓDIGO MODIFICADO] - Respeita modo 24h e bloqueios de rotina
+    const { startMin, endMin } = getLimitesGradeMinutos();
+    const usarRotina = getOpcoesPlano().rotina_24h;
 
     DIAS_SEMANA.forEach(dia => {
         const intervalos = window.planoAtual.intervalos[dia] || [];
@@ -451,6 +734,8 @@ function resetarGradeParaSlotsEstudar() {
             const m = minAtual % 60;
             const horaStr = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}`;
             const chave = `cell-${dia}-${horaStr}`;
+            // [CÓDIGO INSERIDO]
+            const temRotina = usarRotina && Boolean(window.planoAtual.rotina && window.planoAtual.rotina[chave]);
             
             let estaNoIntervalo = false;
             intervalos.forEach(int => {
@@ -459,8 +744,10 @@ function resetarGradeParaSlotsEstudar() {
                 if (minAtual >= minI && minAtual < minF) estaNoIntervalo = true;
             });
 
-            // AQUI ESTÁ A CHAVE: Se não está no intervalo, é DESCANSO e o motor não pode tocar.
-            novaGrade[chave] = estaNoIntervalo ? "Estudar" : "Descanso";
+            // [CÓDIGO EXCLUÍDO]
+            // novaGrade[chave] = estaNoIntervalo ? "Estudar" : "Descanso";
+            // [CÓDIGO MODIFICADO]
+            novaGrade[chave] = (estaNoIntervalo && !temRotina) ? "Estudar" : "Descanso";
         }
     });
     return novaGrade;
@@ -537,57 +824,106 @@ function definirMateriaCelular(dia, hora) {
 
 // Gera a grade de horários (30 em 30 min, 04:00 às 23:30)
 function renderizarGridPlano() {
+    // [CÓDIGO INSERIDO] - Mostra ou oculta a barra de pincel conforme rotina_24h
+    const opt = getOpcoesPlano();
+    if (el("barra-pincel-rotina")) {
+        el("barra-pincel-rotina").style.display = opt.rotina_24h ? "flex" : "none";
+    }
+    const { startMin, endMin } = getLimitesGradeMinutos();
     const corpo = el("corpo-grade-estudos");
     if (!corpo) return;
-
-    // Agora usa os valores definidos no cabeçalho (Início/Fim)
-    const startMin = converterParaMinutos(el("plan-config-inicio").value);
-    const endMin = converterParaMinutos(el("plan-config-fim").value);
 
     // Verificação dinâmica do tema
     const isDarkNow = document.body.classList.contains('dark-mode');
 
     corpo.innerHTML = "";
 
+    // [CÓDIGO INSERIDO] - Auxiliares para formatar hora e montar dados da célula para comparação de mesclagem
+    const formatarHora = (mins) => {
+        const h = Math.floor(mins / 60).toString().padStart(2, '0');
+        const m = (mins % 60).toString().padStart(2, '0');
+        return `${h}:${m}`;
+    };
+
+    const obterDadosCelula = (d, horaStr) => {
+        const idCell = `cell-${d}-${horaStr}`;
+        const materia = window.planoAtual.grade[idCell] || "";
+        const rotinaCelula = (opt.rotina_24h && window.planoAtual.rotina && window.planoAtual.rotina[idCell]) || "";
+        const det = (window.planoAtual.detalhes && window.planoAtual.detalhes[idCell]) || null;
+
+        let bg = isDarkNow ? "var(--dark-bg)" : "transparent";
+        let text = isDarkNow ? "var(--dark-text)" : "var(--text)";
+        let htmlCelula = "";
+
+        if (window.planConfig[materia]) {
+            const idx = window.planConfig[materia].corIndex;
+            bg = PALETA_CORES[idx];
+            text = "var(--disc-text)";
+            let sub = [];
+            if (opt.incluir_assuntos && det?.assunto) sub.push(det.assunto);
+            if (opt.separar_teoria_questoes && det?.atividade) sub.push(`[${det.atividade}]`);
+            htmlCelula = `<div>${materia}</div>` + (sub.length ? `<small style="display:block; font-size:0.72em; opacity:0.9;">${sub.join(" • ")}</small>` : "");
+        } else if (rotinaCelula) {
+            bg = isDarkNow ? "#252a30" : "#eceff1";
+            text = isDarkNow ? "#8b949e" : "#78909c";
+            htmlCelula = `<span style="font-size:0.78em;">${rotinaCelula}</span>`;
+        } else if (materia === "Estudar") {
+            bg = isDarkNow ? "var(--dark-surface-lighter)" : "var(--light)";
+            if (!isDarkNow) text = "var(--text)";
+        }
+
+        return { idCell, bg, text, htmlCelula };
+    };
+
     for (let totalMin = startMin; totalMin < endMin; totalMin += 30) {
-        const h = Math.floor(totalMin / 60);
-        const m = totalMin % 60;
-        const horaStr = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
-        
-        let row = `<tr><td class="hora-col"><span>${horaStr}</span></td>`;;
+        // [CÓDIGO MODIFICADO] - Usa o helper formatarHora
+        const horaStr = formatarHora(totalMin);
+        let row = `<tr><td class="hora-col"><span>${horaStr}</span></td>`;
+
         DIAS_SEMANA.forEach(d => {
-            const idCell = `cell-${d}-${horaStr}`;
-            const materia = window.planoAtual.grade[idCell] || "";
-            
-            // Cores padrão para células vazias
-            let bg = isDarkNow ? "var(--dark-bg)" : "transparent";
-            let text = isDarkNow ? "var(--dark-text)" : "var(--text)";
-            
-            if (materia === "Estudar") {
-                bg = isDarkNow ? "var(--dark-surface-lighter)" : "var(--light)";
-                if (!isDarkNow) text = "var(--text)";
-            } else if (window.planConfig[materia]) {
-                const idx = window.planConfig[materia].corIndex;
-                
-                bg = PALETA_CORES[idx];
-        
-                text = "var(--disc-text)";
+            // [CÓDIGO MODIFICADO] - Calcula mesclagem vertical (rowspan) para blocos de mesma escrita
+            const atual = obterDadosCelula(d, horaStr);
+            let rowspan = 1;
+
+            if (atual.htmlCelula !== "") {
+                // Se o bloco de cima tem o mesmo conteúdo, esta célula já foi mesclada
+                if (totalMin > startMin) {
+                    const anterior = obterDadosCelula(d, formatarHora(totalMin - 30));
+                    if (anterior.htmlCelula === atual.htmlCelula) return;
+                }
+
+                // Conta quantos blocos consecutivos abaixo têm o mesmo conteúdo
+                for (let proxMin = totalMin + 30; proxMin < endMin; proxMin += 30) {
+                    const proximo = obterDadosCelula(d, formatarHora(proxMin));
+                    if (proximo.htmlCelula === atual.htmlCelula) {
+                        rowspan++;
+                    } else {
+                        break;
+                    }
+                }
             }
-            
-            row += `<td id="${idCell}" onclick="definirMateriaCelular('${d}','${horaStr}')" 
-                        style="background-color: ${bg}; color: ${text};">
-                        ${(materia === "Descanso" || materia === "Estudar") ? "" : materia}
+
+            // [CÓDIGO EXCLUÍDO]
+            // row += `<td id="${idCell}" onclick="definirMateriaCelular('${d}','${horaStr}')"
+            //             style="background-color: ${bg}; color: ${text};">
+            //             ${htmlCelula}
+            //         </td>`;
+
+            // [CÓDIGO MODIFICADO] - Aplica rowspan e centraliza o texto verticalmente no bloco mesclado
+            const attrRowspan = rowspan > 1 ? `rowspan="${rowspan}"` : "";
+            row += `<td id="${atual.idCell}" ${attrRowspan} onclick="definirMateriaCelular('${d}','${horaStr}')"
+                        style="background-color: ${atual.bg}; color: ${atual.text}; vertical-align: middle; border-bottom: 1px solid rgba(0,0,0,0.08);">
+                        ${atual.htmlCelula}
                     </td>`;
         });
         corpo.innerHTML += row + `</tr>`;
     }
 
     // Linha final apenas para mostrar o horário de fechamento na divisória
-    const hF = Math.floor(endMin / 60);
-    const mF = endMin % 60;
-    const fimStr = `${hF.toString().padStart(2, '0')}:${mF.toString().padStart(2, '0')}`;
+    const fimStr = formatarHora(endMin);
     corpo.innerHTML += `<tr style="height:0;"><td class="hora-col"><span>${fimStr}</span></td><td colspan="7" style="border:none;"></td></tr>`;
 }
+
 
 // [CÓDIGO MODIFICADO] - Monitor em tempo real com detecção de sessões contínuas e contagem regressiva inteligente
 setInterval(() => {
@@ -651,20 +987,48 @@ setInterval(() => {
         if (offsetMinutos > 10080) break;
     }
 
-    // [CÓDIGO MODIFICADO] - Atualização da interface baseada no estado (Estudo vs Descanso)
     if (materiaAtual !== "Descanso" && materiaAtual !== "Estudar") {
         monitorMateria.innerText = materiaAtual;
-        // Aplica a cor da disciplina se houver configuração
         if (window.planConfig[materiaAtual]) {
-            // Acessa a paleta dinâmica via corIndex
             const idx = window.planConfig[materiaAtual].corIndex;
             monitorMateria.style.color = PALETA_CORES[idx];
         }
     } else {
-        // [CÓDIGO INSERIDO] - Exibe a próxima disciplina no lugar do "Descanso" genérico
         monitorMateria.innerText = proximaMateriaNome ? `Próxima: ${proximaMateriaNome}` : "Descanso";
         monitorMateria.style.color = isDarkNow ? "var(--dark-text)" : "var(--text-muted)";
     }
+
+    const optP = getOpcoesPlano();
+    const estudandoAgora = (materiaAtual !== "Descanso" && materiaAtual !== "Estudar");
+    const detAtual = (window.planoAtual.detalhes && window.planoAtual.detalhes[chaveAtual]) || null;
+    const elDet = el("monitor-detalhe");
+    if (elDet) {
+        if (estudandoAgora && detAtual) {
+            const partesDet = [detAtual.assunto, detAtual.atividade].filter(Boolean);
+            elDet.innerText = partesDet.join(" • ");
+        } else {
+            elDet.innerText = "";
+        }
+    }
+    if (!estudandoAgora && optP.rotina_24h && window.planoAtual.rotina && window.planoAtual.rotina[chaveAtual]) {
+        const rot = window.planoAtual.rotina[chaveAtual];
+        monitorMateria.innerText = proximaMateriaNome ? `${rot} • Próxima: ${proximaMateriaNome}` : rot;
+    }
+
+    const boxPomo = el("pomodoro-box");
+    if (boxPomo) {
+        boxPomo.style.display = (optP.pomodoro_ativo && estudandoAgora) ? "block" : "none";
+        if (optP.pomodoro_ativo && estudandoAgora && pomoEstado.rodando) {
+            pomoEstado.restanteSeg--;
+            if (pomoEstado.restanteSeg <= 0) {
+                _tocarBeepPomodoro();
+                alternarFasePomodoro();
+            } else {
+                atualizarUIPomodoro();
+            }
+        }
+    }
+    
 
     if (monitorRelogio) {
         monitorRelogio.innerText = formatarTempoRestante(segundosTotaisSessao);
