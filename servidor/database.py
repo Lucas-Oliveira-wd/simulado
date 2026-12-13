@@ -254,27 +254,51 @@ def _hidratar_tags_itens(cur, itens, tabela_ponte, col_item, edital_id=None):
     ids = [int(i["id"]) for i in itens]
     placeholders = ",".join("?" for _ in ids)
 
-    # [CÓDIGO MODIFICADO] - Filtra os pares (disciplina, assunto) pelo edital ativo, se houver
+    # [CÓDIGO EXCLUÍDO]
+    # if edital_id and str(edital_id).isdigit():
+    #     rows = cur.execute(f"""
+    #         SELECT
+    #             tp.{col_item} AS item_id,
+    #             a.id AS assunto_id,
+    #             a.nome AS assunto_nome,
+    #             d.nome AS disciplina_nome
+    #         FROM {tabela_ponte} tp
+    #         JOIN assuntos a ON a.id = tp.assunto_id
+    #         LEFT JOIN disciplina_assuntos da ON da.assunto_id = a.id
+    #         LEFT JOIN disciplinas d ON d.id = da.disciplina_id
+    #         WHERE tp.{col_item} IN ({placeholders})
+    #           AND EXISTS (
+    #               SELECT 1 FROM edital_assuntos ea
+    #               WHERE ea.edital_id = ?
+    #                 AND LOWER(TRIM(ea.disciplina)) = LOWER(TRIM(d.nome))
+    #                 AND LOWER(TRIM(ea.assunto)) = LOWER(TRIM(a.nome))
+    #           )
+    #         ORDER BY d.nome ASC, a.nome ASC
+    #     """, ids + [int(edital_id)]).fetchall()
+
+    # [CÓDIGO MODIFICADO] - Devolve todas as tags de assunto do item e filtra apenas as disciplinas pelo edital ativo
     if edital_id and str(edital_id).isdigit():
         rows = cur.execute(f"""
-            SELECT
-                tp.{col_item} AS item_id,
-                a.id AS assunto_id,
-                a.nome AS assunto_nome,
-                d.nome AS disciplina_nome
-            FROM {tabela_ponte} tp
-            JOIN assuntos a ON a.id = tp.assunto_id
-            LEFT JOIN disciplina_assuntos da ON da.assunto_id = a.id
-            LEFT JOIN disciplinas d ON d.id = da.disciplina_id
-            WHERE tp.{col_item} IN ({placeholders})
-              AND EXISTS (
-                  SELECT 1 FROM edital_assuntos ea
-                  WHERE ea.edital_id = ?
-                    AND LOWER(TRIM(ea.disciplina)) = LOWER(TRIM(d.nome))
-                    AND LOWER(TRIM(ea.assunto)) = LOWER(TRIM(a.nome))
-              )
-            ORDER BY d.nome ASC, a.nome ASC
-        """, ids + [int(edital_id)]).fetchall()
+                SELECT
+                    tp.{col_item} AS item_id,
+                    a.id AS assunto_id,
+                    a.nome AS assunto_nome,
+                    CASE
+                        WHEN EXISTS (
+                            SELECT 1 FROM edital_assuntos ea
+                            WHERE ea.edital_id = ?
+                              AND LOWER(TRIM(ea.disciplina)) = LOWER(TRIM(d.nome))
+                              AND LOWER(TRIM(ea.assunto)) = LOWER(TRIM(a.nome))
+                        ) THEN d.nome
+                        ELSE NULL
+                    END AS disciplina_nome
+                FROM {tabela_ponte} tp
+                JOIN assuntos a ON a.id = tp.assunto_id
+                LEFT JOIN disciplina_assuntos da ON da.assunto_id = a.id
+                LEFT JOIN disciplinas d ON d.id = da.disciplina_id
+                WHERE tp.{col_item} IN ({placeholders})
+                ORDER BY d.nome ASC, a.nome ASC
+            """, [int(edital_id)] + ids).fetchall()
     else:
         rows = cur.execute(f"""
             SELECT

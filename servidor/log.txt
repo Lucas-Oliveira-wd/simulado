@@ -1608,3 +1608,793 @@ Press CTRL+C to quit
 127.0.0.1 - - [13/Dec/2026 01:05:26] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
 127.0.0.1 - - [13/Dec/2026 01:05:26] "GET /perfis-pdf HTTP/1.1" 200 -
 127.0.0.1 - - [13/Dec/2026 01:05:26] "GET /textos HTTP/1.1" 200 -
+ * Serving Flask app 'server'
+ * Debug mode: on
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://10.99.241.80:5000
+Press CTRL+C to quit
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+127.0.0.1 - - [13/Dec/2026 01:17:25] "GET /plan HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:17:25] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:17:25] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:17:25] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:17:26] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:17:27] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:17:28] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:17:28] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:17:31] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:20:40] "OPTIONS /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:20:40] "POST /perfis-pdf HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 01:20:40] "GET /perfis-pdf HTTP/1.1" 200 -
+[DEBUG GAB] Q9 | gab='D' | origem=mapa_local | mapa_local=D
+[DEBUG GAB] Q10 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q11 | gab='E' | origem=mapa_local | mapa_local=E
+[DEBUG GAB] Q19 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q21 | gab='E' | origem=mapa_local | mapa_local=E
+[DEBUG GAB] Q9 | gab='D' | origem=regex_corpo | mapa_local=D
+[DEBUG GAB] Q10 | gab='C' | origem=regex_corpo | mapa_local=C
+[DEBUG GAB] Q11 | gab='E' | origem=regex_corpo | mapa_local=E
+[DEBUG GAB] Q19 | gab='C' | origem=regex_corpo | mapa_local=C
+[DEBUG GAB] Q21 | gab='E' | origem=regex_corpo | mapa_local=E
+127.0.0.1 - - [13/Dec/2026 01:23:44] "POST /upload-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:25:11] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:26:29] "POST /upload-pdf HTTP/1.1" 200 -
+[DEBUG GAB] Q9 | gab='A' | origem=regex_corpo | mapa_local=A
+[DEBUG GAB] Q10 | gab='D' | origem=mapa_local | mapa_local=D
+[DEBUG GAB] Q11 | gab='B' | origem=regex_corpo | mapa_local=B
+[DEBUG GAB] Q19 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q21 | gab='B' | origem=mapa_local | mapa_local=B
+127.0.0.1 - - [13/Dec/2026 01:29:06] "POST /upload-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:30:16] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 01:30:18] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:30:18] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:30:18] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:30:19] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:30:19] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:30:19] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:30:19] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:30:31] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:31:51] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:31:52] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:31:56] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:31:58] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:31:58] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:31:58] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:31:58] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:31:58] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:31:58] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:31:58] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:31:59] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:32:59] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:33:00] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:33:00] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:34:20] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:34:20] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:34:34] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:34:34] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:34:39] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 01:34:42] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:34:42] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:34:42] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:34:42] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:34:42] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:34:42] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:34:42] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:34:57] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:35:13] "GET /questoes?page=1&edital_id=1&texto=<table+border%3D"1">+++++<thead>+++++++++<tr>+++++++++++++<th>Agente+Físico</th>+++++++++++++<th>Agente+Químico</th>+++++++++++++<th>Agente+Biológico</th>+++++++++</tr>+++++</thead>+</table>&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:35:14] "GET /questoes?page=1&edital_id=1&texto=<table+border%3D"1">+++++<thead>+++++++++<tr>+++++++++++++<th>Agente+Físico</th>+++++++++++++<th>Agente+Químico</th>+++++++++++++<th>Agente+Biológico</th>+++++++++</tr>+++++</thead>+</table>&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:35:16] "GET /questoes?page=1&edital_id=1&texto=<table+border%3D"1">+++++<thead>+++++++++<tr>+++++++++++++<th>Agente+Físico</th>+++++++++++++<th>Agente+Químico</th>+++++++++++++<th>Agente+Biológico</th>+++&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:35:18] "GET /questoes?page=1&edital_id=1&texto=<table+border%3D"1">+++++<thead>+++++++++<tr>+++++++++++++<th>Agente+Físico</th>+++++++++++++<th>Agente+Químico</th>+++++++++++++<th>Agente+Biológico</th>+++&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:35:18] "GET /questoes?page=1&edital_id=1&texto=<table+border%3D"1">+++++<thead>+++++++++<tr>+++++++++++++<th>Agente+Físico</th>+++++++++++++<th>Agente+Químico</th>+++++++++++++<th>Agente+Biológico</th>+++&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:35:19] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:37:25] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:37:25] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:37:28] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:37:32] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:37:32] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:37:32] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:37:32] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:37:32] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:37:33] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:37:33] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:38:33] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 01:38:36] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:38:38] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:38:38] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:38:38] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:38:38] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:38:38] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:38:38] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:38:38] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:38:39] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:40:57] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:40:57] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:41:05] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:41:46] "GET /disciplinas HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:41:46] "OPTIONS /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:41:46] "POST /assuntos HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 01:41:46] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:41:46] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:41:48] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:43:54] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 01:43:59] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:44:05] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:44:05] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:44:05] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:44:05] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:44:06] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:44:06] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:44:06] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:44:06] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:46:15] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:46:16] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:46:18] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:47:34] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 01:47:39] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:47:40] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:47:40] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:47:40] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:47:40] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:47:41] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:47:41] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:47:41] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:47:41] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:49:31] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:49:31] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:49:33] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:50:20] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 01:50:24] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:50:25] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:50:25] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:50:25] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:50:25] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:50:26] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:50:26] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:50:26] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:50:26] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:51:54] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:51:54] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:51:56] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:52:51] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:52:52] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:52:52] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:53:31] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 01:53:33] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:53:35] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:53:35] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:53:35] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:53:35] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:53:35] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:53:36] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:53:36] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:53:36] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:55:03] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:55:04] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:55:06] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:56:13] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:56:13] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:56:13] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:56:13] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:56:14] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:56:14] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 01:56:14] "GET /textos HTTP/1.1" 200 -
+[DEBUG GAB] Q9 | gab='A' | origem=regex_corpo | mapa_local=C
+[DEBUG GAB] Q10 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q11 | gab='A' | origem=regex_corpo | mapa_local=A
+[DEBUG GAB] Q19 | gab='B' | origem=regex_corpo | mapa_local=B
+[DEBUG GAB] Q21 | gab='B' | origem=mapa_local | mapa_local=B
+127.0.0.1 - - [13/Dec/2026 01:58:37] "POST /upload-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:00:37] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 02:02:41] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 02:03:00] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:03:00] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:03:00] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:03:01] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:03:01] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:03:01] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:03:01] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:03:48] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:03:48] "GET /disciplinas HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:03:48] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:03:49] "GET /editais/1/assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:04:47] "OPTIONS /assuntos/284 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:04:47] "PUT /assuntos/284 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:04:47] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:04:47] "GET /disciplinas HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:04:47] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:04:47] "GET /editais/1/assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:04:50] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:04:50] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:04:50] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:04:50] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:04:51] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:04:51] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:04:51] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:05:06] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:05:14] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=Conhecimentos+Específicos&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:05:35] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:05:35] "GET /disciplinas HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:05:35] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:05:35] "GET /editais/1/assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:06:38] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=Conhecimentos+Específicos&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:06:50] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=Conhecimentos+Específicos&assunto=Sustentabilidade&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:10:28] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:10:28] "GET /disciplinas HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:10:28] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:10:29] "GET /editais/1/assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:10:48] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:10:48] "GET /flashcards HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:10:48] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:10:48] "GET /opcoes-dinamicas HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:10:48] "GET /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:10:48] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:10:48] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:11:02] "GET /questoes?page=1&edital_id=&texto=&banca=&instituicao=&disciplina=&assunto=Sustentabilidade&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:11:06] "GET /questoes?page=1&edital_id=&texto=&banca=&instituicao=&disciplina=Conhecimentos+Específicos&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:11:11] "GET /questoes?page=1&edital_id=&texto=&banca=&instituicao=&disciplina=Conhecimentos+Específicos&assunto=SABESP&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:17:59] "GET /disciplinas HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:17:59] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:17:59] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:18:06] "GET /editais/1/assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:18:09] "OPTIONS /editais/1/ativar HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:18:09] "PUT /editais/1/ativar HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:18:09] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:18:09] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:18:09] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:18:09] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:18:09] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:18:10] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:18:10] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:19:36] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=SABESP&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:19:43] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=Conhecimentos+Específicos&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:19:50] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=Conhecimentos+Específicos&assunto=Sustentabilidade&dificuldade= HTTP/1.1" 200 -
+ * Detected change in 'C:\\files\\programacao\\web-design\\simulado\\servidor\\database.py', reloading
+Exception in thread Thread-1 (serve_forever):
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+127.0.0.1 - - [13/Dec/2026 02:26:49] "GET /questoes?page=1&edital_id=1&texto=6803&banca=&instituicao=&disciplina=Conhecimentos+Específicos&assunto=Sustentabilidade&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:26:49] "GET /questoes?page=1&edital_id=1&texto=6803&banca=&instituicao=&disciplina=Conhecimentos+Específicos&assunto=Sustentabilidade&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:26:57] "GET /questoes?page=1&edital_id=1&texto=6803&banca=&instituicao=&disciplina=Conhecimentos+Específicos&assunto=Sustentabilidade&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:27:35] "GET /questoes?page=1&edital_id=1&texto=6803&banca=&instituicao=&disciplina=Conhecimentos+Específicos&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:27:57] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:27:57] "GET /disciplinas HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:27:57] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:27:57] "GET /editais/1/assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:28:57] "OPTIONS /assuntos/284 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:28:57] "PUT /assuntos/284 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:28:57] "GET /disciplinas HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:28:57] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:28:57] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:28:57] "GET /editais/1/assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:28:59] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:29:00] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:29:00] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:29:00] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:29:00] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:29:00] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:29:00] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:30:34] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:30:34] "GET /flashcards HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:30:34] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:30:34] "GET /opcoes-dinamicas HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:30:34] "GET /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:30:34] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:30:34] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:30:50] "GET /questoes?page=1&edital_id=&texto=6803&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:30:54] "GET /questoes?page=1&edital_id=&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:30:58] "GET /questoes?page=1&edital_id=&texto=&banca=&instituicao=&disciplina=Conhecimentos+Específicos&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:31:03] "GET /questoes?page=1&edital_id=&texto=&banca=&instituicao=&disciplina=Conhecimentos+Específicos&assunto=SABESP&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:31:29] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:31:29] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:31:31] "GET /questoes?page=1&edital_id=&texto=&banca=&instituicao=&disciplina=Conhecimentos+Específicos&assunto=SABESP&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:31:36] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:31:36] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:31:36] "GET /disciplinas HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:31:39] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:31:39] "GET /flashcards HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:31:39] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:31:39] "GET /opcoes-dinamicas HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:31:39] "GET /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:31:39] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:31:39] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:32:44] "OPTIONS /assuntos/283 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:32:44] "DELETE /assuntos/283 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:32:44] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:32:44] "GET /disciplinas HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:32:44] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:32:47] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:32:47] "GET /flashcards HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:32:47] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:32:47] "GET /opcoes-dinamicas HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:32:47] "GET /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:32:47] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:32:47] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:33:39] "GET /questoes?page=1&edital_id=&texto=&banca=&instituicao=&disciplina=&assunto=SABESP&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:33:42] "GET /questoes?page=1&edital_id=&texto=&banca=&instituicao=&disciplina=Conhecimentos+Específicos&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:33:52] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:33:52] "GET /disciplinas HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:33:52] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:34:06] "GET /editais/1/assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:34:10] "OPTIONS /editais/1/ativar HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:34:10] "PUT /editais/1/ativar HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:34:10] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:34:10] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:34:10] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:34:10] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:34:10] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:34:10] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:34:10] "GET /textos HTTP/1.1" 200 -
+[DEBUG GAB] Q9 | gab='B' | origem=mapa_local | mapa_local=B
+[DEBUG GAB] Q10 | gab='E' | origem=mapa_local | mapa_local=E
+[DEBUG GAB] Q11 | gab='E' | origem=mapa_local | mapa_local=E
+[DEBUG GAB] Q19 | gab='D' | origem=mapa_local | mapa_local=D
+[DEBUG GAB] Q9 | gab='B' | origem=regex_corpo | mapa_local=B
+[DEBUG GAB] Q10 | gab='E' | origem=regex_corpo | mapa_local=E
+[DEBUG GAB] Q11 | gab='E' | origem=regex_corpo | mapa_local=E
+[DEBUG GAB] Q19 | gab='D' | origem=regex_corpo | mapa_local=D
+127.0.0.1 - - [13/Dec/2026 02:37:06] "POST /upload-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:38:19] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:38:22] "GET /img/inline/451d2b7d-3efd-4d20-b455-f4a31b0b63a4.png HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:38:47] "GET /img/inline/451d2b7d-3efd-4d20-b455-f4a31b0b63a4.png HTTP/1.1" 304 -
+127.0.0.1 - - [13/Dec/2026 02:47:01] "OPTIONS /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:47:01] "POST /textos HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 02:47:03] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:47:26] "GET /questoes?page=1&edital_id=1&texto=Somente+a+norma+regulamentadora+que+trata+dos+requisitos+com+&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:47:26] "GET /questoes?page=1&edital_id=1&texto=Somente+a+norma+regulamentadora+que+trata+dos+requisitos+com+&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:48:15] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:48:15] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:48:17] "GET /questoes?page=1&edital_id=1&texto=Somente+a+norma+regulamentadora+que+trata+dos+requisitos+com+&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:48:20] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:48:20] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:48:20] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:48:20] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:48:20] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:48:21] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:48:21] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:48:21] "GET /questoes?page=1&edital_id=1&texto=Somente+a+norma+regulamentadora+que+trata+dos+requisitos+com+&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:48:57] "GET /questoes?page=1&edital_id=1&texto=Somente+a+norma+regulamentadora+que+trata+dos+requisitos+com+&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:48:59] "GET /questoes?page=1&edital_id=1&texto=Somente+a+norma+regulamentadora+que+trata+dos+requisitos+com+&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:49:56] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:49:56] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:49:58] "GET /questoes?page=1&edital_id=1&texto=Somente+a+norma+regulamentadora+que+trata+dos+requisitos+com+&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:50:41] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:50:41] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:50:43] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:50:48] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:50:48] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:51:14] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:51:15] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:51:15] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:51:45] "GET /questoes?page=1&edital_id=1&texto=Somente+a+norma+regulamentadora+que+trata+dos+requisitos+com+&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:51:48] "GET /questoes?page=1&edital_id=1&texto=Somente+a+norma+regulamentadora+que+trata+dos+requisitos+com+&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:51:49] "GET /questoes?page=1&edital_id=1&texto=A+conduta+ética,+a+apresentação+justa,+o+devido&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:51:49] "GET /questoes?page=1&edital_id=1&texto=A+conduta+ética,+a+apresentação+justa,+o+devido&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:52:28] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:52:28] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:52:30] "GET /questoes?page=1&edital_id=1&texto=A+conduta+ética,+a+apresentação+justa,+o+devido&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:52:44] "GET /questoes?page=1&edital_id=1&texto=A+conduta+ética,+a+apresentação+justa,+o+devido&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:52:45] "GET /questoes?page=1&edital_id=1&texto=São+requisitos+básicos+para+qualquer+organização+que+deseje+implementar+um+sistema+de+gestão+ambiental,+em+conformidade+com+a&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:52:45] "GET /questoes?page=1&edital_id=1&texto=São+requisitos+básicos+para+qualquer+organização+que+deseje+implementar+um+sistema+de+gestão+ambiental,+em+conformidade+com+a&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:53:26] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:53:26] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:53:28] "GET /questoes?page=1&edital_id=1&texto=São+requisitos+básicos+para+qualquer+organização+que+deseje+implementar+um+sistema+de+gestão+ambiental,+em+conformidade+com+a&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:54:17] "GET /img/inline/451d2b7d-3efd-4d20-b455-f4a31b0b63a4.png HTTP/1.1" 304 -
+127.0.0.1 - - [13/Dec/2026 02:55:24] "GET /questoes?page=1&edital_id=1&texto=São+requisitos+básicos+para+qualquer+organização+que+deseje+implementar+um+sistema+de+gestão+ambiental,+em+conformidade+com+a&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:55:24] "GET /questoes?page=1&edital_id=1&texto=São+requisitos+básicos+para+qualq&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:55:25] "GET /questoes?page=1&edital_id=1&texto=São+requisitos+básicos+para+qualq&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:55:55] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:55:55] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:55:57] "GET /questoes?page=1&edital_id=1&texto=São+requisitos+básicos+para+qualq&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:55:59] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:55:59] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:55:59] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:55:59] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:56:00] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:56:00] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:56:00] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:56:00] "GET /questoes?page=1&edital_id=1&texto=São+requisitos+básicos+para+qualq&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:56:21] "GET /questoes?page=1&edital_id=1&texto=Até+três+sistemas+de+gestão+da+qualidade+e+de+g&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:56:21] "GET /questoes?page=1&edital_id=1&texto=São+requisitos+básicos+para+qualq&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:56:21] "GET /questoes?page=1&edital_id=1&texto=Até+três+sistemas+de+gestão+da+qualidade+e+de+g&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:56:50] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:56:50] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:56:52] "GET /questoes?page=1&edital_id=1&texto=Até+três+sistemas+de+gestão+da+qualidade+e+de+g&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:57:00] "GET /questoes?page=1&edital_id=1&texto=Até+três+sistemas+de+gestão+da+qualidade+e+de+g&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:57:01] "GET /questoes?page=1&edital_id=1&texto=A+política+ambiental+de+uma+empresa+d&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:57:01] "GET /questoes?page=1&edital_id=1&texto=A+política+ambiental+de+uma+empresa+d&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:57:29] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:57:29] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:57:31] "GET /questoes?page=1&edital_id=1&texto=A+política+ambiental+de+uma+empresa+d&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:57:47] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:57:47] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:57:47] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:57:47] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:57:47] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:57:47] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:57:47] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 02:57:47] "GET /questoes?page=1&edital_id=1&texto=A+política+ambiental+de+uma+empresa+d&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+ * Serving Flask app 'server'
+ * Debug mode: on
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.26:5000
+Press CTRL+C to quit
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+ * Serving Flask app 'server'
+ * Debug mode: on
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.26:5000
+Press CTRL+C to quit
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+127.0.0.1 - - [13/Dec/2026 03:54:04] "GET /plan HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 03:54:04] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 03:54:04] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 03:54:04] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 03:54:05] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 03:54:05] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 03:54:06] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 03:54:06] "GET /textos HTTP/1.1" 200 -
+[DEBUG GAB] Q9 | gab='B' | origem=mapa_local | mapa_local=B
+[DEBUG GAB] Q10 | gab='E' | origem=mapa_local | mapa_local=E
+[DEBUG GAB] Q11 | gab='E' | origem=mapa_local | mapa_local=E
+[DEBUG GAB] Q19 | gab='D' | origem=mapa_local | mapa_local=D
+[DEBUG GAB] Q9 | gab='B' | origem=regex_corpo | mapa_local=B
+[DEBUG GAB] Q10 | gab='E' | origem=regex_corpo | mapa_local=E
+[DEBUG GAB] Q11 | gab='E' | origem=regex_corpo | mapa_local=E
+[DEBUG GAB] Q19 | gab='D' | origem=regex_corpo | mapa_local=D
+127.0.0.1 - - [13/Dec/2026 03:54:52] "POST /upload-pdf HTTP/1.1" 200 -
+[DEBUG GAB] Q9 | gab='B' | origem=mapa_local | mapa_local=B
+[DEBUG GAB] Q10 | gab='A' | origem=mapa_local | mapa_local=A
+[DEBUG GAB] Q9 | gab='B' | origem=regex_corpo | mapa_local=B
+[DEBUG GAB] Q10 | gab='A' | origem=regex_corpo | mapa_local=A
+127.0.0.1 - - [13/Dec/2026 03:57:45] "POST /upload-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 04:01:01] "POST /upload-pdf HTTP/1.1" 200 -
+ * Detected change in 'C:\\files\\programacao\\web-design\\simulado\\servidor\\server.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+ * Detected change in 'C:\\files\\programacao\\web-design\\simulado\\servidor\\server.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+127.0.0.1 - - [13/Dec/2026 05:32:41] "GET /plan HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:32:41] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:32:41] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:32:41] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:32:42] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:32:42] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:32:43] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:32:43] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:33:26] "POST /upload-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:34:20] "GET /plan HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:34:20] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:34:20] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:34:20] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:34:20] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:34:21] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:34:21] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:34:21] "GET /textos HTTP/1.1" 200 -
+[DEBUG GAB] Q9 | gab='' | origem=vazio | mapa_local=None
+[DEBUG GAB] Q10 | gab='' | origem=vazio | mapa_local=None
+[DEBUG GAB] Q11 | gab='' | origem=vazio | mapa_local=None
+[DEBUG GAB] Q19 | gab='' | origem=vazio | mapa_local=None
+[DEBUG GAB] Q21 | gab='' | origem=vazio | mapa_local=None
+[DEBUG GAB] Q9 | gab='A' | origem=regex_corpo | mapa_local=None
+[DEBUG GAB] Q10 | gab='D' | origem=regex_corpo | mapa_local=None
+[DEBUG GAB] Q11 | gab='D' | origem=regex_corpo | mapa_local=None
+[DEBUG GAB] Q19 | gab='E' | origem=regex_corpo | mapa_local=None
+[DEBUG GAB] Q21 | gab='E' | origem=regex_corpo | mapa_local=None
+127.0.0.1 - - [13/Dec/2026 05:35:04] "POST /upload-pdf HTTP/1.1" 200 -
+[DEBUG GAB] Q21 | gab='' | origem=vazio | mapa_local=None
+[DEBUG GAB] Q21 | gab='A' | origem=regex_corpo | mapa_local=None
+127.0.0.1 - - [13/Dec/2026 05:41:37] "POST /upload-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:41:50] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:41:51] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:41:52] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:42:46] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:42:46] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:42:47] "POST /check-duplicidade HTTP/1.1" 200 -
+[DEBUG GAB] Q21 | gab='' | origem=vazio | mapa_local=None
+[DEBUG GAB] Q21 | gab='A' | origem=regex_corpo | mapa_local=None
+127.0.0.1 - - [13/Dec/2026 05:45:23] "POST /upload-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:46:15] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:46:16] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:46:16] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:46:41] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:46:42] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:46:43] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:46:46] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:46:47] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:47:24] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 05:47:33] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:47:34] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:47:34] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:47:34] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:47:35] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:47:35] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:47:35] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:47:35] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:47:36] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:48:12] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:48:13] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:48:18] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:48:20] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:48:20] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:48:20] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:48:20] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:48:20] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:48:20] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:48:20] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:48:21] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:48:49] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:48:51] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:48:53] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:48:55] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:48:55] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:48:55] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:48:56] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:48:56] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:48:56] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:48:56] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:48:56] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:52:23] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:52:25] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:52:25] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:53:08] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:53:08] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:53:09] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:53:11] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:53:12] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:53:21] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 05:53:54] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:53:54] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:53:54] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:53:58] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:53:59] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:54:01] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:54:01] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:54:02] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:54:05] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 05:54:46] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:54:47] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:54:47] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:56:04] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 05:56:22] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:56:22] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:56:23] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:57:34] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 05:58:10] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:58:10] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:58:13] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 05:58:22] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:58:23] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:59:31] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 05:59:40] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:59:40] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 05:59:41] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:01:58] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 06:02:03] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:02:03] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:02:03] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:02:03] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:02:04] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:02:04] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:02:04] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:02:29] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:02:58] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:02:59] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:03:02] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:03:24] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:03:24] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:03:26] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:03:29] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:03:29] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:03:29] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:03:29] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:03:29] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:03:30] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:03:30] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:03:30] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:04:52] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:04:53] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:04:56] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:05:26] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:05:26] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:05:30] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:05:32] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:05:32] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:05:32] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:05:32] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:05:33] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:05:33] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:05:33] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:05:34] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:07:20] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:07:21] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:07:24] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:08:02] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:08:02] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:08:02] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:08:02] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:08:03] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:08:03] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:08:03] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:08:04] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:09:38] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:09:39] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:09:43] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:10:06] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:10:06] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:10:09] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:10:11] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:10:11] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:10:11] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:10:11] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:10:11] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:10:12] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:10:12] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 06:10:12] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+[DEBUG GAB] Q9 | gab='D' | origem=mapa_local | mapa_local=D
+[DEBUG GAB] Q10 | gab='A' | origem=mapa_local | mapa_local=A
+[DEBUG GAB] Q11 | gab='C' | origem=mapa_local | mapa_local=C
+[DEBUG GAB] Q9 | gab='D' | origem=regex_corpo | mapa_local=D
+[DEBUG GAB] Q10 | gab='A' | origem=regex_corpo | mapa_local=A
+[DEBUG GAB] Q11 | gab='C' | origem=regex_corpo | mapa_local=C
+127.0.0.1 - - [13/Dec/2026 06:16:27] "POST /upload-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:24:55] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:24:55] "GET /disciplinas HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:24:55] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:24:56] "GET /editais/1/assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:31:37] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:31:40] "GET /questoes?page=1&edital_id=1&texto=O+S%26OP+é+um+processo+participativo,+que+reúne+profissionais+de+&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:31:40] "GET /questoes?page=1&edital_id=1&texto=O+S%26OP+é+um+processo+participativo,+que+reúne+profissionais+de+&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:32:25] "GET /disciplinas HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:32:25] "OPTIONS /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:32:25] "POST /assuntos HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 12:32:33] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:32:34] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:32:36] "GET /questoes?page=1&edital_id=1&texto=O+S%26OP+é+um+processo+participativo,+que+reúne+profissionais+de+&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:33:41] "GET /questoes?page=1&edital_id=1&texto=O+S%26OP+é+um+processo+participativo,+que+reúne+profissionais+de+&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:33:42] "GET /questoes?page=1&edital_id=1&texto=O+S%26OP+é+um+processo+participativo,+que+reúne+profissionais+de+&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:33:43] "GET /questoes?page=1&edital_id=1&texto=Planejamento+e+Controle+da+Produção+(PCP)+é+composto+por+etapas+hierárquicas+cujo+objetivo+é+garantir+que+os+recursos+necessários+para+a+produção+estarão+disponíveis+no+momento+certo.+Para+isso,+são+elaborados+planejamentos+de+nível+estratégi&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:33:43] "GET /questoes?page=1&edital_id=1&texto=Planejamento+e+Controle+da+Produção+(PCP)+é+composto+por+etapas+hierárquicas+cujo+objetivo+é+garantir+que+os+recursos+necessários+para+a+produção+estarão+disponíveis+no+momento+certo.+Para+isso,+são+elaborados+planejamentos+de+nível+estratégi&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:34:05] "OPTIONS /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:34:05] "PUT /questoes HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:34:07] "GET /questoes?page=1&edital_id=1&texto=Planejamento+e+Controle+da+Produção+(PCP)+é+composto+por+etapas+hierárquicas+cujo+objetivo+é+garantir+que+os+recursos+necessários+para+a+produção+estarão+disponíveis+no+momento+certo.+Para+isso,+são+elaborados+planejamentos+de+nível+estratégi&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:34:12] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:34:12] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:34:12] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:34:12] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:34:12] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:34:13] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:34:13] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:34:13] "GET /questoes?page=1&edital_id=1&texto=Planejamento+e+Controle+da+Produção+(PCP)+é+composto+por+etapas+hierárquicas+cujo+objetivo+é+garantir+que+os+recursos+necessários+para+a+produção+estarão+disponíveis+no+momento+certo.+Para+isso,+são+elaborados+planejamentos+de+nível+estratégi&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:34:28] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:34:28] "GET /disciplinas HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:34:28] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:34:28] "GET /editais/1/assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:34:39] "OPTIONS /editais/1/assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:34:39] "POST /editais/1/assuntos HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 12:34:43] "POST /editais/1/assuntos HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 12:34:44] "OPTIONS /editais/1/assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:34:44] "POST /editais/1/assuntos HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 12:34:51] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:34:51] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:34:51] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:34:52] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:34:52] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:34:52] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:34:52] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:35:13] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:35:13] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:35:13] "GET /disciplinas HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:35:13] "GET /editais/1/assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:35:30] "GET /questoes?page=1&edital_id=1&texto=Planejamento+e+Controle+da+Produção+(PCP)+é+composto+por+etapas+hierárquicas+cujo+objetivo+é+garantir+que+os+recursos+necessários+para+a+produção+estarão+disponíveis+no+momento+certo.+Para+isso,+são+elaborados+planejamentos+de+nível+estratégi&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:35:37] "GET /questoes?page=1&edital_id=1&texto=Planejamento+e+Controle+da+Produção+(PCP)+é+composto+por+etapas+hierárquicas+cujo+objetivo+é+garantir+que+os+recursos+necessários+para+a+produção+estarão+disponíveis+no+momento+certo.+Para+isso,+são+elaborados+planejamentos+de+nível+estratégi&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:35:37] "GET /questoes?page=1&edital_id=1&texto=Planejamento+e+Controle+da+Produção+(PCP)+é+composto+por+etapas+hierárquicas+cujo+objetivo+é+garantir+que+os+recursos+necessários+para+a+produção+estarão+disponíveis+no+momento+certo.+Para+isso,+são+elaborados+planejamentos+de+nível+estratégi&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:35:38] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:35:41] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=Conhecimentos+Específicos&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:35:47] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=Conhecimentos+Específicos&assunto=Sales+and+Operations+Planning&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:36:44] "GET /questoes?page=1&edital_id=1&texto=&banca=&instituicao=&disciplina=Conhecimentos+Específicos&assunto=Sales+and+Operations+Planning&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:36:46] "GET /questoes?page=1&edital_id=1&texto=A+previsão+de+demanda,+o+planejamento+agregado+da+produção,+o+planejamento+mestre+da+produção+e+o+S%26OP+&banca=&instituicao=&disciplina=Conhecimentos+Específicos&assunto=Sales+and+Operations+Planning&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:36:46] "GET /questoes?page=1&edital_id=1&texto=A+previsão+de+demanda,+o+planejamento+agregado+da+produção,+o+planejamento+mestre+da+produção+e+o+S%26OP+&banca=&instituicao=&disciplina=Conhecimentos+Específicos&assunto=Sales+and+Operations+Planning&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:36:48] "GET /questoes?page=1&edital_id=1&texto=A+previsão+de+demanda,+o+planejamento+agregado+da+produção,+o+planejamento+mestre+da+produção+e+o+S%26OP&banca=&instituicao=&disciplina=Conhecimentos+Específicos&assunto=Sales+and+Operations+Planning&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:36:54] "GET /questoes?page=1&edital_id=1&texto=A+previsão+de+demanda,+o+planejamento+agregado+da+produção,+o+planejamento+mestre+da+produção+e+o+S%26OP&banca=&instituicao=&disciplina=Conhecimentos+Específicos&assunto=&dificuldade= HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:38:19] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 12:39:14] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 12:39:31] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 12:40:06] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 12:41:38] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 12:41:56] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 12:42:22] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 12:42:35] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 12:42:47] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 12:43:00] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 12:43:18] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 12:45:50] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:45:51] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:46:11] "OPTIONS /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:46:11] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:46:13] "POST /check-duplicidade HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:47:21] "POST /questoes HTTP/1.1" 201 -
+127.0.0.1 - - [13/Dec/2026 12:48:19] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:48:19] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:48:19] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:48:19] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:48:19] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:48:19] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:48:20] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:48:33] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:48:33] "GET /disciplinas HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:48:33] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:48:33] "GET /editais/1/assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:05] "OPTIONS /assuntos/163 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:05] "PUT /assuntos/163 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:06] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:06] "GET /disciplinas HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:06] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:06] "GET /editais/1/assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:09] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:09] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:09] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:09] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:10] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:10] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:10] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:44] "OPTIONS /assuntos/285 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:44] "PUT /assuntos/285 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:44] "GET /disciplinas HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:44] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:44] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:44] "GET /editais/1/assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:47] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:47] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:47] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:47] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:47] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:48] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:49:48] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:50:06] "GET /historico HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:50:43] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:50:43] "GET /disciplinas HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:50:43] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 12:50:43] "GET /editais/1/assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:34:38] "GET /plan HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:34:38] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:34:38] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:34:38] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:34:38] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:34:39] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:34:39] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:34:39] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:34:42] "GET /historico HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:36:03] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:36:03] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:36:03] "GET /disciplinas HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:36:03] "GET /editais/1/assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:36:34] "OPTIONS /assuntos/146 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:36:34] "PUT /assuntos/146 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:36:34] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:36:34] "GET /disciplinas HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:36:34] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:36:34] "GET /editais/1/assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:36:37] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:36:37] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:36:37] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:36:37] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:36:38] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:36:38] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:36:38] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 13:36:44] "GET /historico HTTP/1.1" 200 -

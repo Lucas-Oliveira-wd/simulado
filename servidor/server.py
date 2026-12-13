@@ -317,7 +317,8 @@ def extrair_mapa_gabaritos_local(texto_bloco, regex_gab_titulo="", regex_gab_tab
         if m_ini:
             trecho_gab = texto_bloco[m_ini.end():]
             # [CÓDIGO MODIFICADO] - Encerra no delimitador de bloco, em título capitular (Q C\nUESTÕES) ou na 1ª questão comentada
-            padroes_fim = [r'(?im)^\s*Q\s+C\s*\r?\n\s*UESTÕES\b', r'(?m)^\s*1\s*[\.\-\)]\s*\(']
+            # [CÓDIGO MODIFICADO] - Aceita também meia-risca (–) e travessão (—)
+            padroes_fim = [r'(?im)^\s*Q\s+C\s*\r?\n\s*UESTÕES\b', r'(?m)^\s*1\s*[\.\-–—\)]\s*\(']
             if regex_bloco:
                 padroes_fim.insert(0, rf'(?im)^\s*(?:{regex_bloco})\b')
             for pf in padroes_fim:
@@ -374,7 +375,7 @@ def parsear_questoes_custom(texto_bruto, cfg, mapa_externo=None):
         blocos = [texto]
 
     # 3. Parâmetros configuráveis de extração
-    regex_q_str = (cfg.get("regex_questao") or r'(?:^|\n)\s*(\d+)\s*[\.\-\)]\s*(\([^)]+\))').strip()
+    regex_q_str = (cfg.get("regex_questao") or r'(?:^|\n)\s*(\d+)\s*[\.\-–—\)]\s*(\([^)]+\))').strip()
     regex_alt_str = (cfg.get("regex_alternativas") or r'(?:^|\n|\s)\(?([A-E])\)').strip()
     regex_gab_str = (cfg.get("regex_gabarito") or r'(?:Gabarito|Gab\.?|Letra|Correta)[:\s\.]+(?:Alternativa\s+)?([A-E]|Certo|Errado|C|E)(?![a-z])').strip()
     regex_com_str = (cfg.get("regex_comentario") or r'Comentários?[:\s\-]*').strip()

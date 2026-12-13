@@ -770,8 +770,8 @@ function coletarConfigParser() {
     const comPadrao = el("imp-ui-comentario")?.value ?? "Comentários?[:\\s\\-]*";
 
     const mapaInicio = {
-        num_meta: "(?:^|\\n)\\s*(\\d+)\\s*[\\.\\-\\)]\\s*(\\([^)]+\\))",
-        num_meta_opc: "(?:^|\\n)\\s*(?:(\\d+)\\s*[\\.\\-\\)]\\s*)?(\\([^)]+\\))",
+        num_meta: "(?:^|\\n)\\s*(\\d+)\\s*[\\.\\-–—\\)]\\s*(\\([^)]+\\))",
+        num_meta_opc: "(?:^|\\n)\\s*(?:(\\d+)\\s*[\\.\\-–—\\)]\\s*)?(\\([^)]+\\))",
         num_ponto: "(?:^|\\n)\\s*(\\d{1,3})[\\.\\)]\\s+(?=[A-ZÀ-Ú“\"\\(])",
         num_espaco: "(?:^|\\n)\\s*(\\d{1,3})\\s+(?=[A-ZÀ-Ú“\"\\(])"
     };

@@ -98,68 +98,164 @@ function getCorGradiente(porcentagem) {
   return `rgb(${r}, ${g}, ${b})`;
 }
 
-function renderGraficoNivel(nivel, filtroDisciplina = null) {
+
+// [CÓDIGO INSERIDO] - Auxiliares para navegar na hierarquia Pai -> Filho de window.todosAssuntosDb
+function _mapaAssuntosPorId() {
+  const lista = Array.isArray(window.todosAssuntosDb) ? window.todosAssuntosDb : [];
+  return Object.fromEntries(lista.map(a => [Number(a.id), a]));
+}
+
+function _obterNoNoNivel(assuntoId, paiAlvoId, mapa) {
+  let atual = mapa[Number(assuntoId)];
+  if (!atual) return null;
+
+  // Se paiAlvoId for null, sobe até o assunto raiz (parent_id == null)
+  if (paiAlvoId === null) {
+    let visitados = new Set();
+    while (atual.parent_id && mapa[Number(atual.parent_id)] && !visitados.has(atual.id)) {
+      visitados.add(atual.id);
+      atual = mapa[Number(atual.parent_id)];
+    }
+    return atual;
+  }
+
+  // Se estamos dentro de um pai específico:
+  if (Number(atual.id) === Number(paiAlvoId)) {
+    return { id: -Number(paiAlvoId), nome: `${atual.nome} (Geral)`, ehGeral: true };
+  }
+
+  // Sobe até encontrar o filho direto de paiAlvoId
+  let visitados = new Set();
+  while (atual && !visitados.has(atual.id)) {
+    visitados.add(atual.id);
+    if (Number(atual.parent_id) === Number(paiAlvoId)) return atual;
+    atual = atual.parent_id ? mapa[Number(atual.parent_id)] : null;
+  }
+  return null;
+}
+
+// [CÓDIGO MODIFICADO] - Adicionado parâmetro paiId para drill-down em assuntos filhos
+// [CÓDIGO EXCLUÍDO]
+// function renderGraficoNivel(nivel, filtroDisciplina = null) {
+function renderGraficoNivel(nivel, filtroDisciplina = null, paiId = null) {
   let ctx = el("chart").getContext("2d");
-  
-  // Destrói gráfico anterior se existir para evitar sobreposição
+
   if (window.myChart) window.myChart.destroy();
 
-  // Controle de Interface (Botão Voltar e Título)
   let btnVoltar = el("btn-voltar-estatistica");
   let titulo = el("titulo-estatistica");
+  const mapaAssuntos = _mapaAssuntosPorId();
 
+  // [CÓDIGO MODIFICADO] - Controle do título e do botão Voltar para múltiplos níveis
+  // [CÓDIGO EXCLUÍDO]
+  // if (nivel === "disciplina") {
+  //   btnVoltar.style.display = "none";
+  //   titulo.innerText = "Desempenho por Disciplina";
+  // } else {
+  //   btnVoltar.style.display = "block";
+  //   titulo.innerText = `Detalhes: ${filtroDisciplina}`;
+  // }
   if (nivel === "disciplina") {
     btnVoltar.style.display = "none";
     titulo.innerText = "Desempenho por Disciplina";
-  } else {
+  } else if (paiId === null) {
     btnVoltar.style.display = "block";
+    btnVoltar.innerText = "⬅ Voltar para Disciplinas";
+    btnVoltar.onclick = () => renderGraficoNivel("disciplina");
     titulo.innerText = `Detalhes: ${filtroDisciplina}`;
+  } else {
+    const paiObj = mapaAssuntos[Number(paiId)];
+    const avoId = paiObj && paiObj.parent_id ? Number(paiObj.parent_id) : null;
+    btnVoltar.style.display = "block";
+    btnVoltar.innerText = avoId
+      ? `⬅ Voltar para ${mapaAssuntos[avoId]?.nome || "Anterior"}`
+      : `⬅ Voltar para ${filtroDisciplina}`;
+    btnVoltar.onclick = () => renderGraficoNivel("assunto", filtroDisciplina, avoId);
+    titulo.innerText = `Detalhes: ${filtroDisciplina} > ${paiObj ? paiObj.nome : ""}`;
   }
 
   // 1. Processamento dos Dados
   let stats = {};
-  
+  // [CÓDIGO INSERIDO] - Mapeia nome da barra -> ID do assunto (para detectar filhos no clique)
+  let chaveParaId = {};
+
   db.forEach((q) => {
-    // Se estamos vendo assuntos, ignora questões de outras disciplinas
-    if (nivel === "assunto" && q.disciplina !== filtroDisciplina) return;
+    const resp = q.respondidas || 0;
+    const acer = q.acertos || 0;
 
-    // Define a chave de agrupamento (Nome da Disciplina ou Nome do Assunto)
-    let chave = (nivel === "disciplina") ? q.disciplina : q.assunto;
-    if (!chave) chave = "Indefinido";
+    if (nivel === "disciplina") {
+      // [CÓDIGO MODIFICADO] - Suporta múltiplas disciplinas por questão via disciplinas_lista
+      const discs = Array.isArray(q.disciplinas_lista) && q.disciplinas_lista.length
+        ? q.disciplinas_lista
+        : [q.disciplina || "Indefinido"];
 
-    if (!stats[chave]) stats[chave] = { r: 0, a: 0 };
-    stats[chave].r += (q.respondidas || 0);
-    stats[chave].a += (q.acertos || 0);
+      discs.forEach(d => {
+        if (!stats[d]) stats[d] = { r: 0, a: 0 };
+        stats[d].r += resp;
+        stats[d].a += acer;
+      });
+      return;
+    }
+
+    // Filtra questões da disciplina selecionada
+    const pertenceDisc = Array.isArray(q.disciplinas_lista) && q.disciplinas_lista.length
+      ? q.disciplinas_lista.includes(filtroDisciplina)
+      : q.disciplina === filtroDisciplina;
+    if (!pertenceDisc) return;
+
+    // [CÓDIGO EXCLUÍDO]
+    // let chave = (nivel === "disciplina") ? q.disciplina : q.assunto;
+    // if (!chave) chave = "Indefinido";
+    // if (!stats[chave]) stats[chave] = { r: 0, a: 0 };
+    // stats[chave].r += (q.respondidas || 0);
+    // stats[chave].a += (q.acertos || 0);
+
+    // [CÓDIGO INSERIDO] - Agrupa questões no assunto pai/filho do nível atual sem duplicar a mesma questão
+    const idsTags = Array.isArray(q.assuntos_ids) ? q.assuntos_ids : [];
+    const nosContados = new Set();
+
+    idsTags.forEach(aid => {
+      const no = _obterNoNoNivel(aid, paiId, mapaAssuntos);
+      if (!no || nosContados.has(no.nome)) return;
+      nosContados.add(no.nome);
+
+      if (!stats[no.nome]) stats[no.nome] = { r: 0, a: 0 };
+      stats[no.nome].r += resp;
+      stats[no.nome].a += acer;
+      if (!no.ehGeral) chaveParaId[no.nome] = Number(no.id);
+    });
   });
+
+  // [CÓDIGO INSERIDO] - Verifica quais barras do nível atual possuem filhos com questões respondidas
+  const temFilhos = (nomeBarra) => {
+    const id = chaveParaId[nomeBarra];
+    if (!id) return false;
+    return Object.values(mapaAssuntos).some(a => Number(a.parent_id) === id);
+  };
 
   // 2. Preparação para o Chart.js
   let labels = [], data = [], colors = [];
-  
-  // Ordena por porcentagem de acertos (opcional, mas fica melhor visualmente)
+
   let sortedKeys = Object.keys(stats).sort((a, b) => {
     let pA = stats[a].r > 0 ? (stats[a].a / stats[a].r) : 0;
     let pB = stats[b].r > 0 ? (stats[b].a / stats[b].r) : 0;
-    return pB - pA; // Decrescente
+    return pB - pA;
   });
 
-  // Chama a função para atualizar a variável global window.statsGradiente antes do loop
   calcularQuartisGlobais();
 
-  // Atualiza a legenda na tela
   el("legenda-quartis").innerHTML = `
     <strong>Parâmetros Calculados do Banco (0.5x IQR):</strong><br>
     <span style="color:#c0392b">🔴 Crítico: < ${window.statsGradiente.lim_inf.toFixed(1)}%</span> &nbsp;|&nbsp; 
     <span style="color:#f39c12">🟡 Mediana: ${window.statsGradiente.med.toFixed(1)}%</span> &nbsp;|&nbsp; 
     <span style="color:#27ae60">🟢 Excelência: > ${window.statsGradiente.lim_sup.toFixed(1)}%</span>
-`;
+  `;
 
   for (let k of sortedKeys) {
-    if (stats[k].r > 0) { // Só mostra se tiver respostas
+    if (stats[k].r > 0) {
       labels.push(k);
       let p = (stats[k].a / stats[k].r) * 100;
       data.push(p.toFixed(1));
-      
-      // Passa os stats para a função de cor
       colors.push(getCorGradiente(p));
     }
   }
@@ -169,9 +265,9 @@ function renderGraficoNivel(nivel, filtroDisciplina = null) {
     type: "bar",
     data: {
       labels: labels,
-      datasets: [{ 
-        label: "% de Acertos", 
-        data: data, 
+      datasets: [{
+        label: "% de Acertos",
+        data: data,
         backgroundColor: colors,
         borderWidth: 1
       }],
@@ -183,37 +279,41 @@ function renderGraficoNivel(nivel, filtroDisciplina = null) {
         tooltip: {
           callbacks: {
             label: function(context) {
-              let label = context.dataset.label || '';
               let val = context.parsed.y;
               let key = context.label;
               let total = stats[key].r;
               let acertos = stats[key].a;
-              return `${val}% (${acertos}/${total} questões)`;
+              const dica = (nivel === "assunto" && temFilhos(key)) ? " (clique para ver subassuntos)" : "";
+              return `${val}% (${acertos}/${total} questões)${dica}`;
             }
           }
         }
       },
-      // EVENTO DE CLIQUE NAS BARRAS
+      // [CÓDIGO MODIFICADO] - Permite clicar em disciplinas e em assuntos que possuam filhos
       onClick: (e, elements) => {
-        if (nivel === "disciplina" && elements.length > 0) {
-            let index = elements[0].index;
-            let disciplinaClicada = labels[index];
-            
-            // Chama a função recursivamente para o nível de assunto
-            renderGraficoNivel("assunto", disciplinaClicada);
+        if (elements.length === 0) return;
+        let index = elements[0].index;
+        let clicado = labels[index];
+
+        if (nivel === "disciplina") {
+          renderGraficoNivel("assunto", clicado, null);
+        } else if (nivel === "assunto" && temFilhos(clicado)) {
+          renderGraficoNivel("assunto", filtroDisciplina, chaveParaId[clicado]);
         }
       },
-      // Muda o cursor para "mãozinha" quando passa em cima de uma barra clicável
       onHover: (event, chartElement) => {
-        if (nivel === "disciplina") {
-            event.native.target.style.cursor = chartElement[0] ? 'pointer' : 'default';
-        } else {
-            event.native.target.style.cursor = 'default';
+        if (!chartElement.length) {
+          event.native.target.style.cursor = 'default';
+          return;
         }
+        const label = labels[chartElement[0].index];
+        const clicavel = nivel === "disciplina" || (nivel === "assunto" && temFilhos(label));
+        event.native.target.style.cursor = clicavel ? 'pointer' : 'default';
       }
     }
   });
 }
+
 
 let chartEvolucao = null;
 
