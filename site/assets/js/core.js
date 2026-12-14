@@ -198,6 +198,8 @@ function popSelGeral() {
         let idDisc = (p === 'fc-estudo') ? 'fc-estudo-disc' : `${p}-disciplina`;
         if (el(idDisc)) pop(el(idDisc), opcoes.disciplinas, "Disciplina...");
     });
+    // [CÓDIGO INSERIDO] - Inicializa a árvore de assuntos do Banco já com todas as disciplinas
+    carregarAssuntos('busca');
 }
 
 // [CÓDIGO INSERIDO] - Monta o rótulo hierárquico "Pai > Filho"
@@ -223,18 +225,25 @@ function carregarAssuntos(prefixo, disciplinaManual = null) {
         }
         listaAss.innerHTML = html;
     }
-    /* [CÓDIGO INSERIDO] - Desvio para renderização de checkboxes múltiplos */
-    else if (prefixo === 'prat' || prefixo === 'fc-estudo') {
-        const containerId = prefixo === 'prat' ? "prat-assuntos-filtros" : "fc-assuntos-filtros";
-        const classCheck = prefixo === 'prat' ? "chk-assunto-filtro" : "chk-fc-assunto-filtro";
+    
+    // [CÓDIGO EXCLUÍDO]
+    // else if (prefixo === 'prat' || prefixo === 'fc-estudo') {
+    //     const containerId = prefixo === 'prat' ? "prat-assuntos-filtros" : "fc-assuntos-filtros";
+    //     const classCheck = prefixo === 'prat' ? "chk-assunto-filtro" : "chk-fc-assunto-filtro";
+    //     renderSeletorArvoreAssuntos(containerId, classCheck, { disciplina: disc, labelBotao: "Filtrar Assuntos" });
+    // }
 
-        const listaNomes = opcoes.assuntos 
-            ? opcoes.assuntos.filter(a => normStr(a.disciplina) === normStr(disc)).map(a => a.nome)
-            : [];
-
-        renderSeletorMultiplo(containerId, listaNomes, classCheck, "Filtrar Assuntos");
+    // [CÓDIGO MODIFICADO] - Inclui o Banco ('busca') no seletor em árvore com recarga automática
+    else if (prefixo === 'prat' || prefixo === 'fc-estudo' || prefixo === 'busca') {
+        const mapa = {
+            'prat':      { id: "prat-assuntos-filtros",  cls: "chk-assunto-filtro",       cb: null },
+            'fc-estudo': { id: "fc-assuntos-filtros",    cls: "chk-fc-assunto-filtro",    cb: null },
+            'busca':     { id: "busca-assuntos-filtros", cls: "chk-busca-assunto-filtro", cb: () => filtrar() }
+        };
+        const cfg = mapa[prefixo];
+        renderSeletorArvoreAssuntos(cfg.id, cfg.cls, { disciplina: disc, labelBotao: "Filtrar Assuntos", onChange: cfg.cb });
     }
-    /* [FIM DO CÓDIGO INSERIDO] */
+
     else {
         let selAss = el(`${prefixo}-assunto`);
         if (!selAss) return;
@@ -1242,3 +1251,203 @@ function toggleModoCodigoEditor() {
     }
 }
 
+// --- SELETOR HIERÁRQUICO DE ASSUNTOS (ESTILO ÁRVORE) ---
+(function injetarEstilosArvoreAssuntos() {
+    if (document.getElementById("style-arvore-assuntos")) return;
+    const st = document.createElement("style");
+    st.id = "style-arvore-assuntos";
+    st.textContent = `
+        .arvore-lista { max-height: 280px; overflow-y: auto; padding: 4px 0; }
+        .arvore-row { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-bottom: 1px solid rgba(0,0,0,0.05); font-size: 0.85rem; }
+        .arvore-row:hover { background: rgba(0,0,0,0.03); }
+        .arvore-chk-col { flex: 0 0 20px; display: flex; align-items: center; justify-content: center; }
+        .arvore-conteudo { flex: 1; display: flex; align-items: center; gap: 4px; min-width: 0; }
+        .arvore-seta { width: 16px; text-align: center; cursor: pointer; user-select: none; font-size: 0.75rem; color: #555; flex-shrink: 0; }
+        .arvore-seta-vazia { width: 16px; flex-shrink: 0; }
+        .arvore-label { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    `;
+    document.head.appendChild(st);
+})();
+
+window._arvoreCallbacks = window._arvoreCallbacks || {};
+
+function renderSeletorArvoreAssuntos(containerId, classCheck, opts = {}) {
+    const container = el(containerId);
+    if (!container) return;
+
+    const { disciplina = "", labelBotao = "Filtrar Assuntos", onChange = null } = opts;
+    window._arvoreCallbacks[containerId] = { onChange, labelBotao, classCheck };
+
+    const todos = (opcoes.assuntos || []).filter(a => !disciplina || normStr(a.disciplina) === normStr(disciplina));
+    const nos = [];
+
+    const montarSubarvore = (lista, parentDomId, nivelBase) => {
+        const idsNoEscopo = new Set(lista.map(x => String(x.id)));
+        const filhosPorPai = {};
+        lista.forEach(a => {
+            const pid = (a.parent_id && idsNoEscopo.has(String(a.parent_id))) ? String(a.parent_id) : "__RAIZ__";
+            filhosPorPai[pid] = filhosPorPai[pid] || [];
+            filhosPorPai[pid].push(a);
+        });
+
+        const percorrer = (pid, domPai, nivel) => {
+            const listaFilhos = (filhosPorPai[pid] || []).sort((a, b) => a.nome.localeCompare(b.nome));
+            listaFilhos.forEach(item => {
+                const domId = `ass_${item.id}_${Math.random().toString(36).slice(2, 6)}`;
+                const temFilhos = Boolean(filhosPorPai[String(item.id)]?.length);
+                nos.push({ domId, parentDomId: domPai, nivel, nome: item.nome, temFilhos, isDisc: false });
+                if (temFilhos) percorrer(String(item.id), domId, nivel + 1);
+            });
+        };
+        percorrer("__RAIZ__", parentDomId, nivelBase);
+    };
+
+    if (disciplina) {
+        montarSubarvore(todos, "", 0);
+    } else {
+        const porDisc = {};
+        todos.forEach(a => {
+            const d = a.disciplina || "Geral";
+            porDisc[d] = porDisc[d] || [];
+            porDisc[d].push(a);
+        });
+        Object.keys(porDisc).sort().forEach((d, idx) => {
+            const domDisc = `disc_${idx}`;
+            nos.push({ domId: domDisc, parentDomId: "", nivel: 0, nome: d, temFilhos: true, isDisc: true });
+            montarSubarvore(porDisc[d], domDisc, 1);
+        });
+    }
+
+    container.style.position = "relative";
+    container.innerHTML = `
+        <button type="button" class="btn-dropdown-multi" id="btn-arvore-${containerId}" onclick="toggleDropdownMulti('${containerId}')"
+                style="width:100%; display:flex; justify-content:space-between; align-items:center;">
+            <span>${labelBotao}</span>
+            <span class="seta-drop">▼</span>
+        </button>
+        <div class="multi-select-floating" id="drop-${containerId}" style="display:none; min-width:260px;">
+            <div class="multi-select-header" style="padding:6px;">
+                <input type="text" placeholder="Busque por um item..." oninput="filtrarArvoreAssuntos(this, '${containerId}')" style="width:100%;">
+            </div>
+            <div class="arvore-lista">
+                ${nos.length === 0 ? `<div style="padding:8px; color:#888; font-size:0.82rem;">Nenhum assunto disponível.</div>` : nos.map(n => `
+                    <div class="arvore-row" data-node="${n.domId}" data-parent="${n.parentDomId}" data-nivel="${n.nivel}" data-aberto="0" style="display:${n.nivel === 0 ? 'flex' : 'none'};">
+                        <div class="arvore-chk-col">
+                            <input type="checkbox" class="${n.isDisc ? '' : classCheck} chk-arvore-no chk-input-reset"
+                                   value="${n.nome.replace(/"/g, '&quot;')}"
+                                   data-node="${n.domId}" data-parent="${n.parentDomId}"
+                                   onchange="onToggleArvoreAssunto(this, '${containerId}')">
+                        </div>
+                        <div class="arvore-conteudo" style="padding-left:${n.nivel * 18}px;">
+                            ${n.temFilhos
+                                ? `<span class="arvore-seta" onclick="toggleNoArvore('${containerId}', '${n.domId}')">▸</span>`
+                                : `<span class="arvore-seta-vazia"></span>`}
+                            <span class="arvore-label" onclick="${n.temFilhos ? `toggleNoArvore('${containerId}', '${n.domId}')` : `this.closest('.arvore-row').querySelector('input').click()`}" title="${n.nome.replace(/"/g, '&quot;')}">${n.nome}</span>
+                        </div>
+                    </div>
+                `).join("")}
+            </div>
+        </div>
+    `;
+}
+
+function toggleNoArvore(containerId, nodeId) {
+    const drop = el(`drop-${containerId}`);
+    if (!drop) return;
+    const rowPai = drop.querySelector(`.arvore-row[data-node="${nodeId}"]`);
+    if (!rowPai) return;
+
+    const abrir = rowPai.dataset.aberto !== "1";
+    rowPai.dataset.aberto = abrir ? "1" : "0";
+    const seta = rowPai.querySelector(".arvore-seta");
+    if (seta) seta.innerText = abrir ? "▾" : "▸";
+
+    const atualizarDescendentes = (pid, visivel) => {
+        drop.querySelectorAll(`.arvore-row[data-parent="${pid}"]`).forEach(filho => {
+            filho.style.display = visivel ? "flex" : "none";
+            if (!visivel) {
+                atualizarDescendentes(filho.dataset.node, false);
+            } else if (filho.dataset.aberto === "1") {
+                atualizarDescendentes(filho.dataset.node, true);
+            }
+        });
+    };
+    atualizarDescendentes(nodeId, abrir);
+}
+
+function onToggleArvoreAssunto(chk, containerId) {
+    const drop = el(`drop-${containerId}`);
+    if (!drop) return;
+
+    // 1. Cascata para baixo (marca/desmarca todos os filhos)
+    const marcarFilhos = (pid, estado) => {
+        drop.querySelectorAll(`.chk-arvore-no[data-parent="${pid}"]`).forEach(f => {
+            f.checked = estado;
+            f.indeterminate = false;
+            marcarFilhos(f.dataset.node, estado);
+        });
+    };
+    marcarFilhos(chk.dataset.node, chk.checked);
+
+    // 2. Atualização para cima (estado marcado / indeterminado dos pais)
+    let pidAtual = chk.dataset.parent;
+    while (pidAtual) {
+        const paiChk = drop.querySelector(`.chk-arvore-no[data-node="${pidAtual}"]`);
+        if (!paiChk) break;
+        const filhos = Array.from(drop.querySelectorAll(`.chk-arvore-no[data-parent="${pidAtual}"]`));
+        const todosMarcados = filhos.every(f => f.checked);
+        const algumMarcado = filhos.some(f => f.checked || f.indeterminate);
+
+        paiChk.checked = todosMarcados;
+        paiChk.indeterminate = !todosMarcados && algumMarcado;
+        pidAtual = paiChk.dataset.parent;
+    }
+
+    // 3. Atualiza contador no botão e dispara callback
+    const cfg = window._arvoreCallbacks[containerId];
+    if (cfg) {
+        const qtd = drop.querySelectorAll(`.${cfg.classCheck}:checked`).length;
+        const btnSpan = el(`btn-arvore-${containerId}`)?.querySelector("span");
+        if (btnSpan) btnSpan.innerText = qtd > 0 ? `${cfg.labelBotao} (${qtd})` : cfg.labelBotao;
+        if (typeof cfg.onChange === "function") cfg.onChange();
+    }
+}
+
+function filtrarArvoreAssuntos(input, containerId) {
+    const drop = el(`drop-${containerId}`);
+    if (!drop) return;
+    const termo = normStr(input.value);
+    const rows = Array.from(drop.querySelectorAll(".arvore-row"));
+
+    if (!termo) {
+        rows.forEach(r => {
+            r.style.display = r.dataset.nivel === "0" ? "flex" : "none";
+            r.dataset.aberto = "0";
+            const seta = r.querySelector(".arvore-seta");
+            if (seta) seta.innerText = "▸";
+        });
+        return;
+    }
+
+    const visiveis = new Set();
+    const mapaRows = Object.fromEntries(rows.map(r => [r.dataset.node, r]));
+
+    rows.forEach(r => {
+        if (normStr(r.querySelector(".arvore-label")?.innerText).includes(termo)) {
+            visiveis.add(r.dataset.node);
+            // Mantém o caminho dos pais visível
+            let pid = r.dataset.parent;
+            while (pid && mapaRows[pid]) {
+                visiveis.add(pid);
+                pid = mapaRows[pid].dataset.parent;
+            }
+        }
+    });
+
+    rows.forEach(r => {
+        const mostrar = visiveis.has(r.dataset.node);
+        r.style.display = mostrar ? "flex" : "none";
+        const seta = r.querySelector(".arvore-seta");
+        if (seta) seta.innerText = mostrar ? "▾" : "▸";
+    });
+}

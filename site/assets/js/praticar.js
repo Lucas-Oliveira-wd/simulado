@@ -15,7 +15,9 @@ function alternarInterfacePratica(modo) {
 function initPraticarFiltros() {
     if (opcoes.bancas) {
         renderSeletorMultiplo("prat-banca-filtros", opcoes.bancas, "chk-banca-filtro", "Filtrar Bancas");
-    }
+    };
+    // [CÓDIGO INSERIDO] - Inicializa a árvore de assuntos imediatamente
+    carregarAssuntos('prat');
 }
 
 // CORREÇÃO: Carrega as disciplinas para escolha de %
@@ -171,7 +173,11 @@ async function prepararPoolInteligente(gradeDesejada, qtdTotal, filtrosGlobais) 
         let todasDaDisc = db.filter(q => 
             normStr(q.disciplina) === normStr(disc) &&
             (filtrosGlobais.banca.length === 0 || filtrosGlobais.banca.includes(normStr(q.banca))) &&
-            (filtrosGlobais.assuntos.length === 0 || filtrosGlobais.assuntos.includes(normStr(q.assunto)))
+            // [CÓDIGO EXCLUÍDO]
+            // (filtrosGlobais.assuntos.length === 0 || filtrosGlobais.assuntos.includes(normStr(q.assunto)))
+
+            // [CÓDIGO MODIFICADO] - Verifica se alguma das tags da questão está marcada na árvore
+            (filtrosGlobais.assuntos.length === 0 || String(q.assunto || "").split(",").some(a => filtrosGlobais.assuntos.includes(normStr(a))))
         );
 
         // [CÓDIGO EXCLUÍDO]
@@ -393,7 +399,8 @@ function redistribuirCotas(grade, total, filtros) {
             const disponiveis = db.filter(q => 
                 normStr(q.disciplina) === normStr(d) &&
                 (filtros.banca.length === 0 || filtros.banca.includes(normStr(q.banca))) &&
-                (filtros.assuntos.length === 0 || filtros.assuntos.includes(normStr(q.assunto))) // [CÓDIGO INSERIDO]
+                // [CÓDIGO MODIFICADO] - Suporta múltiplas tags separadas por vírgula
+                (filtros.assuntos.length === 0 || String(q.assunto || "").split(",").some(a => filtros.assuntos.includes(normStr(a))))
             ).length;
 
             if (dist[d] > disponiveis) {

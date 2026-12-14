@@ -61,6 +61,17 @@ async function carregarResumosApi() {
     }
 }
 
+function atualizarFiltroAssuntosResumos() {
+    const disc = el("res-filtro-disc")?.value || "";
+    if (typeof renderSeletorArvoreAssuntos === "function") {
+        renderSeletorArvoreAssuntos("res-assuntos-filtros", "chk-res-assunto-filtro", {
+            disciplina: disc,
+            labelBotao: "Filtrar Assuntos",
+            onChange: renderSidebarResumos
+        });
+    }
+}
+
 function popularFiltroDiscResumos() {
     const sel = el("res-filtro-disc");
     if (!sel) return;
@@ -69,6 +80,7 @@ function popularFiltroDiscResumos() {
     sel.innerHTML = `<option value="">Todas Disciplinas</option>` +
         discs.map(d => `<option value="${d}">${d}</option>`).join("");
     if (discs.includes(atual)) sel.value = atual;
+    atualizarFiltroAssuntosResumos();
 }
 
 function toggleModoResumo(modo) {
@@ -92,8 +104,15 @@ function obterResumosFiltradosOrdenados() {
     const disc = el("res-filtro-disc")?.value || "";
     const ord = el("res-ordenacao")?.value || "assunto";
 
+    const assuntosMarcados = Array.from(document.querySelectorAll(".chk-res-assunto-filtro:checked"))
+        .map(chk => normStr(chk.value));
+
     let lista = resumosDb.filter(r => {
         if (disc && r.disciplina !== disc) return false;
+        if (assuntosMarcados.length > 0) {
+            const assResumo = String(r.assunto || "").split(",").map(s => normStr(s));
+            if (!assResumo.some(a => assuntosMarcados.includes(a))) return false;
+        }
         if (!busca) return true;
         const frente = limparHtmlTexto(r.frente).toLowerCase();
         const verso = limparHtmlTexto(r.verso).toLowerCase();

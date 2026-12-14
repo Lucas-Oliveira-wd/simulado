@@ -2,6 +2,8 @@
 // --- FLASHCARDS ---
 function initFC() {
   toggleModeFC("estudo");
+  // [CÓDIGO INSERIDO] - Inicializa a árvore de assuntos no modo estudo
+  carregarAssuntos('fc-estudo');
 }
 
 function toggleModeFC(modo) {
@@ -106,7 +108,11 @@ function iniciarEstudoFC() {
 
   flashPool = flashDb.filter((f) => {
       const matchDisc = (disc === "" || normStr(f.disciplina) === normStr(disc));
-      const matchAssunto = (assuntosMarcados.length === 0 || assuntosMarcados.includes(normStr(f.assunto)));
+      // [CÓDIGO EXCLUÍDO]
+      // const matchAssunto = (assuntosMarcados.length === 0 || assuntosMarcados.includes(normStr(f.assunto)));
+
+      // [CÓDIGO MODIFICADO] - Suporta múltiplas tags separadas por vírgula
+      const matchAssunto = (assuntosMarcados.length === 0 || String(f.assunto || "").split(",").some(a => assuntosMarcados.includes(normStr(a))));
       return matchDisc && matchAssunto;
   });
 

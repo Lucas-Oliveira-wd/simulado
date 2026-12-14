@@ -421,20 +421,40 @@ def carregar_questoes_db(edital_id=None, filtros=None):
                 )
             """
             params.append(int(filtros["assunto_id"]))
+
+            # [CÓDIGO EXCLUÍDO]
+            # elif filtros.get("assunto"):
+            #     query += """
+            #         AND EXISTS (
+            #             WITH RECURSIVE arvore(id) AS (
+            #                 SELECT id FROM assuntos WHERE LOWER(TRIM(nome)) = ?
+            #                 UNION ALL
+            #                 SELECT a.id FROM assuntos a JOIN arvore ar ON a.parent_id = ar.id
+            #             )
+            #             SELECT 1 FROM questao_assuntos qa
+            #             WHERE qa.questao_id = q.id AND qa.assunto_id IN (SELECT id FROM arvore)
+            #         )
+            #     """
+            #     params.append(filtros["assunto"].strip().lower())
+
+        # [CÓDIGO MODIFICADO] - Suporta múltiplos assuntos (separados por vírgula) com busca recursiva
         elif filtros.get("assunto"):
-            # [CÓDIGO INSERIDO] - Busca recursiva por nome do Assunto Pai
-            query += """
-                AND EXISTS (
-                    WITH RECURSIVE arvore(id) AS (
-                        SELECT id FROM assuntos WHERE LOWER(TRIM(nome)) = ?
-                        UNION ALL
-                        SELECT a.id FROM assuntos a JOIN arvore ar ON a.parent_id = ar.id
-                    )
-                    SELECT 1 FROM questao_assuntos qa
-                    WHERE qa.questao_id = q.id AND qa.assunto_id IN (SELECT id FROM arvore)
-                )
-            """
-            params.append(filtros["assunto"].strip().lower())
+            lista_ass = [a.strip().lower() for a in filtros["assunto"].split(",") if a.strip()]
+            if lista_ass:
+                placeholders_ass = ",".join("?" for _ in lista_ass)
+                query += f"""
+                            AND EXISTS (
+                                WITH RECURSIVE arvore(id) AS (
+                                    SELECT id FROM assuntos WHERE LOWER(TRIM(nome)) IN ({placeholders_ass})
+                                    UNION ALL
+                                    SELECT a.id FROM assuntos a JOIN arvore ar ON a.parent_id = ar.id
+                                )
+                                SELECT 1 FROM questao_assuntos qa
+                                WHERE qa.questao_id = q.id AND qa.assunto_id IN (SELECT id FROM arvore)
+                            )
+                        """
+                params.extend(lista_ass)
+
         if filtros.get("dificuldade"):
             query += " AND LOWER(TRIM(q.dificuldade)) = ?"
             params.append(filtros["dificuldade"].strip().lower())

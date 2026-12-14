@@ -6,7 +6,15 @@ async function carrTab(pagina = 1) {
   let ban = el("busca-banca").value;
   let inst = el("busca-instituicao").value;
   let dis = el("busca-disciplina").value;
-  let ass = el("busca-assunto").value;
+  
+  // [CÓDIGO EXCLUÍDO]
+  // let ass = el("busca-assunto").value;
+
+  // [CÓDIGO MODIFICADO] - Captura múltiplos assuntos selecionados na árvore
+  let ass = Array.from(document.querySelectorAll(".chk-busca-assunto-filtro:checked"))
+                 .map(chk => chk.value)
+                 .join(",");
+                 
   let dif = el("busca-dificuldade").value;
 
   // Monta Query String

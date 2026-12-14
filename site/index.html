@@ -400,9 +400,13 @@
                     <!-- [CÓDIGO EXCLUÍDO] <input type="text" id="busca-texto" placeholder="Buscar..." onkeyup="filtrar()"> -->
                     <input type="text" id="busca-texto" placeholder="Buscar por ID ou texto..." onkeyup="filtrar()">
                     <select id="busca-disciplina" onchange="carregarAssuntos('busca'); filtrar()"></select>
+                    <!-- [CÓDIGO EXCLUÍDO]
                     <select id="busca-assunto" onchange="filtrar()">
                         <option value="">Todos Assuntos</option>
                     </select>
+                    -->
+                    <!-- [CÓDIGO MODIFICADO] - Container do filtro hierárquico de assuntos no Banco -->
+                    <div id="busca-assuntos-filtros"></div>
                     <select id="busca-banca" onchange="filtrar()"></select>
                     <select id="busca-instituicao" onchange="filtrar()">
                         <option value="">Instituição...</option>
@@ -565,9 +569,11 @@
                     <!-- Barra Lateral -->
                     <aside class="res-sidebar">
                         <input type="text" id="res-busca" placeholder="Buscar resumo..." oninput="renderSidebarResumos()" style="width:100%; margin-bottom:8px;">
-                        <select id="res-filtro-disc" onchange="renderSidebarResumos()" style="width:100%; margin-bottom:8px;">
+                        <!-- [CÓDIGO MODIFICADO] - Atualiza a árvore de assuntos ao trocar a disciplina -->
+                        <select id="res-filtro-disc" onchange="atualizarFiltroAssuntosResumos(); renderSidebarResumos();" style="width:100%; margin-bottom:8px;">
                             <option value="">Todas Disciplinas</option>
                         </select>
+                        <div id="res-assuntos-filtros" style="margin-bottom:8px;"></div>
                         <select id="res-ordenacao" onchange="renderSidebarResumos()" style="width:100%; margin-bottom:10px;">
                             <option value="assunto">Ordenar: Assunto (A-Z)</option>
                             <option value="alfabetica">Ordenar: Título (A-Z)</option>
@@ -728,6 +734,8 @@
         <div class="container">
             <div class="flex" style="margin-bottom: 20px;">
                 <h2>📓 Caderno de Anotações</h2>
+                <!-- [CÓDIGO INSERIDO] - Filtro hierárquico de assuntos no Caderno -->
+                <div id="caderno-assuntos-filtros" style="min-width: 220px;"></div>
                 <input type="text" id="busca-caderno" placeholder="Filtrar anotações..." onkeyup="renderizarCaderno()" style="max-width: 300px;">
             </div>
             

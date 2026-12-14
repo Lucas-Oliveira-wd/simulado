@@ -5,6 +5,14 @@ async function carregarCaderno() {
     try {
         const resp = await fetch(`${API}/anotacoes`);
         cacheAnotacoes = await resp.json();
+        // [CÓDIGO INSERIDO] - Monta o filtro hierárquico de assuntos no Caderno
+        if (typeof renderSeletorArvoreAssuntos === "function") {
+            renderSeletorArvoreAssuntos("caderno-assuntos-filtros", "chk-caderno-assunto-filtro", {
+                disciplina: "",
+                labelBotao: "Filtrar Assuntos",
+                onChange: renderizarCaderno
+            });
+        }
         renderizarCaderno();
     } catch (e) {
         div.innerHTML = "<p style='color:red'>Erro ao carregar o arquivo de anotações.</p>";
@@ -12,14 +20,24 @@ async function carregarCaderno() {
 }
 
 function renderizarCaderno() {
+
+    // [CÓDIGO INSERIDO] - Captura os assuntos marcados na árvore do Caderno
+    const assuntosMarcados = Array.from(document.querySelectorAll(".chk-caderno-assunto-filtro:checked"))
+        .map(chk => normStr(chk.value));
+
     const div = el("lista-anotacoes");
     const filtro = el("busca-caderno").value.toLowerCase();
     
-    const notasFiltradas = cacheAnotacoes.filter(n => 
-        String(n.texto).toLowerCase().includes(filtro) || 
-        String(n.assunto).toLowerCase().includes(filtro) ||
-        String(n.disciplina).toLowerCase().includes(filtro)
-    );
+    const notasFiltradas = cacheAnotacoes.filter(n => {
+        // [CÓDIGO INSERIDO] - Filtra pelas tags selecionadas
+        if (assuntosMarcados.length > 0) {
+            const assNota = String(n.assunto || "").split(",").map(s => normStr(s));
+            if (!assNota.some(a => assuntosMarcados.includes(a))) return false;
+        }
+        return String(n.texto).toLowerCase().includes(filtro) || 
+               String(n.assunto).toLowerCase().includes(filtro) ||
+               String(n.disciplina).toLowerCase().includes(filtro);
+    });
 
     if (notasFiltradas.length === 0) {
         div.innerHTML = "<p style='grid-column: 1/-1; text-align:center; color:#999;'>Nenhuma anotação encontrada.</p>";
