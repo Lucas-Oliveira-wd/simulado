@@ -5,7 +5,7 @@
     },
     "config_inputs": {
         "Conhecimentos Específicos": {
-            "peso": 42,
+            "peso": 50,
             "tipo": "classificatorio",
             "min": 1,
             "max": 6
@@ -64,99 +64,59 @@
             "assunto": "Matemática Financeira",
             "atividade": "Teoria"
         },
-        "cell-Terça-09:00": {
+        "cell-Terça-13:00": {
             "assunto": "Matemática Financeira",
             "atividade": "Questões"
         },
-        "cell-Terça-09:30": {
+        "cell-Terça-13:30": {
             "assunto": "Matemática Financeira",
             "atividade": "Questões"
         },
-        "cell-Terça-10:00": {
+        "cell-Terça-14:00": {
             "assunto": "Matemática Financeira",
             "atividade": "Questões"
         },
-        "cell-Terça-10:30": {
+        "cell-Terça-14:30": {
             "assunto": "Matemática Financeira",
             "atividade": "Questões"
         },
         "cell-Segunda-12:00": {
-            "assunto": "Gestão Econômica",
+            "assunto": "Gestão da Manutenção e Confiabilidade",
             "atividade": "Teoria"
         },
         "cell-Segunda-12:30": {
-            "assunto": "Gestão Econômica",
+            "assunto": "Gestão da Manutenção e Confiabilidade",
             "atividade": "Teoria"
         },
         "cell-Segunda-13:00": {
-            "assunto": "Gestão Econômica",
+            "assunto": "Gestão da Manutenção e Confiabilidade",
             "atividade": "Teoria"
         },
         "cell-Segunda-13:30": {
-            "assunto": "Gestão Econômica",
+            "assunto": "Gestão da Manutenção e Confiabilidade",
             "atividade": "Teoria"
         },
         "cell-Segunda-14:00": {
-            "assunto": "Gestão Econômica",
+            "assunto": "Gestão da Manutenção e Confiabilidade",
             "atividade": "Teoria"
         },
         "cell-Segunda-14:30": {
-            "assunto": "Gestão Econômica",
+            "assunto": "Gestão da Manutenção e Confiabilidade",
             "atividade": "Teoria"
-        },
-        "cell-Terça-12:00": {
-            "assunto": "Gestão Econômica",
-            "atividade": "Questões"
-        },
-        "cell-Terça-12:30": {
-            "assunto": "Gestão Econômica",
-            "atividade": "Questões"
-        },
-        "cell-Terça-13:00": {
-            "assunto": "Gestão Econômica",
-            "atividade": "Questões"
-        },
-        "cell-Terça-13:30": {
-            "assunto": "Gestão Econômica",
-            "atividade": "Questões"
-        },
-        "cell-Terça-14:00": {
-            "assunto": "Gestão Econômica",
-            "atividade": "Questões"
-        },
-        "cell-Terça-14:30": {
-            "assunto": "Gestão Econômica",
-            "atividade": "Questões"
         },
         "cell-Quarta-09:00": {
             "assunto": "Gestão da Manutenção e Confiabilidade",
-            "atividade": "Teoria"
+            "atividade": "Questões"
         },
         "cell-Quarta-09:30": {
             "assunto": "Gestão da Manutenção e Confiabilidade",
-            "atividade": "Teoria"
+            "atividade": "Questões"
         },
         "cell-Quarta-10:00": {
             "assunto": "Gestão da Manutenção e Confiabilidade",
-            "atividade": "Teoria"
+            "atividade": "Questões"
         },
         "cell-Quarta-10:30": {
-            "assunto": "Gestão da Manutenção e Confiabilidade",
-            "atividade": "Teoria"
-        },
-        "cell-Quinta-09:00": {
-            "assunto": "Gestão da Manutenção e Confiabilidade",
-            "atividade": "Questões"
-        },
-        "cell-Quinta-09:30": {
-            "assunto": "Gestão da Manutenção e Confiabilidade",
-            "atividade": "Questões"
-        },
-        "cell-Quinta-10:00": {
-            "assunto": "Gestão da Manutenção e Confiabilidade",
-            "atividade": "Questões"
-        },
-        "cell-Quinta-10:30": {
             "assunto": "Gestão da Manutenção e Confiabilidade",
             "atividade": "Questões"
         },
@@ -184,269 +144,309 @@
             "assunto": "Gestão do Conhecimento",
             "atividade": "Teoria"
         },
-        "cell-Quinta-12:00": {
+        "cell-Quinta-09:00": {
             "assunto": "Gestão do Conhecimento",
             "atividade": "Questões"
+        },
+        "cell-Quinta-09:30": {
+            "assunto": "Gestão do Conhecimento",
+            "atividade": "Questões"
+        },
+        "cell-Quinta-12:00": {
+            "assunto": "Engenharia do Trabalho",
+            "atividade": "Teoria"
         },
         "cell-Quinta-12:30": {
-            "assunto": "Gestão do Conhecimento",
-            "atividade": "Questões"
+            "assunto": "Engenharia do Trabalho",
+            "atividade": "Teoria"
         },
         "cell-Quinta-13:00": {
-            "assunto": "Gestão do Conhecimento",
-            "atividade": "Questões"
+            "assunto": "Engenharia do Trabalho",
+            "atividade": "Teoria"
         },
         "cell-Quinta-13:30": {
-            "assunto": "Gestão do Conhecimento",
-            "atividade": "Questões"
+            "assunto": "Engenharia do Trabalho",
+            "atividade": "Teoria"
         },
         "cell-Quinta-14:00": {
-            "assunto": "Gestão do Conhecimento",
-            "atividade": "Questões"
+            "assunto": "Engenharia do Trabalho",
+            "atividade": "Teoria"
         },
         "cell-Quinta-14:30": {
-            "assunto": "Gestão do Conhecimento",
-            "atividade": "Questões"
+            "assunto": "Engenharia do Trabalho",
+            "atividade": "Teoria"
         },
         "cell-Sexta-09:00": {
             "assunto": "Engenharia do Trabalho",
-            "atividade": "Teoria"
+            "atividade": "Questões"
         },
         "cell-Sexta-09:30": {
             "assunto": "Engenharia do Trabalho",
-            "atividade": "Teoria"
+            "atividade": "Questões"
         },
         "cell-Sexta-10:00": {
             "assunto": "Engenharia do Trabalho",
-            "atividade": "Teoria"
+            "atividade": "Questões"
         },
         "cell-Sexta-10:30": {
             "assunto": "Engenharia do Trabalho",
-            "atividade": "Teoria"
-        },
-        "cell-Sábado-12:00": {
-            "assunto": "Engenharia do Trabalho",
-            "atividade": "Questões"
-        },
-        "cell-Sábado-12:30": {
-            "assunto": "Engenharia do Trabalho",
-            "atividade": "Questões"
-        },
-        "cell-Sábado-13:00": {
-            "assunto": "Engenharia do Trabalho",
-            "atividade": "Questões"
-        },
-        "cell-Sábado-13:30": {
-            "assunto": "Engenharia do Trabalho",
-            "atividade": "Questões"
-        },
-        "cell-Sábado-14:00": {
-            "assunto": "Engenharia do Trabalho",
-            "atividade": "Questões"
-        },
-        "cell-Sábado-14:30": {
-            "assunto": "Engenharia do Trabalho",
-            "atividade": "Questões"
-        },
-        "cell-Sábado-15:00": {
-            "assunto": "Engenharia do Trabalho",
-            "atividade": "Questões"
-        },
-        "cell-Sábado-15:30": {
-            "assunto": "Engenharia do Trabalho",
-            "atividade": "Questões"
-        },
-        "cell-Sábado-16:00": {
-            "assunto": "Engenharia do Trabalho",
-            "atividade": "Questões"
-        },
-        "cell-Sábado-16:30": {
-            "assunto": "Engenharia do Trabalho",
-            "atividade": "Questões"
-        },
-        "cell-Sábado-17:00": {
-            "assunto": "Engenharia do Trabalho",
-            "atividade": "Questões"
-        },
-        "cell-Sábado-17:30": {
-            "assunto": "Engenharia do Trabalho",
-            "atividade": "Questões"
-        },
-        "cell-Sábado-18:00": {
-            "assunto": "Engenharia do Trabalho",
-            "atividade": "Questões"
-        },
-        "cell-Sexta-13:30": {
-            "assunto": "Gestão da Informação",
-            "atividade": "Teoria"
-        },
-        "cell-Sexta-14:00": {
-            "assunto": "Gestão da Informação",
-            "atividade": "Teoria"
-        },
-        "cell-Sexta-14:30": {
-            "assunto": "Gestão da Informação",
-            "atividade": "Teoria"
-        },
-        "cell-Sábado-20:00": {
-            "assunto": "Gestão da Informação",
-            "atividade": "Questões"
-        },
-        "cell-Sábado-20:30": {
-            "assunto": "Gestão da Informação",
-            "atividade": "Questões"
-        },
-        "cell-Sábado-21:00": {
-            "assunto": "Gestão da Informação",
-            "atividade": "Questões"
-        },
-        "cell-Domingo-08:00": {
-            "assunto": "Previsão da Demanda",
-            "atividade": "Teoria"
-        },
-        "cell-Domingo-08:30": {
-            "assunto": "Previsão da Demanda",
-            "atividade": "Teoria"
-        },
-        "cell-Domingo-09:00": {
-            "assunto": "Previsão da Demanda",
-            "atividade": "Teoria"
-        },
-        "cell-Domingo-09:30": {
-            "assunto": "Previsão da Demanda",
-            "atividade": "Questões"
-        },
-        "cell-Domingo-10:00": {
-            "assunto": "Previsão da Demanda",
-            "atividade": "Questões"
-        },
-        "cell-Domingo-10:30": {
-            "assunto": "Previsão da Demanda",
-            "atividade": "Questões"
-        },
-        "cell-Domingo-14:00": {
-            "assunto": "Engenharia de Produto",
-            "atividade": "Teoria"
-        },
-        "cell-Domingo-14:30": {
-            "assunto": "Engenharia de Produto",
-            "atividade": "Teoria"
-        },
-        "cell-Domingo-15:00": {
-            "assunto": "Engenharia de Produto",
-            "atividade": "Teoria"
-        },
-        "cell-Domingo-15:30": {
-            "assunto": "Engenharia de Produto",
-            "atividade": "Teoria"
-        },
-        "cell-Domingo-16:00": {
-            "assunto": "Engenharia de Produto",
-            "atividade": "Teoria"
-        },
-        "cell-Domingo-16:30": {
-            "assunto": "Engenharia de Produto",
-            "atividade": "Questões"
-        },
-        "cell-Domingo-17:00": {
-            "assunto": "Engenharia de Produto",
-            "atividade": "Questões"
-        },
-        "cell-Domingo-17:30": {
-            "assunto": "Engenharia de Produto",
-            "atividade": "Questões"
-        },
-        "cell-Domingo-18:00": {
-            "assunto": "Engenharia de Produto",
-            "atividade": "Questões"
-        },
-        "cell-Domingo-18:30": {
-            "assunto": "Engenharia de Produto",
-            "atividade": "Questões"
-        },
-        "cell-Domingo-20:00": {
-            "assunto": "Engenharia de Métodos e Processos",
-            "atividade": "Teoria"
-        },
-        "cell-Domingo-20:30": {
-            "assunto": "Engenharia de Métodos e Processos",
-            "atividade": "Teoria"
-        },
-        "cell-Domingo-21:00": {
-            "assunto": "Engenharia de Métodos e Processos",
             "atividade": "Questões"
         },
         "cell-Sexta-12:00": {
-            "assunto": "Funções Sintáticas",
+            "assunto": "Gestão da Informação",
             "atividade": "Teoria"
         },
         "cell-Sexta-12:30": {
-            "assunto": "Funções Sintáticas",
+            "assunto": "Gestão da Informação",
             "atividade": "Teoria"
         },
-        "cell-Sexta-13:00": {
-            "assunto": "Funções Sintáticas",
+        "cell-Sábado-12:00": {
+            "assunto": "Gestão da Informação",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-12:30": {
+            "assunto": "Gestão da Informação",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-13:00": {
+            "assunto": "Gestão da Informação",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-13:30": {
+            "assunto": "Gestão da Informação",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-14:00": {
+            "assunto": "Gestão da Informação",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-14:30": {
+            "assunto": "Gestão da Informação",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-15:00": {
+            "assunto": "Gestão da Informação",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-15:30": {
+            "assunto": "Gestão da Informação",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-16:00": {
+            "assunto": "Gestão da Informação",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-16:30": {
+            "assunto": "Gestão da Informação",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-17:00": {
+            "assunto": "Gestão da Informação",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-17:30": {
+            "assunto": "Gestão da Informação",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-18:00": {
+            "assunto": "Gestão da Informação",
+            "atividade": "Questões"
+        },
+        "cell-Sexta-14:00": {
+            "assunto": "Previsão da Demanda",
             "atividade": "Teoria"
         },
-        "cell-Sábado-18:30": {
-            "assunto": "Funções Sintáticas",
+        "cell-Sexta-14:30": {
+            "assunto": "Previsão da Demanda",
+            "atividade": "Teoria"
+        },
+        "cell-Sábado-20:00": {
+            "assunto": "Previsão da Demanda",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-20:30": {
+            "assunto": "Previsão da Demanda",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-21:00": {
+            "assunto": "Previsão da Demanda",
             "atividade": "Questões"
         },
         "cell-Sábado-21:30": {
-            "assunto": "Ortografia e Acentuação",
-            "atividade": "Teoria"
+            "assunto": "Previsão da Demanda",
+            "atividade": "Questões"
         },
         "cell-Domingo-06:00": {
-            "assunto": "Ortografia e Acentuação",
-            "atividade": "Questões"
+            "assunto": "Engenharia de Produto",
+            "atividade": "Teoria"
         },
         "cell-Domingo-06:30": {
-            "assunto": "Ortografia e Acentuação",
-            "atividade": "Questões"
+            "assunto": "Engenharia de Produto",
+            "atividade": "Teoria"
         },
         "cell-Domingo-07:00": {
-            "assunto": "Ortografia e Acentuação",
-            "atividade": "Questões"
+            "assunto": "Engenharia de Produto",
+            "atividade": "Teoria"
         },
         "cell-Domingo-07:30": {
-            "assunto": "Ortografia e Acentuação",
+            "assunto": "Engenharia de Produto",
             "atividade": "Questões"
         },
-        "cell-Sábado-09:00": {
-            "assunto": "Vocabulary & Semantic",
+        "cell-Domingo-08:00": {
+            "assunto": "Engenharia de Produto",
+            "atividade": "Questões"
+        },
+        "cell-Domingo-08:30": {
+            "assunto": "Engenharia de Produto",
+            "atividade": "Questões"
+        },
+        "cell-Domingo-09:30": {
+            "assunto": "Organização Industrial",
             "atividade": "Teoria"
         },
-        "cell-Sábado-09:30": {
-            "assunto": "Vocabulary & Semantic",
+        "cell-Domingo-10:00": {
+            "assunto": "Organização Industrial",
             "atividade": "Teoria"
         },
-        "cell-Sábado-10:00": {
-            "assunto": "Vocabulary & Semantic",
-            "atividade": "Teoria"
-        },
-        "cell-Sábado-10:30": {
-            "assunto": "Vocabulary & Semantic",
-            "atividade": "Teoria"
+        "cell-Domingo-10:30": {
+            "assunto": "Organização Industrial",
+            "atividade": "Questões"
         },
         "cell-Domingo-12:00": {
-            "assunto": "Vocabulary & Semantic",
-            "atividade": "Questões"
+            "assunto": "Engenharia de Métodos e Processos",
+            "atividade": "Teoria"
         },
         "cell-Domingo-12:30": {
-            "assunto": "Vocabulary & Semantic",
-            "atividade": "Questões"
+            "assunto": "Engenharia de Métodos e Processos",
+            "atividade": "Teoria"
         },
         "cell-Domingo-13:00": {
+            "assunto": "Engenharia de Métodos e Processos",
+            "atividade": "Teoria"
+        },
+        "cell-Domingo-13:30": {
+            "assunto": "Engenharia de Métodos e Processos",
+            "atividade": "Teoria"
+        },
+        "cell-Domingo-14:00": {
+            "assunto": "Engenharia de Métodos e Processos",
+            "atividade": "Teoria"
+        },
+        "cell-Domingo-14:30": {
+            "assunto": "Engenharia de Métodos e Processos",
+            "atividade": "Teoria"
+        },
+        "cell-Domingo-15:00": {
+            "assunto": "Engenharia de Métodos e Processos",
+            "atividade": "Teoria"
+        },
+        "cell-Domingo-15:30": {
+            "assunto": "Engenharia de Métodos e Processos",
+            "atividade": "Questões"
+        },
+        "cell-Domingo-16:00": {
+            "assunto": "Engenharia de Métodos e Processos",
+            "atividade": "Questões"
+        },
+        "cell-Domingo-16:30": {
+            "assunto": "Engenharia de Métodos e Processos",
+            "atividade": "Questões"
+        },
+        "cell-Domingo-17:00": {
+            "assunto": "Engenharia de Métodos e Processos",
+            "atividade": "Questões"
+        },
+        "cell-Domingo-17:30": {
+            "assunto": "Engenharia de Métodos e Processos",
+            "atividade": "Questões"
+        },
+        "cell-Domingo-18:00": {
+            "assunto": "Engenharia de Métodos e Processos",
+            "atividade": "Questões"
+        },
+        "cell-Domingo-18:30": {
+            "assunto": "Engenharia de Métodos e Processos",
+            "atividade": "Questões"
+        },
+        "cell-Terça-09:00": {
+            "assunto": "Funções Sintáticas",
+            "atividade": "Teoria"
+        },
+        "cell-Terça-09:30": {
+            "assunto": "Funções Sintáticas",
+            "atividade": "Teoria"
+        },
+        "cell-Terça-10:00": {
+            "assunto": "Funções Sintáticas",
+            "atividade": "Teoria"
+        },
+        "cell-Sábado-09:00": {
+            "assunto": "Funções Sintáticas",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-09:30": {
+            "assunto": "Funções Sintáticas",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-10:00": {
+            "assunto": "Funções Sintáticas",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-10:30": {
+            "assunto": "Funções Sintáticas",
+            "atividade": "Questões"
+        },
+        "cell-Domingo-09:00": {
+            "assunto": "Ortografia e Acentuação",
+            "atividade": "Teoria + Questões"
+        },
+        "cell-Domingo-20:00": {
+            "assunto": "Concordância Verbal e Nominal",
+            "atividade": "Teoria"
+        },
+        "cell-Domingo-20:30": {
+            "assunto": "Concordância Verbal e Nominal",
+            "atividade": "Questões"
+        },
+        "cell-Terça-10:30": {
+            "assunto": "Vocabulary & Semantic",
+            "atividade": "Teoria"
+        },
+        "cell-Quinta-10:00": {
             "assunto": "Vocabulary & Semantic",
             "atividade": "Questões"
         },
-        "cell-Domingo-13:30": {
+        "cell-Quinta-10:30": {
             "assunto": "Vocabulary & Semantic",
+            "atividade": "Questões"
+        },
+        "cell-Terça-12:00": {
+            "assunto": "Connectives & Adverbs",
+            "atividade": "Teoria"
+        },
+        "cell-Terça-12:30": {
+            "assunto": "Connectives & Adverbs",
+            "atividade": "Teoria"
+        },
+        "cell-Sexta-13:00": {
+            "assunto": "Connectives & Adverbs",
+            "atividade": "Questões"
+        },
+        "cell-Sexta-13:30": {
+            "assunto": "Connectives & Adverbs",
+            "atividade": "Questões"
+        },
+        "cell-Sábado-18:30": {
+            "assunto": "Modal Verbs",
+            "atividade": "Teoria"
+        },
+        "cell-Domingo-21:00": {
+            "assunto": "Modal Verbs",
             "atividade": "Questões"
         },
         "cell-Domingo-21:30": {
-            "assunto": "Connectives & Adverbs",
-            "atividade": "Teoria + Questões"
+            "assunto": "Modal Verbs",
+            "atividade": "Questões"
         }
     },
     "grade": {
@@ -516,14 +516,14 @@
         "cell-Terça-07:30": "Descanso",
         "cell-Terça-08:00": "Descanso",
         "cell-Terça-08:30": "Descanso",
-        "cell-Terça-09:00": "Conhecimentos Específicos",
-        "cell-Terça-09:30": "Conhecimentos Específicos",
-        "cell-Terça-10:00": "Conhecimentos Específicos",
-        "cell-Terça-10:30": "Conhecimentos Específicos",
+        "cell-Terça-09:00": "Português",
+        "cell-Terça-09:30": "Português",
+        "cell-Terça-10:00": "Português",
+        "cell-Terça-10:30": "Inglês",
         "cell-Terça-11:00": "Descanso",
         "cell-Terça-11:30": "Descanso",
-        "cell-Terça-12:00": "Conhecimentos Específicos",
-        "cell-Terça-12:30": "Conhecimentos Específicos",
+        "cell-Terça-12:00": "Inglês",
+        "cell-Terça-12:30": "Inglês",
         "cell-Terça-13:00": "Conhecimentos Específicos",
         "cell-Terça-13:30": "Conhecimentos Específicos",
         "cell-Terça-14:00": "Conhecimentos Específicos",
@@ -614,8 +614,8 @@
         "cell-Quinta-08:30": "Descanso",
         "cell-Quinta-09:00": "Conhecimentos Específicos",
         "cell-Quinta-09:30": "Conhecimentos Específicos",
-        "cell-Quinta-10:00": "Conhecimentos Específicos",
-        "cell-Quinta-10:30": "Conhecimentos Específicos",
+        "cell-Quinta-10:00": "Inglês",
+        "cell-Quinta-10:30": "Inglês",
         "cell-Quinta-11:00": "Descanso",
         "cell-Quinta-11:30": "Descanso",
         "cell-Quinta-12:00": "Conhecimentos Específicos",
@@ -666,10 +666,10 @@
         "cell-Sexta-10:30": "Conhecimentos Específicos",
         "cell-Sexta-11:00": "Descanso",
         "cell-Sexta-11:30": "Descanso",
-        "cell-Sexta-12:00": "Português",
-        "cell-Sexta-12:30": "Português",
-        "cell-Sexta-13:00": "Português",
-        "cell-Sexta-13:30": "Conhecimentos Específicos",
+        "cell-Sexta-12:00": "Conhecimentos Específicos",
+        "cell-Sexta-12:30": "Conhecimentos Específicos",
+        "cell-Sexta-13:00": "Inglês",
+        "cell-Sexta-13:30": "Inglês",
         "cell-Sexta-14:00": "Conhecimentos Específicos",
         "cell-Sexta-14:30": "Conhecimentos Específicos",
         "cell-Sexta-15:00": "Descanso",
@@ -708,10 +708,10 @@
         "cell-Sábado-07:30": "Descanso",
         "cell-Sábado-08:00": "Descanso",
         "cell-Sábado-08:30": "Descanso",
-        "cell-Sábado-09:00": "Inglês",
-        "cell-Sábado-09:30": "Inglês",
-        "cell-Sábado-10:00": "Inglês",
-        "cell-Sábado-10:30": "Inglês",
+        "cell-Sábado-09:00": "Português",
+        "cell-Sábado-09:30": "Português",
+        "cell-Sábado-10:00": "Português",
+        "cell-Sábado-10:30": "Português",
         "cell-Sábado-11:00": "Descanso",
         "cell-Sábado-11:30": "Descanso",
         "cell-Sábado-12:00": "Conhecimentos Específicos",
@@ -727,13 +727,13 @@
         "cell-Sábado-17:00": "Conhecimentos Específicos",
         "cell-Sábado-17:30": "Conhecimentos Específicos",
         "cell-Sábado-18:00": "Conhecimentos Específicos",
-        "cell-Sábado-18:30": "Português",
+        "cell-Sábado-18:30": "Inglês",
         "cell-Sábado-19:00": "Descanso",
         "cell-Sábado-19:30": "Descanso",
         "cell-Sábado-20:00": "Conhecimentos Específicos",
         "cell-Sábado-20:30": "Conhecimentos Específicos",
         "cell-Sábado-21:00": "Conhecimentos Específicos",
-        "cell-Sábado-21:30": "Português",
+        "cell-Sábado-21:30": "Conhecimentos Específicos",
         "cell-Sábado-22:00": "Descanso",
         "cell-Sábado-22:30": "Descanso",
         "cell-Sábado-23:00": "Descanso",
@@ -750,22 +750,22 @@
         "cell-Domingo-04:30": "Descanso",
         "cell-Domingo-05:00": "Descanso",
         "cell-Domingo-05:30": "Descanso",
-        "cell-Domingo-06:00": "Português",
-        "cell-Domingo-06:30": "Português",
-        "cell-Domingo-07:00": "Português",
-        "cell-Domingo-07:30": "Português",
+        "cell-Domingo-06:00": "Conhecimentos Específicos",
+        "cell-Domingo-06:30": "Conhecimentos Específicos",
+        "cell-Domingo-07:00": "Conhecimentos Específicos",
+        "cell-Domingo-07:30": "Conhecimentos Específicos",
         "cell-Domingo-08:00": "Conhecimentos Específicos",
         "cell-Domingo-08:30": "Conhecimentos Específicos",
-        "cell-Domingo-09:00": "Conhecimentos Específicos",
+        "cell-Domingo-09:00": "Português",
         "cell-Domingo-09:30": "Conhecimentos Específicos",
         "cell-Domingo-10:00": "Conhecimentos Específicos",
         "cell-Domingo-10:30": "Conhecimentos Específicos",
         "cell-Domingo-11:00": "Descanso",
         "cell-Domingo-11:30": "Descanso",
-        "cell-Domingo-12:00": "Inglês",
-        "cell-Domingo-12:30": "Inglês",
-        "cell-Domingo-13:00": "Inglês",
-        "cell-Domingo-13:30": "Inglês",
+        "cell-Domingo-12:00": "Conhecimentos Específicos",
+        "cell-Domingo-12:30": "Conhecimentos Específicos",
+        "cell-Domingo-13:00": "Conhecimentos Específicos",
+        "cell-Domingo-13:30": "Conhecimentos Específicos",
         "cell-Domingo-14:00": "Conhecimentos Específicos",
         "cell-Domingo-14:30": "Conhecimentos Específicos",
         "cell-Domingo-15:00": "Conhecimentos Específicos",
@@ -778,9 +778,9 @@
         "cell-Domingo-18:30": "Conhecimentos Específicos",
         "cell-Domingo-19:00": "Descanso",
         "cell-Domingo-19:30": "Descanso",
-        "cell-Domingo-20:00": "Conhecimentos Específicos",
-        "cell-Domingo-20:30": "Conhecimentos Específicos",
-        "cell-Domingo-21:00": "Conhecimentos Específicos",
+        "cell-Domingo-20:00": "Português",
+        "cell-Domingo-20:30": "Português",
+        "cell-Domingo-21:00": "Inglês",
         "cell-Domingo-21:30": "Inglês",
         "cell-Domingo-22:00": "Descanso",
         "cell-Domingo-22:30": "Descanso",
@@ -788,56 +788,56 @@
         "cell-Domingo-23:30": "Descanso"
     },
     "horas": {
-        "Conhecimentos Específicos": 133.5,
-        "Inglês": 14,
-        "Português": 14
+        "Conhecimentos Específicos": 129,
+        "Inglês": 16,
+        "Português": 16
     },
     "intervalos": {
         "Domingo": [
             {
-                "inicio": "00:00",
-                "fim": "23:00"
+                "fim": "23:00",
+                "inicio": "00:00"
             }
         ],
         "Quarta": [
             {
-                "inicio": "00:00",
-                "fim": "23:00"
+                "fim": "23:00",
+                "inicio": "00:00"
             }
         ],
         "Quinta": [
             {
-                "inicio": "00:00",
-                "fim": "23:00"
+                "fim": "23:00",
+                "inicio": "00:00"
             }
         ],
         "Segunda": [
             {
-                "inicio": "00:00",
-                "fim": "23:00"
+                "fim": "23:00",
+                "inicio": "00:00"
             }
         ],
         "Sexta": [
             {
-                "inicio": "00:00",
-                "fim": "23:00"
+                "fim": "23:00",
+                "inicio": "00:00"
             }
         ],
         "Sábado": [
             {
-                "inicio": "00:00",
-                "fim": "23:00"
+                "fim": "23:00",
+                "inicio": "00:00"
             }
         ],
         "Terça": [
             {
-                "inicio": "00:00",
-                "fim": "23:00"
+                "fim": "23:00",
+                "inicio": "00:00"
             }
         ]
     },
     "pesos_globais": [
-        25,
+        20,
         1,
         3
     ],

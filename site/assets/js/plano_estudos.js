@@ -127,7 +127,7 @@ function obterAssuntosRaizPrioritarios(disciplina) {
             }
             if (contados.has(atual.nome)) return;
             contados.add(atual.nome);
-            if (!stats[atual.nome]) stats[atual.nome] = { r: 0, a: 0 };
+            if (!stats[atual.nome]) return;
             stats[atual.nome].r += resp;
             stats[atual.nome].a += acer;
         });
