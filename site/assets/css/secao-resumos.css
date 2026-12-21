@@ -1,0 +1,119 @@
+.res-layout {
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    gap: 18px;
+    align-items: start;
+}
+
+.res-sidebar {
+    /* [CÓDIGO MODIFICADO] - Usa as variáveis de tema */
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    position: sticky;
+    top: 15px;
+}
+
+.res-sidebar-lista {
+    max-height: 68vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.res-grupo-titulo {
+    font-size: 0.78rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    /* [CÓDIGO MODIFICADO] - Usa as variáveis de tema */
+    color: var(--purple);
+    margin-top: 8px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid var(--border);
+}
+
+.res-item-nav {
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: 0.15s;
+    font-size: 0.88rem;
+}
+
+.res-item-nav:hover {
+    background: rgba(52, 152, 219, 0.1);
+}
+
+.res-item-nav.ativo {
+    background: rgba(39, 174, 96, 0.15);
+    border-color: #27ae60;
+    font-weight: bold;
+}
+
+.res-main {
+    /* [CÓDIGO MODIFICADO] - Usa as variáveis de tema */
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    min-height: 65vh;
+}
+
+.res-niveis-bar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.btn-nivel {
+    padding: 5px 10px;
+    /* [CÓDIGO MODIFICADO] - Usa a variável de borda */
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: transparent;
+    cursor: pointer;
+    font-size: 0.82rem;
+    color: inherit;
+}
+
+.btn-nivel.ativo {
+    /* [CÓDIGO MODIFICADO] - Usa a variável de tema */
+    background: var(--purple);
+    color: #fff;
+    border-color: var(--purple);
+    font-weight: bold;
+}
+
+/* Renderização por níveis em listas aninhadas (ul/ol) */
+.res-corpo.nivel-1 ul ul,
+.res-corpo.nivel-1 ol ol,
+.res-corpo.nivel-1 ul ol,
+.res-corpo.nivel-1 ol ul {
+    display: none !important;
+}
+
+.res-corpo.nivel-2 li li ul,
+.res-corpo.nivel-2 li li ol {
+    display: none !important;
+}
+
+/* Ocultação por marcação manual de níveis na leitura */
+.res-corpo.nivel-1 .res-n2,
+.res-corpo.nivel-1 .res-n3 {
+    display: none !important;
+}
+
+.res-corpo.nivel-2 .res-n3 {
+    display: none !important;
+}
+
+/* [CÓDIGO INSERIDO] - Oculta também o marcador (<li>) em cards salvos quando todo o item estiver em um nível oculto */
+.res-corpo.nivel-1 li:has(> .res-n2:only-child),
+.res-corpo.nivel-1 li:has(> .res-n3:only-child),
+.res-corpo.nivel-2 li:has(> .res-n3:only-child) {
+    display: none !important;
+}

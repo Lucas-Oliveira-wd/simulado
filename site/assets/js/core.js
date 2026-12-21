@@ -3,7 +3,7 @@ window.flashIdx = 0;
 window.editalAtivoId = localStorage.getItem("editalAtivoId") || "";
 // [CÓDIGO INSERIDO] - Cache completo de assuntos (com parent_id) e estado das tags selecionadas
 window.todosAssuntosDb = [];
-window.tagState = { cad: [], edit: [], fc: [] };
+window.tagState = { cad: [], edit: [], fc: [],res: [] };
 
 window.API = "http://127.0.0.1:5000";
 
@@ -52,6 +52,7 @@ const fmt = (elem, t) => {
     let c = typeof elem === 'string' ? el(elem) : elem;
     if (!c) return;
 
+    // [CÓDIGO MODIFICADO] - Restaura a formatação de texto (B, I, U, sub, sup, mark) no editor rico
     if (c.classList && c.classList.contains('rich-editor-box')) {
         c.focus();
         const mapaCmd = { b: 'bold', i: 'italic', u: 'underline', sub: 'subscript', sup: 'superscript' };
@@ -59,10 +60,12 @@ const fmt = (elem, t) => {
             document.execCommand(mapaCmd[t], false, null);
         } else if (t === 'mark') {
             const sel = window.getSelection();
+            // [CÓDIGO MODIFICADO] - Restaura o comportamento original do marca-texto (<mark>)
             if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
                 document.execCommand('insertHTML', false, `<mark>${sel.toString()}</mark>`);
             }
         }
+
         sincronizarEditorParaTextarea(c);
         return;
     }
@@ -314,13 +317,43 @@ window.onload = async () => {
     // EXCLUÍDO: setupDragDrop(); 
 };
 
-// [CÓDIGO MODIFICADO] - Cria listas visuais no editor rico ou tags <ul>/<ol> em inputs simples
 const fmtList = (elem, type) => {
     let c = typeof elem === 'string' ? el(elem) : elem;
     if (!c) return;
 
     if (c.classList && c.classList.contains('rich-editor-box')) {
         c.focus();
+        const sel = window.getSelection();
+
+        if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+            // [CÓDIGO MODIFICADO] - Separa o range em variável própria para inspecionar o início e o fim da seleção
+            const range = sel.getRangeAt(0);
+            const frag = range.cloneContents();
+
+            // [CÓDIGO INSERIDO] - Verifica se a seleção já está dentro de uma lista (<ul>/<ol>/<li>)
+            const noIni = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
+            const noFim = range.endContainer.nodeType === 1 ? range.endContainer : range.endContainer.parentElement;
+            const estaEmLista = Boolean(noIni?.closest("ul, ol, li") || noFim?.closest("ul, ol, li"));
+
+            // [CÓDIGO MODIFICADO] - Inclui tags de lista e formatação inline (li, b, strong, i, u, mark, sub, sup)
+            const temHtmlRico = estaEmLista || Boolean(frag.querySelector("table, ul, ol, li, img, span, b, strong, i, em, u, mark, sub, sup, .res-n1, .res-n2, .res-n3"));
+
+            if (!temHtmlRico) {
+                const itens = sel.toString()
+                    .split('\n')
+                    .map(linha => linha.trim())
+                    .filter(Boolean)
+                    .map(texto => `<li>${texto}</li>`)
+                    .join('');
+
+                if (itens) {
+                    document.execCommand('insertHTML', false, `<${type}>${itens}</${type}>`);
+                    sincronizarEditorParaTextarea(c);
+                    return;
+                }
+            }
+        }
+
         document.execCommand(type === 'ol' ? 'insertOrderedList' : 'insertUnorderedList', false, null);
         sincronizarEditorParaTextarea(c);
         return;
@@ -331,17 +364,18 @@ const fmtList = (elem, type) => {
     let sel = c.value.substring(s, e);
     if (!sel.trim()) return;
 
-    let linhas = sel.split('\n');
-    let itensLista = linhas
-        .map(linha => {
-            let textoLimpo = linha.trim();
-            return textoLimpo ? `\t<li>${textoLimpo}</li>` : '';
-        })
-        .filter(item => item !== '')
-        .join('\n');
+   
+    let itensLista = sel
+        .split('\n')
+        .map(linha => linha.trim())
+        .filter(Boolean)
+        .map(textoLimpo => `<li>${textoLimpo}</li>`)
+        .join('');
 
-    let resultado = `<${type}>\n${itensLista}\n</${type}>`;
+    let resultado = `<${type}>${itensLista}</${type}>`;
     c.value = c.value.substring(0, s) + resultado + c.value.substring(e);
+    // [CÓDIGO INSERIDO] - Sincroniza o editor visual caso esteja vinculado ao textarea
+    if (c._linkedEditor) c._linkedEditor.innerHTML = c.value;
 };
 
 
@@ -369,6 +403,63 @@ function atualizarTodosSelectsTexto() {
     sel.value = valorAtual;
   });
 }
+
+// [CÓDIGO INSERIDO] - Manipula diretamente as tags <ul>/<ol> e <li> para criar/remover subníveis reais
+const indentListUlt = (cmd) => {
+    if (!foco || !foco.classList || !foco.classList.contains('rich-editor-box')) return;
+    foco.focus();
+
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return;
+    const range = sel.getRangeAt(0);
+
+    let lis = [];
+    if (range.collapsed) {
+        const li = range.startContainer.nodeType === 1
+            ? range.startContainer.closest('li')
+            : range.startContainer.parentElement?.closest('li');
+        if (li && foco.contains(li)) lis = [li];
+    } else {
+        lis = Array.from(foco.querySelectorAll('li')).filter(li => {
+            const rLi = document.createRange();
+            rLi.selectNodeContents(li);
+            const subLista = li.querySelector('ul, ol');
+            if (subLista) rLi.setEndBefore(subLista);
+            return range.compareBoundaryPoints(Range.END_TO_START, rLi) < 0 &&
+                   range.compareBoundaryPoints(Range.START_TO_END, rLi) > 0;
+        });
+    }
+
+    if (lis.length === 0) return;
+
+    if (cmd === 'indent') {
+        lis.forEach(li => {
+            const prevLi = li.previousElementSibling;
+            if (!prevLi || prevLi.tagName !== 'LI') return;
+
+            const tagLista = li.parentElement.tagName.toLowerCase();
+            let subLista = Array.from(prevLi.children).find(ch => ch.tagName === 'UL' || ch.tagName === 'OL');
+            if (!subLista) {
+                subLista = document.createElement(tagLista);
+                prevLi.appendChild(subLista);
+            }
+            subLista.appendChild(li);
+        });
+    } else if (cmd === 'outdent') {
+        lis.reverse().forEach(li => {
+            const listaPai = li.parentElement;
+            if (!listaPai || (listaPai.tagName !== 'UL' && listaPai.tagName !== 'OL')) return;
+
+            const liAvo = listaPai.parentElement?.closest('li');
+            if (!liAvo || !foco.contains(liAvo)) return;
+
+            liAvo.after(li);
+            if (listaPai.children.length === 0) listaPai.remove();
+        });
+    }
+
+    sincronizarEditorParaTextarea(foco);
+};
 
 // INSERIDO: Função universal para aplicar Drag and Drop em qualquer container e redirecionar para um input específico
 function initDragDropUniversal(containerId, inputId) {
@@ -915,10 +1006,16 @@ function notificarAlteracaoBanco() {
     if (!aviso) {
         aviso = document.createElement("div");
         aviso.id = "aviso-atualizacao-db";
-        aviso.style.cssText = "position: fixed; bottom: 30px; right: 30px; background: var(--dark-bg); border: 1px solid var(--primary); padding: 15px 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); z-index: 9999; display: flex; align-items: center; gap: 15px;";
+        // [CÓDIGO EXCLUÍDO]
+        // aviso.style.cssText = "position: fixed; bottom: 30px; right: 30px; background: var(--dark-bg); border: 1px solid var(--primary); padding: 15px 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); z-index: 9999; display: flex; align-items: center; gap: 15px;";
+        // aviso.innerHTML = `
+        //     <span style="color: var(--text); font-size: 0.95rem; font-weight: bold;">O banco de dados foi modificado.</span>
+        //     <button onclick="executarAtualizacaoManual()" class="btn-prim" style="padding: 6px 15px; font-size: 0.85rem; margin: 0;">Atualizar Página</button>
+        // `;
+        // [CÓDIGO MODIFICADO] - Estilização controlada pelo #aviso-atualizacao-db no main.css
         aviso.innerHTML = `
-            <span style="color: var(--text); font-size: 0.95rem; font-weight: bold;">O banco de dados foi modificado.</span>
-            <button onclick="executarAtualizacaoManual()" class="btn-prim" style="padding: 6px 15px; font-size: 0.85rem; margin: 0;">Atualizar Página</button>
+            <span>O banco de dados foi modificado.</span>
+            <button onclick="executarAtualizacaoManual()" class="btn-prim">Atualizar Página</button>
         `;
         document.body.appendChild(aviso);
     }
@@ -969,7 +1066,7 @@ function renderTags(prefixo) {
     const ids = window.tagState[prefixo] || [];
 
     if (ids.length === 0) {
-        container.innerHTML = `<small style="color:#888;">Nenhuma tag adicionada</small>`;
+        container.innerHTML = `<small>Nenhuma tag adicionada</small>`;
         return;
     }
 
@@ -977,7 +1074,7 @@ function renderTags(prefixo) {
         const obj = window.todosAssuntosDb.find(a => a.id === id);
         const label = obj ? labelAssuntoHierarquia(obj) : `ID ${id}`;
         return `
-            <span style="display:inline-flex; align-items:center; gap:6px; background:var(--purple); color:#fff; padding:3px 9px; border-radius:14px; font-size:0.8rem;">
+            <span class="tag-chip">
                 ${label}
                 <button type="button" onclick="removerTag('${prefixo}', ${id})" style="background:none; border:none; color:#fff; cursor:pointer; font-weight:bold; padding:0; line-height:1;">×</button>
             </span>`;
@@ -985,6 +1082,11 @@ function renderTags(prefixo) {
 }
 
 async function adicionarTagInput(prefixo) {
+
+    // [CÓDIGO INSERIDO] - Garante que o array do prefixo sempre exista antes do .includes()
+    if (!window.tagState[prefixo]) window.tagState[prefixo] = [];
+
+    
     const input = el(`${prefixo}-assunto`);
     if (!input) return;
     const raw = input.value.trim();
@@ -1087,7 +1189,8 @@ async function adicionarTagInput(prefixo) {
 function sincronizarEditorParaTextarea(editorDiv) {
     const ta = editorDiv._linkedTextarea;
     if (!ta) return;
-    const htmlLimpo = editorDiv.innerHTML.trim();
+    // [CÓDIGO MODIFICADO] - Remove a classe temporária de seleção antes de salvar o HTML
+    const htmlLimpo = editorDiv.innerHTML.replace(/\s*\bimg-edit-ativa\b/g, "").trim();
     // Usa o setter nativo para evitar loop recursivo
     const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
     nativeSetter.call(ta, htmlLimpo === '<br>' ? '' : htmlLimpo);
@@ -1119,6 +1222,13 @@ function initRichEditors() {
 
         editor.addEventListener('focus', () => showToolbar(editor));
         editor.addEventListener('input', () => sincronizarEditorParaTextarea(editor));
+        // [CÓDIGO INSERIDO] - Atalho Tab / Shift+Tab para aninhar/desaninhar listas pelas tags reais
+        editor.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                indentListUlt(e.shiftKey ? 'outdent' : 'indent');
+            }
+        });
 
         // Colar imagem diretamente com Ctrl+V
         editor.addEventListener('paste', async (e) => {
@@ -1450,4 +1560,472 @@ function filtrarArvoreAssuntos(input, containerId) {
         const seta = r.querySelector(".arvore-seta");
         if (seta) seta.innerText = mostrar ? "▾" : "▸";
     });
+};
+
+
+// [CÓDIGO INSERIDO] - Remove tags HTML e formatação do trecho selecionado
+function limparTagsSelecao() {
+    if (!foco) return;
+
+    // Modo Editor Visual (contentEditable)
+    if (foco.classList && foco.classList.contains("rich-editor-box")) {
+        const sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+
+        const textoLimpo = sel.toString()
+            .replace(/\r\n/g, "\n")
+            .replace(/\n{3,}/g, "\n\n")
+            .trim();
+
+        foco.focus();
+        document.execCommand("removeFormat", false, null);
+        document.execCommand("insertText", false, textoLimpo);
+        sincronizarEditorParaTextarea(foco);
+        return;
+    }
+
+    // Modo Código HTML (textarea / input)
+    if (typeof foco.value === "string") {
+        const s = foco.selectionStart;
+        const e = foco.selectionEnd;
+        if (s === e) return;
+
+        const selecionado = foco.value.substring(s, e);
+        const semTags = selecionado.replace(/<[^>]+>/g, "");
+
+        foco.value = foco.value.substring(0, s) + semTags + foco.value.substring(e);
+        foco.selectionStart = s;
+        foco.selectionEnd = s + semTags.length;
+        foco.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+};
+
+// [CÓDIGO MODIFICADO] - Aplica res-n* diretamente no <li> quando o item inteiro for selecionado e evita destruir <li> ao limpar ou dividir
+function marcarNivelSelecao(nivel) {
+    if (!foco || !foco.classList || !foco.classList.contains("rich-editor-box")) return;
+
+    // [CÓDIGO INSERIDO] - Verifica se o fragmento tem conteúdo visível real (evita badges vazios)
+    const fragTemConteudo = (frag) =>
+        frag.textContent.trim().length > 0 || Boolean(frag.querySelector("img, table"));
+
+    // [CÓDIGO MANTIDO] - Usa <div> se a seleção contiver blocos e <span> se for inline
+    const criarWrapperNivel = (frag, n) => {
+        const temBloco = Boolean(frag.querySelector("div, p, ul, ol, li, table, blockquote, h1, h2, h3, h4, h5, h6"));
+        const wrapper = document.createElement(temBloco ? "div" : "span");
+        wrapper.className = `res-n${n}`;
+        wrapper.appendChild(frag);
+        return wrapper;
+    };
+
+    // [CÓDIGO MODIFICADO] - Remove apenas a classe quando o elemento for <li> (sem apagar a tag da lista)
+    const limparAninhados = (frag) => {
+        frag.querySelectorAll(".res-n1, .res-n2, .res-n3").forEach(elNivel => {
+            if (elNivel.tagName === "LI") {
+                elNivel.classList.remove("res-n1", "res-n2", "res-n3");
+                if (!elNivel.getAttribute("class")) elNivel.removeAttribute("class");
+            } else {
+                const f = document.createDocumentFragment();
+                while (elNivel.firstChild) f.appendChild(elNivel.firstChild);
+                elNivel.replaceWith(f);
+            }
+        });
+    };
+
+    // [CÓDIGO INSERIDO] - Confirma se não sobrou conteúdo visível dentro do <li> fora da seleção
+    const liTotalmenteSelecionado = (li, rng) => {
+        const rLi = document.createRange();
+        rLi.selectNodeContents(li);
+        if (rng.compareBoundaryPoints(Range.START_TO_START, rLi) > 0) {
+            const rAntes = document.createRange();
+            rAntes.setStart(rLi.startContainer, rLi.startOffset);
+            rAntes.setEnd(rng.startContainer, rng.startOffset);
+            if (fragTemConteudo(rAntes.cloneContents())) return false;
+        }
+        if (rng.compareBoundaryPoints(Range.END_TO_END, rLi) < 0) {
+            const rDepois = document.createRange();
+            rDepois.setStart(rng.endContainer, rng.endOffset);
+            rDepois.setEnd(rLi.endContainer, rLi.endOffset);
+            if (fragTemConteudo(rDepois.cloneContents())) return false;
+        }
+        return true;
+    };
+
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return;
+    const range = sel.getRangeAt(0);
+
+    // [CÓDIGO MODIFICADO] - N× com cursor colapsado preserva <li> e trata startContainer do tipo Element
+    if (nivel === 0 && range.collapsed) {
+        const startEl = range.startContainer.nodeType === 1
+            ? range.startContainer
+            : range.startContainer.parentElement;
+        const pai = startEl?.closest(".res-n1, .res-n2, .res-n3");
+        if (pai && foco.contains(pai)) {
+            if (pai.tagName === "LI") {
+                pai.classList.remove("res-n1", "res-n2", "res-n3");
+                if (!pai.getAttribute("class")) pai.removeAttribute("class");
+            } else {
+                const frag = document.createDocumentFragment();
+                while (pai.firstChild) frag.appendChild(pai.firstChild);
+                pai.replaceWith(frag);
+            }
+            sincronizarEditorParaTextarea(foco);
+        }
+        return;
+    }
+
+    if (range.collapsed) return;
+
+    // [CÓDIGO INSERIDO] - Quando a seleção cobre um ou mais <li> inteiros, aplica a classe direto no <li>
+    const lisTotalmenteSel = Array.from(foco.querySelectorAll("li")).filter(li => {
+        const rLi = document.createRange();
+        rLi.selectNodeContents(li);
+        const intercepta = range.compareBoundaryPoints(Range.END_TO_START, rLi) < 0 &&
+                           range.compareBoundaryPoints(Range.START_TO_END, rLi) > 0;
+        return intercepta && liTotalmenteSelecionado(li, range);
+    });
+    const lisTopo = lisTotalmenteSel.filter(li =>
+        !lisTotalmenteSel.some(outro => outro !== li && outro.contains(li))
+    );
+
+    if (lisTopo.length > 0) {
+        const rPrimeiro = document.createRange();
+        rPrimeiro.setStartBefore(lisTopo[0]);
+        rPrimeiro.setEndAfter(lisTopo[0]);
+        let antesOk = true;
+        if (range.compareBoundaryPoints(Range.START_TO_START, rPrimeiro) < 0) {
+            const rIni = document.createRange();
+            rIni.setStart(range.startContainer, range.startOffset);
+            rIni.setEndBefore(lisTopo[0]);
+            antesOk = !fragTemConteudo(rIni.cloneContents());
+        }
+
+        const rUltimo = document.createRange();
+        rUltimo.setStartBefore(lisTopo[lisTopo.length - 1]);
+        rUltimo.setEndAfter(lisTopo[lisTopo.length - 1]);
+        let depoisOk = true;
+        if (range.compareBoundaryPoints(Range.END_TO_END, rUltimo) > 0) {
+            const rFim = document.createRange();
+            rFim.setStartAfter(lisTopo[lisTopo.length - 1]);
+            rFim.setEnd(range.endContainer, range.endOffset);
+            depoisOk = !fragTemConteudo(rFim.cloneContents());
+        }
+
+        const temAncestralNivel = lisTopo.some(li => {
+            const anc = li.parentElement?.closest(".res-n1, .res-n2, .res-n3");
+            return anc && foco.contains(anc);
+        });
+
+        if (antesOk && depoisOk && !temAncestralNivel) {
+            lisTopo.forEach(li => {
+                limparAninhados(li);
+                li.classList.remove("res-n1", "res-n2", "res-n3");
+                if (nivel > 0) li.classList.add(`res-n${nivel}`);
+                if (!li.getAttribute("class")) li.removeAttribute("class");
+            });
+            sel.removeAllRanges();
+            sincronizarEditorParaTextarea(foco);
+            return;
+        }
+    }
+
+    const containerComum = range.commonAncestorContainer.nodeType === 1
+        ? range.commonAncestorContainer
+        : range.commonAncestorContainer.parentElement;
+    const paiNivel = containerComum?.closest(".res-n1, .res-n2, .res-n3");
+
+    if (paiNivel && foco.contains(paiNivel)) {
+        // [CÓDIGO MODIFICADO] - Extrai o nível numérico e evita inserir <span>/<div> fora de um <li>
+        const matchNivel = paiNivel.className.match(/res-n([123])/);
+        const nivelPai = matchNivel ? Number(matchNivel[1]) : 0;
+
+        const rangeDepois = document.createRange();
+        rangeDepois.setStart(range.endContainer, range.endOffset);
+        rangeDepois.setEnd(paiNivel, paiNivel.childNodes.length);
+        const fragDepois = rangeDepois.extractContents();
+
+        const fragMeio = range.extractContents();
+        limparAninhados(fragMeio);
+
+        if (paiNivel.tagName === "LI") {
+            const fragAntes = document.createDocumentFragment();
+            while (paiNivel.firstChild) fragAntes.appendChild(paiNivel.firstChild);
+
+            paiNivel.classList.remove("res-n1", "res-n2", "res-n3");
+            if (!paiNivel.getAttribute("class")) paiNivel.removeAttribute("class");
+
+            if (fragTemConteudo(fragAntes)) {
+                paiNivel.appendChild(nivelPai > 0 ? criarWrapperNivel(fragAntes, nivelPai) : fragAntes);
+            }
+            paiNivel.appendChild(nivel === 0 ? fragMeio : criarWrapperNivel(fragMeio, nivel));
+            if (fragTemConteudo(fragDepois)) {
+                paiNivel.appendChild(nivelPai > 0 ? criarWrapperNivel(fragDepois, nivelPai) : fragDepois);
+            }
+        } else {
+            const fragFinal = document.createDocumentFragment();
+            fragFinal.appendChild(nivel === 0 ? fragMeio : criarWrapperNivel(fragMeio, nivel));
+
+            if (fragTemConteudo(fragDepois)) {
+                fragFinal.appendChild(nivelPai > 0 ? criarWrapperNivel(fragDepois, nivelPai) : fragDepois);
+            }
+
+            paiNivel.after(fragFinal);
+
+            if (!paiNivel.textContent.trim().length && !paiNivel.querySelector("img, table")) {
+                paiNivel.remove();
+            }
+        }
+    } else {
+        const conteudo = range.extractContents();
+        limparAninhados(conteudo);
+
+        range.insertNode(nivel === 0 ? conteudo : criarWrapperNivel(conteudo, nivel));
+    }
+
+    sel.removeAllRanges();
+    sincronizarEditorParaTextarea(foco);
 }
+
+// [CÓDIGO INSERIDO] - Insere tabela HTML compacta no editor rico ou no textarea
+function inserirTabelaEditor() {
+    if (!foco) return alert("Clique dentro de um campo de texto primeiro.");
+
+    const resp = prompt("Dimensões da tabela (Linhas x Colunas, ex: 4x3):", "3x3");
+    if (!resp) return;
+
+    const partes = resp.toLowerCase().split(/[x×,\s]+/).map(n => parseInt(n, 10));
+    const linhas = Math.max(1, Math.min(partes[0] || 3, 50));
+    const colunas = Math.max(1, Math.min(partes[1] || 3, 20));
+
+    let thead = "<thead><tr>";
+    for (let c = 1; c <= colunas; c++) {
+        thead += `<th>Coluna ${c}</th>`;
+    }
+    thead += "</tr></thead>";
+
+    let tbody = "<tbody>";
+    for (let l = 1; l < linhas; l++) {
+        tbody += "<tr>";
+        for (let c = 1; c <= colunas; c++) {
+            tbody += "<td>&nbsp;</td>";
+        }
+        tbody += "</tr>";
+    }
+    tbody += "</tbody>";
+
+    const tabelaHtml = `<table class="editor-table">${thead}${tbody}</table><p><br></p>`;
+
+    if (foco.classList && foco.classList.contains("rich-editor-box")) {
+        foco.focus();
+        document.execCommand("insertHTML", false, tabelaHtml);
+        sincronizarEditorParaTextarea(foco);
+    } else if (typeof foco.value === "string") {
+        const s = foco.selectionStart || foco.value.length;
+        const e = foco.selectionEnd || s;
+        foco.value = foco.value.substring(0, s) + tabelaHtml + foco.value.substring(e);
+        if (foco._linkedEditor) foco._linkedEditor.innerHTML = foco.value;
+        foco.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+}
+
+// [CÓDIGO INSERIDO] - Adiciona ou remove linhas/colunas com base na célula onde o cursor está
+function manipularTabelaEditor(acao) {
+    if (!foco || !foco.classList || !foco.classList.contains("rich-editor-box")) return;
+
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return;
+
+    const node = sel.anchorNode;
+    const celula = (node.nodeType === 1 ? node : node.parentElement)?.closest("td, th");
+    const tabela = celula?.closest("table");
+
+    if (!celula || !tabela || !foco.contains(tabela)) {
+        return alert("Clique dentro de uma célula da tabela primeiro.");
+    }
+
+    const tr = celula.parentElement;
+    const colIdx = celula.cellIndex;
+
+    if (acao === "addRow") {
+        const numCols = tr.cells.length;
+        const novaTr = document.createElement("tr");
+        for (let i = 0; i < numCols; i++) {
+            const td = document.createElement("td");
+            td.innerHTML = "&nbsp;";
+            novaTr.appendChild(td);
+        }
+        // Se estiver no cabeçalho (thead), insere como primeira linha do tbody
+        if (tr.parentElement.tagName === "THEAD") {
+            let tbody = tabela.querySelector("tbody");
+            if (!tbody) {
+                tbody = document.createElement("tbody");
+                tabela.appendChild(tbody);
+            }
+            tbody.insertBefore(novaTr, tbody.firstChild);
+        } else {
+            tr.after(novaTr);
+        }
+    } else if (acao === "delRow") {
+        if (tr.parentElement.tagName === "THEAD") {
+            return alert("Não é possível excluir a linha de cabeçalho por aqui.");
+        }
+        tr.remove();
+    } else if (acao === "addCol") {
+        Array.from(tabela.rows).forEach(row => {
+            const ehHead = row.parentElement.tagName === "THEAD";
+            const novaCel = document.createElement(ehHead ? "th" : "td");
+            novaCel.innerHTML = ehHead ? "Nova Coluna" : "&nbsp;";
+            const ref = row.cells[colIdx];
+            if (ref) ref.after(novaCel);
+            else row.appendChild(novaCel);
+        });
+    } else if (acao === "delCol") {
+        if (tr.cells.length <= 1) {
+            return alert("A tabela precisa manter pelo menos 1 coluna.");
+        }
+        Array.from(tabela.rows).forEach(row => {
+            if (row.cells[colIdx]) row.cells[colIdx].remove();
+        });
+    }
+
+    // [CÓDIGO INSERIDO] - Mesclagem vertical (rowspan) e horizontal (colspan) respeitando células já mescladas
+    else if (acao === "mergeDown" || acao === "mergeRight") {
+        // Monta uma matriz lógica da tabela para localizar a célula vizinha exata mesmo com mesclagens anteriores
+        const grid = [];
+        const rows = Array.from(tabela.rows);
+        rows.forEach((r, rIdx) => {
+            if (!grid[rIdx]) grid[rIdx] = [];
+            let cIdx = 0;
+            Array.from(r.cells).forEach(cell => {
+                while (grid[rIdx][cIdx]) cIdx++;
+                const rs = cell.rowSpan || 1;
+                const cs = cell.colSpan || 1;
+                for (let i = 0; i < rs; i++) {
+                    if (!grid[rIdx + i]) grid[rIdx + i] = [];
+                    for (let j = 0; j < cs; j++) {
+                        grid[rIdx + i][cIdx + j] = cell;
+                    }
+                }
+                cIdx += cs;
+            });
+        });
+
+        // Encontra a posição inicial (r0, c0) da célula atual na matriz
+        let r0 = -1, c0 = -1;
+        for (let i = 0; i < grid.length && r0 === -1; i++) {
+            const j = grid[i].indexOf(celula);
+            if (j !== -1) { r0 = i; c0 = j; }
+        }
+        if (r0 === -1) return;
+
+        const rs = celula.rowSpan || 1;
+        const cs = celula.colSpan || 1;
+
+        const juntarConteudo = (origem, destino) => {
+            const txtOrigem = origem.innerHTML.replace(/&nbsp;|<br\s*\/?>/gi, "").trim();
+            if (txtOrigem) {
+                const txtDest = destino.innerHTML.replace(/&nbsp;|<br\s*\/?>/gi, "").trim();
+                destino.innerHTML = txtDest ? `${destino.innerHTML}<br>${origem.innerHTML}` : origem.innerHTML;
+            }
+        };
+
+        if (acao === "mergeDown") {
+            const alvo = grid[r0 + rs]?.[c0];
+            if (!alvo || alvo === celula) return;
+            if (alvo.parentElement.parentElement !== tr.parentElement) return alert("Não é possível mesclar cabeçalho com corpo.");
+            if ((alvo.colSpan || 1) !== cs) return alert("As células precisam ter a mesma largura para mesclar verticalmente.");
+
+            juntarConteudo(alvo, celula);
+            celula.rowSpan = rs + (alvo.rowSpan || 1);
+            alvo.remove();
+        } else if (acao === "mergeRight") {
+            const alvo = grid[r0]?.[c0 + cs];
+            if (!alvo || alvo === celula) return;
+            if ((alvo.rowSpan || 1) !== rs) return alert("As células precisam ter a mesma altura para mesclar horizontalmente.");
+
+            juntarConteudo(alvo, celula);
+            celula.colSpan = cs + (alvo.colSpan || 1);
+            alvo.remove();
+        }
+    }
+
+    sincronizarEditorParaTextarea(foco);
+}
+
+
+// [CÓDIGO INSERIDO] - Mini-barra flutuante para redimensionar imagens clicadas no editor rico
+let _imgAtivaEditor = null;
+let _boxImgAtiva = null;
+
+function _obterBarraResizeImg() {
+    let bar = el("img-resize-bar");
+    if (!bar) {
+        bar = document.createElement("div");
+        bar.id = "img-resize-bar";
+        bar.innerHTML = `
+            <button type="button" onmousedown="event.preventDefault(); redimensionarImgEditor(25)">25%</button>
+            <button type="button" onmousedown="event.preventDefault(); redimensionarImgEditor(50)">50%</button>
+            <button type="button" onmousedown="event.preventDefault(); redimensionarImgEditor(75)">75%</button>
+            <button type="button" onmousedown="event.preventDefault(); redimensionarImgEditor(100)">100%</button>
+            <button type="button" onmousedown="event.preventDefault(); redimensionarImgEditor('menos')" title="Diminuir 5%">-</button>
+            <button type="button" onmousedown="event.preventDefault(); redimensionarImgEditor('mais')" title="Aumentar 5%">+</button>
+        `;
+        document.body.appendChild(bar);
+    }
+    return bar;
+}
+
+function _fecharBarraResizeImg() {
+    if (_imgAtivaEditor) _imgAtivaEditor.classList.remove("img-edit-ativa");
+    _imgAtivaEditor = null;
+    _boxImgAtiva = null;
+    const bar = el("img-resize-bar");
+    if (bar) bar.style.display = "none";
+}
+
+function _posicionarBarraResizeImg(img) {
+    const bar = _obterBarraResizeImg();
+    const rect = img.getBoundingClientRect();
+    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+    const scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
+    bar.style.top = (rect.top + scrollTop + 6) + "px";
+    bar.style.left = (rect.left + scrollLeft + 6) + "px";
+    bar.style.display = "flex";
+}
+
+function redimensionarImgEditor(acao) {
+    if (!_imgAtivaEditor || !_boxImgAtiva) return;
+
+    let pctAtual = parseFloat(_imgAtivaEditor.style.width);
+    if (isNaN(pctAtual)) {
+        const wPai = _boxImgAtiva.clientWidth || 1;
+        pctAtual = Math.round((_imgAtivaEditor.getBoundingClientRect().width / wPai) * 100);
+    }
+
+    let novaPct = pctAtual;
+    if (typeof acao === "number") novaPct = acao;
+    else if (acao === "menos") novaPct = Math.max(10, pctAtual - 5);
+    else if (acao === "mais") novaPct = Math.min(100, pctAtual + 5);
+
+    _imgAtivaEditor.style.width = `${novaPct}%`;
+    _imgAtivaEditor.style.height = "auto";
+    _posicionarBarraResizeImg(_imgAtivaEditor);
+    sincronizarEditorParaTextarea(_boxImgAtiva);
+}
+
+document.addEventListener("click", (e) => {
+    if (e.target.closest("#img-resize-bar")) return;
+
+    const img = e.target.closest(".rich-editor-box img");
+    if (img) {
+        if (_imgAtivaEditor && _imgAtivaEditor !== img) {
+            _imgAtivaEditor.classList.remove("img-edit-ativa");
+        }
+        _imgAtivaEditor = img;
+        _boxImgAtiva = img.closest(".rich-editor-box");
+        img.classList.add("img-edit-ativa");
+        _posicionarBarraResizeImg(img);
+    } else {
+        _fecharBarraResizeImg();
+    }
+});

@@ -5,40 +5,6 @@ let resumoNivelAtivo = 3; // 1 = Tópicos principais | 2 = Subtópicos | 3 = Com
 let resumoExpandido = true;
 const resumosLidosSessao = new Set();
 
-(function injetarEstilosResumos() {
-    if (document.getElementById("style-resumos-inline")) return;
-    const st = document.createElement("style");
-    st.id = "style-resumos-inline";
-    st.textContent = `
-        .res-layout { display: grid; grid-template-columns: 310px 1fr; gap: 18px; align-items: start; }
-        .res-sidebar { background: var(--bg-card, #fff); border: 1px solid #ddd; border-radius: 8px; padding: 12px; position: sticky; top: 15px; }
-        .res-sidebar-lista { max-height: 68vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-        .res-grupo-titulo { font-size: 0.78rem; font-weight: bold; text-transform: uppercase; color: var(--purple, #8e44ad); margin-top: 8px; padding-bottom: 3px; border-bottom: 1px solid #eee; }
-        .res-item-nav { padding: 8px 10px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; transition: 0.15s; font-size: 0.88rem; }
-        .res-item-nav:hover { background: rgba(52, 152, 219, 0.1); }
-        .res-item-nav.ativo { background: rgba(39, 174, 96, 0.15); border-color: #27ae60; font-weight: bold; }
-        .res-main { background: var(--bg-card, #fff); border: 1px solid #ddd; border-radius: 8px; padding: 20px; min-height: 65vh; }
-        .res-niveis-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-        .btn-nivel { padding: 5px 10px; border: 1px solid #ccc; border-radius: 5px; background: transparent; cursor: pointer; font-size: 0.82rem; color: inherit; }
-        .btn-nivel.ativo { background: var(--purple, #8e44ad); color: #fff; border-color: var(--purple, #8e44ad); font-weight: bold; }
-
-        /* Renderização por níveis em listas aninhadas (ul/ol) */
-        .res-corpo.nivel-1 ul ul,
-        .res-corpo.nivel-1 ol ol,
-        .res-corpo.nivel-1 ul ol,
-        .res-corpo.nivel-1 ol ul { display: none !important; }
-
-        .res-corpo.nivel-2 li li ul,
-        .res-corpo.nivel-2 li li ol { display: none !important; }
-
-        @media (max-width: 850px) {
-            .res-layout { grid-template-columns: 1fr; }
-            .res-sidebar { position: static; }
-            .res-sidebar-lista { max-height: 260px; }
-        }
-    `;
-    document.head.appendChild(st);
-})();
 
 async function initResumos() {
     toggleModoResumo("leitura");
@@ -80,7 +46,16 @@ function popularFiltroDiscResumos() {
     sel.innerHTML = `<option value="">Todas Disciplinas</option>` +
         discs.map(d => `<option value="${d}">${d}</option>`).join("");
     if (discs.includes(atual)) sel.value = atual;
+
+    /* [CÓDIGO EXCLUÍDO]
     atualizarFiltroAssuntosResumos();
+    */
+
+    // [CÓDIGO INSERIDO] - Só cria/recria a árvore na 1ª carga ou se a disciplina ativa mudou
+    const arvoreExiste = Boolean(el("drop-res-assuntos-filtros"));
+    if (!arvoreExiste || sel.value !== atual) {
+        atualizarFiltroAssuntosResumos();
+    }
 }
 
 function toggleModoResumo(modo) {
@@ -252,7 +227,8 @@ function abrirNovoResumo() {
     el("res-form").reset();
     el("res-id").value = "";
     el("res-titulo-form").innerText = "Novo Resumo";
-    if (typeof setTagsChips === "function") setTagsChips("res", []);
+    // [CÓDIGO MODIFICADO] - Usa setTags (função real do core.js) para limpar os chips
+    if (typeof setTags === "function") setTags("res", []);
     toggleModoResumo("editor");
 }
 
@@ -262,11 +238,15 @@ function editarResumo(id) {
     el("res-id").value = r.id;
     el("res-disciplina").value = r.disciplina || "";
     if (typeof carregarAssuntos === "function") carregarAssuntos("res");
-    if (typeof setTagsChips === "function" && Array.isArray(r.assuntos_lista)) {
-        setTagsChips("res", r.assuntos_lista);
+
+    // [CÓDIGO MODIFICADO] - Carrega os IDs reais nos chips e limpa o input de digitação
+    if (typeof setTags === "function" && Array.isArray(r.assuntos_ids)) {
+        setTags("res", r.assuntos_ids);
+        el("res-assunto").value = "";
     } else {
         el("res-assunto").value = r.assunto || "";
     }
+
     el("res-frente").value = r.frente || "";
     el("res-verso").value = r.verso || "";
     el("res-titulo-form").innerText = `Editar Resumo #${r.id}`;
@@ -307,6 +287,9 @@ el("res-form").onsubmit = async (e) => {
     const data = await resp.json();
     if (data.id) resumoAtivoId = data.id;
 
+    // [CÓDIGO INSERIDO] - Limpa o estado de tags após salvar
+    if (typeof setTags === "function") setTags("res", []);
+
     await carregarResumosApi();
     toggleModoResumo("leitura");
     if (resumoAtivoId) {
@@ -345,4 +328,5 @@ function imprimirResumosFiltrados() {
     const w = window.open("", "_blank");
     w.document.write(html);
     w.document.close();
-}
+};
+

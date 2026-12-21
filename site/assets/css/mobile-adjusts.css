@@ -102,3 +102,18 @@
         font-size: 1.1rem;
     }
 }
+
+/* [CÓDIGO INSERIDO] - Ajuste responsivo da seção de Resumos */
+@media (max-width: 850px) {
+    .res-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .res-sidebar {
+        position: static;
+    }
+
+    .res-sidebar-lista {
+        max-height: 260px;
+    }
+}

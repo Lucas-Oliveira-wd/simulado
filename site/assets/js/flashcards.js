@@ -43,7 +43,13 @@ function editarFC(id) {
   el("fc-id").value = f.id;
   el("fc-disciplina").value = f.disciplina;
   carregarAssuntos("fc");
-  el("fc-assunto").value = f.assunto;
+  // [CÓDIGO MODIFICADO] - Carrega os chips corretamente e evita acúmulo de tags antigas
+  if (typeof setTags === "function" && Array.isArray(f.assuntos_ids)) {
+    setTags("fc", f.assuntos_ids);
+    el("fc-assunto").value = "";
+  } else {
+    el("fc-assunto").value = f.assunto;
+  }
   el("fc-frente").value = f.frente;
   el("fc-verso").value = f.verso;
   el("fc-titulo-form").innerText = "Editar Cartão";
@@ -53,7 +59,11 @@ function limparFormFC() {
   el("fc-form").reset();
   el("fc-id").value = "";
   el("fc-titulo-form").innerText = "Novo Cartão";
+  // [CÓDIGO INSERIDO] - Limpa os chips ao resetar o formulário
+  if (typeof setTags === "function") setTags("fc", []);
 }
+
+
 async function delFC(id) {
   if (confirm("Excluir Flashcard?")) {
     await fetch(`${API}/flashcards/${id}`, { method: "DELETE" });
@@ -87,7 +97,10 @@ el("fc-form").onsubmit = async (e) => {
   const editalParam = window.editalAtivoId ? `&edital_id=${window.editalAtivoId}` : "";
   flashDb = await (await fetch(`${API}/flashcards?t=${Date.now()}${editalParam}`)).json();
   limparFormFC();
-  if (typeof setTagsChips === "function") setTagsChips("fc", []);
+  
+  // [CÓDIGO MODIFICADO] - Corrigido o nome da função para setTags
+  if (typeof setTags === "function") setTags("fc", []);
+  
   renderListaFC();
   alert("Flashcard salvo!");
 };

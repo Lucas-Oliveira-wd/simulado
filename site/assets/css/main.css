@@ -17,6 +17,9 @@
     --text: #1b1b1b;
     --marine-blue: #2c3e50;
     --disc-text: #ffffff;
+    /* [CÓDIGO INSERIDO] - Variáveis de superfície e borda para o tema claro */
+    --bg-card: #ffffff;
+    --border: #dddddd;
 
     /* Novas variáveis para o Modo Escuro */
     --dark-primary: #001f11;
@@ -39,6 +42,7 @@
     --z-toolbar: 25;     /* Toolbar DEVE ser maior que o Modal */
     --z-loader: 30;      /* Loader de carregamento (sempre no topo) */
     --z-dropdown: 35; /* Criando uma camada superior para elementos de formulário abertos */
+
 }
 
 body.dark-mode{
@@ -53,6 +57,10 @@ body.dark-mode{
     --disc-indigo: #9fa8da;
     --disc-lime: #c5e1a5;
     --disc-text: #1a1a1a;
+    /* [CÓDIGO INSERIDO] - Sobrescrita automática para o tema escuro */
+    --bg-card: var(--dark-surface);
+    --border: var(--dark-border);
+    --text: var(--dark-text);
 }
 
 /* Botão Toggle de Tema (Círculo Bicolor) */
@@ -549,61 +557,107 @@ body.dark-mode .preview-q-comentarios{
 }
 
 
-/* Estilo do Botão disparador */
+/* [CÓDIGO MODIFICADO] - Botão disparador respeitando o tema claro */
 .btn-dropdown-multi {
+    /* [CÓDIGO EXCLUÍDO]
     background: var(--dark-input);
     color: var(--dark-text);
     border: 1px solid var(--dark-border);
+    */
+    background: var(--bg-card);
+    color: var(--text);
+    border: 1px solid var(--border);
     padding: 8px 12px;
     border-radius: 4px;
     cursor: pointer;
     font-size: 0.9rem;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
 }
 
-/* [MODIFICADO] Ajuste no Dropdown Flutuante */
+/* [CÓDIGO MODIFICADO] - Dropdown flutuante respeitando o tema claro */
 .multi-select-floating {
     position: absolute;
     top: 100%;
     left: 0;
     width: 280px;
     max-height: 350px;
+    /* [CÓDIGO EXCLUÍDO]
     background-color: var(--dark-surface) !important;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+    */
+    background-color: var(--bg-card);
+    color: var(--text);
     border: 1px solid var(--purple);
     border-radius: 4px;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.6);
-    
-    /* [CÓDIGO MODIFICADO] Usando a nova variável de camada superior */
-    z-index: var(--z-dropdown); 
-    
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    z-index: var(--z-dropdown);
     margin-top: 5px;
     display: none;
     flex-direction: column;
 }
 
-/* Garante que a lista interna use todo o espaço e permita scroll */
+/* [CÓDIGO MODIFICADO] */
 .multi-select-list {
     overflow-y: auto;
     padding: 10px;
-    background-color: var(--dark-surface);
-    display: block !important; /* Força sair de qualquer contexto flex herdado */
+    /* [CÓDIGO EXCLUÍDO] background-color: var(--dark-surface); */
+    background-color: var(--bg-card);
+    display: block !important;
 }
 
-/* CORREÇÃO: Força cada banca/assunto a ocupar uma linha inteira */
+/* [CÓDIGO MODIFICADO] */
 .multi-select-list .chk-item-label {
     display: flex !important;
     width: 100% !important;
     padding: 6px 0;
+    /* [CÓDIGO EXCLUÍDO]
     border-bottom: 1px solid rgba(255,255,255,0.05);
+    color: var(--dark-text);
+    */
+    border-bottom: 1px solid var(--border);
     white-space: nowrap;
     align-items: center;
     gap: 10px;
+    color: var(--text);
+}
+
+/* [CÓDIGO MODIFICADO] */
+.multi-select-header {
+    padding: 10px;
+    /* [CÓDIGO EXCLUÍDO]
+    background: var(--dark-primary);
+    border-bottom: 1px solid var(--dark-border);
+    */
+    background: var(--light);
+    border-bottom: 1px solid var(--border);
+}
+
+/* [CÓDIGO INSERIDO] - Alternância do dropdown e árvore no Modo Escuro */
+body.dark-mode .btn-dropdown-multi {
+    background: var(--dark-input);
+    color: var(--dark-text);
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .multi-select-floating {
+    background-color: var(--dark-surface);
+    color: var(--dark-text);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+}
+
+body.dark-mode .multi-select-header {
+    background: var(--dark-primary);
+    border-bottom-color: var(--dark-border);
+}
+
+body.dark-mode .arvore-seta {
     color: var(--dark-text);
 }
 
-.multi-select-header {
-    padding: 10px;
-    background: var(--dark-primary); /* Fundo levemente diferente para o topo */
-    border-bottom: 1px solid var(--dark-border);
+body.dark-mode .arvore-row:hover {
+    background: rgba(255, 255, 255, 0.06);
 }
 
 /* Ajuste no input de busca dentro do drop para não sumir */
@@ -636,3 +690,310 @@ h4 {
     margin-block-end: 0px;
 }
 
+/* [CÓDIGO INSERIDO] - Separador e botões de nível na barra flutuante */
+.floating-toolbar .tb-sep {
+    width: 1px;
+    background: rgba(255, 255, 255, 0.25);
+    margin: 2px 4px;
+}
+
+.floating-toolbar .btn-tb-nivel {
+    font-weight: bold;
+    border-bottom: 2px solid transparent;
+}
+
+.floating-toolbar .btn-tb-n1 { border-bottom-color: #27ae60; }
+.floating-toolbar .btn-tb-n2 { border-bottom-color: #f39c12; }
+.floating-toolbar .btn-tb-n3 { border-bottom-color: #8e44ad; }
+.floating-toolbar .btn-tb-n0 { border-bottom-color: #7f8c8d; }
+
+/* [CÓDIGO INSERIDO] - Editor Rico (movido de core.js) */
+.rich-editor-box {
+    width: 100%;
+    min-height: 90px;
+    max-height: 450px;
+    overflow-y: auto;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background: var(--bg-card, #fff);
+    color: var(--text, #222);
+    line-height: 1.55;
+    font-family: inherit;
+    font-size: 0.95rem;
+    box-sizing: border-box;
+    margin-bottom: 10px;
+    white-space: pre-wrap;
+}
+
+.rich-editor-box:focus {
+    outline: none;
+    border-color: var(--primary, #27ae60);
+    box-shadow: 0 0 0 2px rgba(39, 174, 96, 0.15);
+}
+
+.rich-editor-box img.img-inline {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 10px 0;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+}
+
+.rich-editor-box.alt-rich-box {
+    min-height: 38px !important;
+    max-height: 220px;
+    padding: 6px 10px;
+    margin-bottom: 0;
+    flex: 1;
+}
+
+.rich-editor-box.alt-rich-box img.img-inline {
+    max-height: 120px;
+    width: auto;
+    margin: 4px 0;
+}
+
+/* [CÓDIGO EXCLUÍDO]
+.rich-editor-box .res-n1 { background: rgba(39, 174, 96, 0.18); border-bottom: 2px solid #27ae60; border-radius: 2px; padding: 0 2px; }
+.rich-editor-box .res-n2 { background: rgba(243, 156, 18, 0.20); border-bottom: 2px solid #f39c12; border-radius: 2px; padding: 0 2px; }
+.rich-editor-box .res-n3 { background: rgba(142, 68, 173, 0.18); border-bottom: 2px solid #8e44ad; border-radius: 2px; padding: 0 2px; }
+*/
+
+/* [CÓDIGO MODIFICADO] - Destaque com etiqueta visual [N1], [N2], [N3] apenas durante a edição */
+.rich-editor-box .res-n1,
+.rich-editor-box .res-n2,
+.rich-editor-box .res-n3 {
+    border-radius: 3px;
+    padding: 1px 4px;
+}
+
+.rich-editor-box .res-n1 {
+    background: rgba(39, 174, 96, 0.22);
+    border-bottom: 2px solid #27ae60;
+}
+.rich-editor-box .res-n2 {
+    background: rgba(243, 156, 18, 0.22);
+    border-bottom: 2px solid #f39c12;
+}
+.rich-editor-box .res-n3 {
+    background: rgba(142, 68, 173, 0.25);
+    border-bottom: 2px solid #9b59b6;
+}
+
+.rich-editor-box .res-n1::before,
+.rich-editor-box .res-n2::before,
+.rich-editor-box .res-n3::before {
+    font-size: 0.68rem;
+    font-weight: bold;
+    color: #fff;
+    padding: 0 4px;
+    margin-right: 4px;
+    border-radius: 3px;
+    vertical-align: middle;
+}
+
+.rich-editor-box .res-n1::before { content: "N1"; background: #27ae60; }
+.rich-editor-box .res-n2::before { content: "N2"; background: #d68910; }
+.rich-editor-box .res-n3::before { content: "N3"; background: #8e44ad; }
+
+/* [CÓDIGO INSERIDO] - Estilo de bloco quando o nível envolve várias linhas no editor */
+.rich-editor-box div.res-n1,
+.rich-editor-box div.res-n2,
+.rich-editor-box div.res-n3 {
+    display: block;
+    padding: 6px 10px;
+    margin: 6px 0;
+    border-bottom: none;
+    border-left: 4px solid transparent;
+}
+
+/* [CÓDIGO INSERIDO] - Estilo quando o nível é aplicado diretamente na tag <li> no editor */
+.rich-editor-box li.res-n1,
+.rich-editor-box li.res-n2,
+.rich-editor-box li.res-n3 {
+    display: list-item;
+    padding: 4px 8px;
+    margin: 4px 0;
+    border-bottom: none;
+    border-left: 4px solid transparent;
+    border-radius: 3px;
+}
+
+.rich-editor-box div.res-n1 { border-left-color: #27ae60; }
+.rich-editor-box div.res-n2 { border-left-color: #f39c12; }
+.rich-editor-box div.res-n3 { border-left-color: #9b59b6; }
+
+/* [CÓDIGO INSERIDO] - Cores da borda esquerda quando o nível está direto no <li> */
+.rich-editor-box li.res-n1 { border-left-color: #27ae60; }
+.rich-editor-box li.res-n2 { border-left-color: #f39c12; }
+.rich-editor-box li.res-n3 { border-left-color: #9b59b6; }
+
+
+/* [CÓDIGO INSERIDO] - Seletor Hierárquico de Assuntos em Árvore (movido de core.js) */
+.arvore-lista { max-height: 280px; overflow-y: auto; padding: 4px 0; }
+.arvore-row { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-bottom: 1px solid rgba(0, 0, 0, 0.05); font-size: 0.85rem; }
+.arvore-row:hover { background: rgba(0, 0, 0, 0.03); }
+.arvore-chk-col { flex: 0 0 20px; display: flex; align-items: center; justify-content: center; }
+.arvore-conteudo { flex: 1; display: flex; align-items: center; gap: 4px; min-width: 0; }
+.arvore-seta { width: 16px; text-align: center; cursor: pointer; user-select: none; font-size: 0.75rem; color: #555; flex-shrink: 0; }
+.arvore-seta-vazia { width: 16px; flex-shrink: 0; }
+.arvore-label { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* [CÓDIGO INSERIDO] - Barra flutuante (separador e botões de nível) */
+.floating-toolbar .tb-sep {
+    width: 1px;
+    background: rgba(255, 255, 255, 0.25);
+    margin: 2px 4px;
+}
+.floating-toolbar .btn-tb-ul { font-size: 1.2rem; }
+.floating-toolbar .btn-tb-ol { font-size: 0.9rem; }
+.floating-toolbar .btn-tb-nivel { font-weight: bold; border-bottom: 2px solid transparent; }
+.floating-toolbar .btn-tb-n1 { border-bottom-color: #27ae60; }
+.floating-toolbar .btn-tb-n2 { border-bottom-color: #f39c12; }
+.floating-toolbar .btn-tb-n3 { border-bottom-color: #8e44ad; }
+.floating-toolbar .btn-tb-n0 { border-bottom-color: #7f8c8d; }
+#inline-img-picker { display: none; }
+
+
+/* [CÓDIGO INSERIDO] - Aviso de atualização do banco e chips de tags (movidos de core.js) */
+#aviso-atualizacao-db {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--dark-bg);
+    border: 1px solid var(--primary);
+    padding: 15px 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+#aviso-atualizacao-db span { color: var(--text); font-size: 0.95rem; font-weight: bold; }
+#aviso-atualizacao-db button { padding: 6px 15px; font-size: 0.85rem; margin: 0; }
+
+.tag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--purple);
+    color: #fff;
+    padding: 3px 9px;
+    border-radius: 14px;
+    font-size: 0.8rem;
+}
+.tag-chip button {
+    background: none;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    font-weight: bold;
+    padding: 0;
+    line-height: 1;
+}
+.tag-vazia-msg { color: #888; }
+
+body.dark-mode .rich-editor-box {
+    background: var(--dark-input);
+    color: var(--dark-text);
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .res-sidebar,
+body.dark-mode .res-main {
+    background: var(--dark-surface);
+    color: var(--dark-text);
+    border-color: var(--dark-border);
+}
+
+
+.rich-editor-box table,
+.res-corpo table,
+.render-html table {
+    /* [CÓDIGO MODIFICADO] - Ajusta a tabela ao conteúdo sem ultrapassar a largura do editor */
+    width: auto;
+    max-width: 100%;
+    /* [CÓDIGO INSERIDO] - Distribui a largura das colunas conforme o tamanho do conteúdo */
+    table-layout: auto;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 0.92rem;
+}
+
+.rich-editor-box th,
+.rich-editor-box td,
+.res-corpo th,
+.res-corpo td,
+.render-html th,
+.render-html td {
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    text-align: left;
+    vertical-align: middle;
+    /* [CÓDIGO INSERIDO] - Força a quebra de texto (text wrap) dentro das células */
+    white-space: normal;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+
+.rich-editor-box th,
+.res-corpo th,
+.render-html th {
+    background: var(--light);
+    font-weight: bold;
+}
+
+body.dark-mode .rich-editor-box th,
+body.dark-mode .res-corpo th,
+body.dark-mode .render-html th {
+    background: var(--dark-surface-lighter, #2c3035);
+    color: var(--dark-text);
+}
+
+/* [CÓDIGO INSERIDO] - Redimensionamento de imagens no editor e responsividade na leitura */
+.res-corpo img.img-inline,
+.render-html img.img-inline {
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+}
+
+.rich-editor-box img {
+    cursor: pointer;
+}
+
+.rich-editor-box img.img-edit-ativa {
+    outline: 2px solid var(--purple);
+    outline-offset: 2px;
+}
+
+#img-resize-bar {
+    position: absolute;
+    display: none;
+    align-items: center;
+    gap: 4px;
+    background: #222;
+    padding: 4px 6px;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    z-index: var(--z-toolbar);
+}
+
+#img-resize-bar button {
+    background: #444;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 3px 7px;
+    font-size: 0.78rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#img-resize-bar button:hover {
+    background: var(--purple);
+}

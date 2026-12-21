@@ -18,6 +18,8 @@
     <link rel="stylesheet" href="assets/css/secao-simulado.css">
     <link rel="stylesheet" href="assets/css/secao-estatisticas.css">
     <link rel="stylesheet" href="assets/css/secao-plano.css">
+    <!-- [CÓDIGO INSERIDO] -->
+    <link rel="stylesheet" href="assets/css/secao-resumos.css">
     <link rel="stylesheet" href="assets/css/mobile-adjusts.css">
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/img/favicon/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon/favicon-32x32.png">
@@ -70,13 +72,33 @@
         <button onmousedown="event.preventDefault(); fmtUlt('sub')" title="Subscrito (Ex: H₂O)">x₂</button>
         <button onmousedown="event.preventDefault(); fmtUlt('sup')" title="Sobrescrito (Ex: x²)">x²</button>
         <button onmousedown="event.preventDefault(); fmtUlt('mark')" title="Destaque">🖍</button>
-        <button onmousedown="event.preventDefault(); fmtListUlt('ul')" title="Lista com Marcadores" style="font-size: 1.2rem;">•</button>
-        <button onmousedown="event.preventDefault(); fmtListUlt('ol')" title="Lista Numerada" style="font-size: 0.9rem;">123</button>
+        <button onmousedown="event.preventDefault(); fmtListUlt('ul')" title="Lista com Marcadores">•</button>
+        <button onmousedown="event.preventDefault(); fmtListUlt('ol')" title="Lista Numerada">123</button>
+        <!-- [CÓDIGO INSERIDO] - Botões para criar/remover subníveis reais de lista -->
+        <button onmousedown="event.preventDefault(); indentListUlt('indent')" title="Aumentar Nível da Lista (Tab)">⇥</button>
+        <button onmousedown="event.preventDefault(); indentListUlt('outdent')" title="Diminuir Nível da Lista (Shift+Tab)">⇤</button>
+
         <button onmousedown="event.preventDefault(); repararTextoSmart()" title="Ajustar Quebras de PDF">✨</button>
-        <!-- [CÓDIGO INSERIDO] - Inserção de imagem inline e alternância para modo código -->
         <button onmousedown="event.preventDefault(); abrirSeletorImagemInline()" title="Inserir Imagem (ou use Ctrl+V)">🖼️</button>
+        <!-- [CÓDIGO INSERIDO] - Botão para inserir tabela no editor -->
+        <button onmousedown="event.preventDefault(); inserirTabelaEditor()" title="Inserir Tabela">▦</button>
+        <!-- [CÓDIGO INSERIDO] - Botões para adicionar/excluir linhas e colunas na tabela ativa -->
+        <button onmousedown="event.preventDefault(); manipularTabelaEditor('addRow')" title="Adicionar Linha Abaixo">+L</button>
+        <button onmousedown="event.preventDefault(); manipularTabelaEditor('delRow')" title="Excluir Linha Atual">-L</button>
+        <button onmousedown="event.preventDefault(); manipularTabelaEditor('addCol')" title="Adicionar Coluna à Direita">+C</button>
+        <button onmousedown="event.preventDefault(); manipularTabelaEditor('delCol')" title="Excluir Coluna Atual">-C</button>
+        <!-- [CÓDIGO INSERIDO] - Botões para mesclar célula com a de baixo ou com a da direita -->
+        <button onmousedown="event.preventDefault(); manipularTabelaEditor('mergeDown')" title="Mesclar com a célula de baixo">M↓</button>
+        <button onmousedown="event.preventDefault(); manipularTabelaEditor('mergeRight')" title="Mesclar com a célula da direita">M→</button>
         <button onmousedown="event.preventDefault(); toggleModoCodigoEditor()" title="Ver/Editar HTML bruto">&lt;/&gt;</button>
-        <input type="file" id="inline-img-picker" accept="image/*" style="display:none" onchange="handleSeletorImagemInline(this)">
+        <!-- [CÓDIGO INSERIDO] - Limpeza de tags e marcação de níveis 1, 2 e 3 -->
+        <button onmousedown="event.preventDefault(); limparTagsSelecao()" title="Remover tags e formatação do texto selecionado">🧹</button>
+        <span></span>
+        <button onmousedown="event.preventDefault(); marcarNivelSelecao(1)" title="Nível 1 (visível em 1, 2 e 3)">N1</button>
+        <button onmousedown="event.preventDefault(); marcarNivelSelecao(2)" title="Nível 2 (visível em 2 e 3)">N2</button>
+        <button onmousedown="event.preventDefault(); marcarNivelSelecao(3)" title="Nível 3 (visível apenas no 3)">N3</button>
+        <button onmousedown="event.preventDefault(); marcarNivelSelecao(0)" title="Remover marcação de nível">N×</button>
+        <input type="file" id="inline-img-picker" accept="image/*"onchange="handleSeletorImagemInline(this)">
     </div>
 
     <datalist id="lista-bancas"></datalist>
