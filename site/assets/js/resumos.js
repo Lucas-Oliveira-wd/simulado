@@ -518,7 +518,8 @@ function gerarHtmlMapaMental(frenteHtml, versoHtml) {
 
     const renderizarNo = (no, prof) => {
         const temFilhos = no.filhos && no.filhos.length > 0;
-        const profCls = prof === 0 ? "mm-raiz" : `mm-prof-${Math.min(prof, 3)}`;
+        // [CÓDIGO MODIFICADO] - Permite até 5 níveis de cores distintas no mapa
+        const profCls = prof === 0 ? "mm-raiz" : `mm-prof-${Math.min(prof, 5)}`;
         const btnToggle = temFilhos
             ? `<button type="button" class="mm-toggle-btn" onclick="toggleGalhoMapa(this)" title="Recolher/Expandir">−</button>`
             : "";
@@ -541,7 +542,8 @@ function gerarHtmlMapaMental(frenteHtml, versoHtml) {
         const achatar = (no, prof, parentId) => {
             const id = `mmn_${seqId++}`;
             const temFilhos = Boolean(no.filhos && no.filhos.length > 0);
-            const profCls = prof === 0 ? "mm-raiz" : `mm-prof-${Math.min(prof, 3)}`;
+            // [CÓDIGO MODIFICADO] - Permite até 5 níveis de cores distintas no modo Central
+            const profCls = prof === 0 ? "mm-raiz" : `mm-prof-${Math.min(prof, 5)}`;
             const btnToggle = (temFilhos && prof > 0)
                 ? `<button type="button" class="mm-toggle-btn" onclick="toggleGalhoMapa(this)" title="Recolher/Expandir">−</button>`
                 : "";

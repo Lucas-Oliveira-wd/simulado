@@ -220,6 +220,15 @@ body.dark-mode .mm-viewport {
     border-left: 4px solid var(--purple);
 }
 
+/* [CÓDIGO INSERIDO] - Cores para o 4º e 5º níveis no modo Árvore */
+.mm-node.mm-prof-4 > .mm-card {
+    border-left: 4px solid var(--disc-blue);
+}
+
+.mm-node.mm-prof-5 > .mm-card {
+    border-left: 4px solid var(--disc-pink);
+}
+
 /* Botão de recolher/expandir galho */
 .mm-toggle-btn {
     position: absolute;
@@ -305,15 +314,19 @@ body.dark-mode .mm-viewport {
     display: none;
 }
 
-/* Respeita os botões de Nível 1, 2 e 3 também no Mapa Mental */
+/* [CÓDIGO MODIFICADO] - Inclui mm-prof-4 e mm-prof-5 na ocultação por nível */
 .mm-canvas.nivel-1 .mm-prof-2,
 .mm-canvas.nivel-1 .mm-prof-3,
+.mm-canvas.nivel-1 .mm-prof-4,
+.mm-canvas.nivel-1 .mm-prof-5,
 .mm-canvas.nivel-1 .res-n2,
 .mm-canvas.nivel-1 .res-n3 {
     display: none !important;
 }
 
 .mm-canvas.nivel-2 .mm-prof-3,
+.mm-canvas.nivel-2 .mm-prof-4,
+.mm-canvas.nivel-2 .mm-prof-5,
 .mm-canvas.nivel-2 .res-n3 {
     display: none !important;
 }
@@ -389,6 +402,9 @@ body.dark-mode .mm-viewport {
 .mm-canvas.mm-central .mm-radial-node.mm-prof-1 > .mm-card { border-color: #27ae60; border-width: 2px; }
 .mm-canvas.mm-central .mm-radial-node.mm-prof-2 > .mm-card { border-color: #f39c12; border-width: 2px; }
 .mm-canvas.mm-central .mm-radial-node.mm-prof-3 > .mm-card { border-color: var(--purple); border-width: 2px; }
+/* [CÓDIGO INSERIDO] - Cores para o 4º e 5º níveis no modo Central */
+.mm-canvas.mm-central .mm-radial-node.mm-prof-4 > .mm-card { border-color: var(--disc-blue); border-width: 2px; }
+.mm-canvas.mm-central .mm-radial-node.mm-prof-5 > .mm-card { border-color: var(--disc-pink); border-width: 2px; }
 
 .mm-radial-node .mm-toggle-btn {
     right: -10px;
