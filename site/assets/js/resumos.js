@@ -625,7 +625,26 @@ function posicionarMapaRadial(centralizarViewport = false) {
 
     pos[raizEl.dataset.id] = { x: 0, y: 0 };
 
-    // [CÓDIGO INSERIDO] - Calcula a distância exata do centro até a borda do retângulo no ângulo informado
+    // [CÓDIGO INSERIDO] - Registro global de caixas ocupadas para evitar sobreposição entre quaisquer balões do mapa
+    const caixasOcupadas = [{
+        id: raizEl.dataset.id,
+        x: 0,
+        y: 0,
+        w: raizEl.offsetWidth || 180,
+        h: raizEl.offsetHeight || 60
+    }];
+
+    // [CÓDIGO INSERIDO] - Verifica se uma posição candidata colide com qualquer balão já posicionado
+    const colideComAlgum = (x, y, w, h, folga = 16) => {
+        for (let i = 0; i < caixasOcupadas.length; i++) {
+            const c = caixasOcupadas[i];
+            const sobrepoeX = Math.abs(x - c.x) < (w + c.w) / 2 + folga;
+            const sobrepoeY = Math.abs(y - c.y) < (h + c.h) / 2 + folga;
+            if (sobrepoeX && sobrepoeY) return true;
+        }
+        return false;
+    };
+
     const raioAteBorda = (elNo, ang) => {
         const w = (elNo.offsetWidth || 160) / 2;
         const h = (elNo.offsetHeight || 50) / 2;
@@ -636,86 +655,120 @@ function posicionarMapaRadial(centralizarViewport = false) {
         return Math.min(dx, dy);
     };
 
-    const filhosL1 = (filhosPorPai[raizEl.dataset.id] || []).filter(n => !ocultoPorNivel(n));
-    const totalL1 = filhosL1.length;
-    
-    // [CÓDIGO MODIFICADO] - Folga uniforme entre bordas (aumenta levemente se houver muitos tópicos no 1º nível)
-    const gapL1 = 75 + Math.max(0, totalL1 - 4) * 14;
-    const gapSub = 45;
-
-    // [CÓDIGO MODIFICADO] - Abre o leque ao redor do pai e afasta automaticamente se houver sobreposição entre irmãos
-    const posicionarSubarvore = (paiEl, anguloPai, setor) => {
-        if (paiEl.dataset.recolhido === "1") return;
-        const filhos = (filhosPorPai[paiEl.dataset.id] || []).filter(n => !ocultoPorNivel(n));
-        if (filhos.length === 0) return;
-
-        const pPai = pos[paiEl.dataset.id];
-        filhos.forEach(f => f.classList.remove("res-oculto"));
-
-        // Permite que os filhos circulem até ~225° ao redor do pai, deixando livre apenas o lado do avô
-        const leque = filhos.length > 1
-            ? Math.min(Math.PI * 1.45, Math.max(setor, (filhos.length - 1) * 1.05))
-            : 0;
-        const passo = filhos.length > 1 ? leque / (filhos.length - 1) : 0;
-        const inicio = filhos.length > 1 ? anguloPai - leque / 2 : anguloPai;
-
-        // Verifica se dois balões irmãos se sobrepõem (com folga mínima de 18px)
-        const temSobreposicao = (coords) => {
-            const folga = 18;
-            for (let i = 0; i < coords.length; i++) {
-                for (let j = i + 1; j < coords.length; j++) {
-                    const a = coords[i], b = coords[j];
-                    const sobrepoeX = Math.abs(a.x - b.x) < (a.w + b.w) / 2 + folga;
-                    const sobrepoeY = Math.abs(a.y - b.y) < (a.h + b.h) / 2 + folga;
-                    if (sobrepoeX && sobrepoeY) return true;
-                }
-            }
-            return false;
-        };
-
-        let gapExtra = 0;
-        let coordsFinais = [];
-
-        for (let tentativa = 0; tentativa < 12; tentativa++) {
-            coordsFinais = filhos.map((f, idx) => {
-                const ang = inicio + idx * passo;
-                const dist = raioAteBorda(paiEl, ang) + raioAteBorda(f, ang) + gapSub + gapExtra;
-                return {
-                    el: f,
-                    ang,
-                    w: f.offsetWidth || 160,
-                    h: f.offsetHeight || 50,
-                    x: pPai.x + Math.cos(ang) * dist,
-                    y: pPai.y + Math.sin(ang) * dist
-                };
-            });
-            if (!temSobreposicao(coordsFinais)) break;
-            gapExtra += 20;
-        }
-
-        coordsFinais.forEach(c => {
-            pos[c.el.dataset.id] = { x: c.x, y: c.y };
-            visiveis.add(c.el.dataset.id);
-            arestas.push([paiEl.dataset.id, c.el.dataset.id]);
-            posicionarSubarvore(c.el, c.ang, Math.max(0.8, leque * 0.85));
-        });
+    // [CÓDIGO INSERIDO] - Calcula o peso (quantidade de descendentes visíveis) para distribuir ângulos proporcionalmente
+    const pesoSubarvore = (elNo) => {
+        if (elNo.dataset.recolhido === "1") return 1;
+        const filhos = (filhosPorPai[elNo.dataset.id] || []).filter(n => !ocultoPorNivel(n));
+        if (filhos.length === 0) return 1;
+        return filhos.reduce((soma, f) => soma + pesoSubarvore(f), 0);
     };
 
-    // [CÓDIGO MODIFICADO] - Distribui o 1º nível em 360° mantendo a mesma folga visual entre bordas
-    filhosL1.forEach((no, i) => {
-        no.classList.remove("res-oculto");
-        const angulo = -Math.PI / 2 + (i * 2 * Math.PI) / totalL1;
-        const dist = raioAteBorda(raizEl, angulo) + raioAteBorda(no, angulo) + gapL1;
-        pos[no.dataset.id] = {
-            x: Math.cos(angulo) * dist,
-            y: Math.sin(angulo) * dist
-        };
-        visiveis.add(no.dataset.id);
-        arestas.push([raizEl.dataset.id, no.dataset.id]);
+    // [CÓDIGO INSERIDO] - Varre ângulos ao redor do ângulo ideal e sobe de órbita quando o espaço próximo está ocupado
+    const encontrarPosicaoLivre = (paiEl, filhoEl, angIdeal, gapBase, maxDesvioAng) => {
+        const pPai = pos[paiEl.dataset.id];
+        filhoEl.classList.remove("res-oculto");
+        const w = filhoEl.offsetWidth || 160;
+        const h = filhoEl.offsetHeight || 50;
 
-        const setorFilhos = Math.min(Math.PI / 2.2, (2 * Math.PI) / Math.max(totalL1, 3));
-        posicionarSubarvore(no, angulo, setorFilhos);
-    });
+        const passoAng = 0.09; // ~5° por passo de varredura
+        const passoOrbita = 62; // Distância extra ao saltar para uma órbita externa
+
+        for (let orbita = 0; orbita < 8; orbita++) {
+            const extraDist = orbita * passoOrbita;
+            const limiteDesvio = Math.min(Math.PI * 0.95, maxDesvioAng + orbita * 0.22);
+            const maxPassos = Math.ceil(limiteDesvio / passoAng);
+
+            for (let p = 0; p <= maxPassos; p++) {
+                const sinais = p === 0 ? [0] : [1, -1];
+                for (const sinal of sinais) {
+                    const ang = angIdeal + sinal * p * passoAng;
+                    const dist = raioAteBorda(paiEl, ang) + raioAteBorda(filhoEl, ang) + gapBase + extraDist;
+                    const x = pPai.x + Math.cos(ang) * dist;
+                    const y = pPai.y + Math.sin(ang) * dist;
+
+                    if (!colideComAlgum(x, y, w, h, 16)) {
+                        return { x, y, w, h, ang };
+                    }
+                }
+            }
+        }
+
+        // Fallback extremo: empurra na direção ideal caso todas as órbitas estejam lotadas
+        const distFallback = raioAteBorda(paiEl, angIdeal) + raioAteBorda(filhoEl, angIdeal) + gapBase + 8 * passoOrbita;
+        return {
+            x: pPai.x + Math.cos(angIdeal) * distFallback,
+            y: pPai.y + Math.sin(angIdeal) * distFallback,
+            w,
+            h,
+            ang: angIdeal
+        };
+    };
+
+    /* [CÓDIGO EXCLUÍDO] - Substituído por posicionamento em camadas (BFS) com ângulos proporcionais e múltiplas órbitas
+    const filhosL1 = (filhosPorPai[raizEl.dataset.id] || []).filter(n => !ocultoPorNivel(n));
+    const totalL1 = filhosL1.length;
+    const gapL1 = 75 + Math.max(0, totalL1 - 4) * 14;
+    const gapSub = 45;
+    */
+
+    // [CÓDIGO MODIFICADO] - Fila em largura (BFS): posiciona todo o nível 1 antes do nível 2, e assim por diante
+    const fila = [{ el: raizEl, angPai: 0, setor: Math.PI * 2, prof: 0 }];
+
+    while (fila.length > 0) {
+        const atual = fila.shift();
+        if (atual.prof > 0 && atual.el.dataset.recolhido === "1") continue;
+
+        const filhos = (filhosPorPai[atual.el.dataset.id] || []).filter(n => !ocultoPorNivel(n));
+        if (filhos.length === 0) continue;
+
+        const pesos = filhos.map(f => pesoSubarvore(f));
+        const pesoTotal = pesos.reduce((a, b) => a + b, 0);
+
+        if (atual.prof === 0) {
+            // 1º Nível: distribui os 360° proporcionalmente ao peso de cada galho
+            const gapL1 = 55 + Math.max(0, filhos.length - 4) * 10;
+            let angAcumulado = -Math.PI / 2;
+
+            filhos.forEach((f, idx) => {
+                const fatia = (pesos[idx] / pesoTotal) * (Math.PI * 2);
+                const angIdeal = idx === 0 ? -Math.PI / 2 : angAcumulado + fatia / 2;
+                if (idx === 0) angAcumulado = -Math.PI / 2 + fatia / 2;
+                else angAcumulado += fatia;
+
+                const escolhido = encontrarPosicaoLivre(atual.el, f, angIdeal, gapL1, Math.min(0.65, fatia * 0.45));
+                pos[f.dataset.id] = { x: escolhido.x, y: escolhido.y };
+                caixasOcupadas.push({ id: f.dataset.id, x: escolhido.x, y: escolhido.y, w: escolhido.w, h: escolhido.h });
+                visiveis.add(f.dataset.id);
+                arestas.push([atual.el.dataset.id, f.dataset.id]);
+
+                const setorFilho = Math.min(Math.PI * 1.25, Math.max(0.85, fatia * 1.15));
+                fila.push({ el: f, angPai: escolhido.ang, setor: setorFilho, prof: 1 });
+            });
+        } else {
+            // Subníveis: calcula o ângulo ideal de cada filho dentro do leque e usa órbitas externas se necessário
+            const gapSub = 36;
+            const leque = filhos.length > 1
+                ? Math.min(Math.PI * 1.35, Math.max(atual.setor, (filhos.length - 1) * 0.68))
+                : 0;
+
+            let cursorAng = atual.angPai - leque / 2;
+
+            filhos.forEach((f, idx) => {
+                const fatia = filhos.length > 1 ? (pesos[idx] / pesoTotal) * leque : 0;
+                const angIdeal = filhos.length > 1 ? cursorAng + fatia / 2 : atual.angPai;
+                cursorAng += fatia;
+
+                const escolhido = encontrarPosicaoLivre(atual.el, f, angIdeal, gapSub, 0.55);
+                pos[f.dataset.id] = { x: escolhido.x, y: escolhido.y };
+                caixasOcupadas.push({ id: f.dataset.id, x: escolhido.x, y: escolhido.y, w: escolhido.w, h: escolhido.h });
+                visiveis.add(f.dataset.id);
+                arestas.push([atual.el.dataset.id, f.dataset.id]);
+
+                const proxSetor = Math.max(0.75, fatia > 0 ? fatia * 1.1 : atual.setor * 0.85);
+                fila.push({ el: f, angPai: escolhido.ang, setor: proxSetor, prof: atual.prof + 1 });
+            });
+        }
+    }
 
     let minX = 0, maxX = 0, minY = 0, maxY = 0;
     visiveis.forEach(id => {
