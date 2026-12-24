@@ -5679,3 +5679,229 @@ Press CTRL+C to quit
 127.0.0.1 - - [21/Dec/2026 00:59:01] "GET /resumos?edital_id=1 HTTP/1.1" 200 -
 127.0.0.1 - - [21/Dec/2026 01:11:36] "POST /resumos/95/leitura HTTP/1.1" 200 -
 127.0.0.1 - - [21/Dec/2026 01:11:58] "POST /resumos/94/leitura HTTP/1.1" 200 -
+ * Serving Flask app 'server'
+ * Debug mode: on
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://127.0.0.1:5000
+Press CTRL+C to quit
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+127.0.0.1 - - [21/Dec/2026 10:04:22] "GET /plan HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:04:22] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:04:22] "GET /config HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:04:22] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:04:22] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:04:23] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:04:24] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:04:24] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:04:24] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:04:51] "GET /resumos?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:04:51] "GET /resumos?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:05:34] "POST /resumos/92/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:05:34] "GET /img/inline/97ac0710-61f8-44f0-98bb-42447b8756e9.png HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 10:05:34] "GET /img/inline/35731027-7175-494d-ace2-32e534372d0c.png HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 10:05:34] "GET /img/inline/5ccec060-f21e-40a0-a6cc-73cc8e259ff1.png HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 10:05:34] "GET /img/inline/aeac9407-46df-435d-b746-139dad34d58e.png HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 10:05:34] "GET /img/inline/92a7cccf-e988-47c4-951a-c5922eae2860.png HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 10:05:34] "GET /img/inline/01ae8906-05be-492b-9441-1b3fc95c047c.png HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 10:05:34] "GET /img/inline/759e2148-4688-4efa-8cbc-b05af196ab12.png HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 10:12:58] "GET /img/inline/97ac0710-61f8-44f0-98bb-42447b8756e9.png HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 10:12:58] "GET /img/inline/35731027-7175-494d-ace2-32e534372d0c.png HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 10:12:58] "GET /img/inline/92a7cccf-e988-47c4-951a-c5922eae2860.png HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 10:12:58] "GET /img/inline/759e2148-4688-4efa-8cbc-b05af196ab12.png HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 10:12:58] "GET /img/inline/5ccec060-f21e-40a0-a6cc-73cc8e259ff1.png HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 10:12:58] "GET /img/inline/aeac9407-46df-435d-b746-139dad34d58e.png HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 10:12:58] "GET /img/inline/01ae8906-05be-492b-9441-1b3fc95c047c.png HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 10:46:04] "GET /plan HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:46:04] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:46:04] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:46:04] "GET /config HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:46:04] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:46:05] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:46:05] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:46:05] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:46:05] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:46:10] "GET /resumos?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:46:21] "POST /resumos/92/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:46:21] "GET /img/inline/97ac0710-61f8-44f0-98bb-42447b8756e9.png HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 10:46:21] "GET /img/inline/35731027-7175-494d-ace2-32e534372d0c.png HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 10:46:21] "GET /img/inline/92a7cccf-e988-47c4-951a-c5922eae2860.png HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 10:46:21] "GET /img/inline/5ccec060-f21e-40a0-a6cc-73cc8e259ff1.png HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 10:46:21] "GET /img/inline/759e2148-4688-4efa-8cbc-b05af196ab12.png HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 10:46:21] "GET /img/inline/aeac9407-46df-435d-b746-139dad34d58e.png HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 10:46:21] "GET /img/inline/01ae8906-05be-492b-9441-1b3fc95c047c.png HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 10:46:49] "GET /config HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:46:49] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:46:49] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:46:49] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:46:50] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:46:50] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:46:50] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:47:48] "GET /config HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:47:48] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:47:48] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:47:48] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:47:48] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:47:49] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:47:49] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:47:52] "GET /historico HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:48:26] "POST /resumos/476/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:49:20] "OPTIONS /resumos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:49:20] "PUT /resumos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:49:20] "GET /resumos?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:54:02] "POST /resumos/475/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:55:05] "OPTIONS /resumos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:55:05] "PUT /resumos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:55:05] "GET /resumos?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:57:45] "POST /resumos/479/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:58:32] "OPTIONS /resumos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:58:32] "PUT /resumos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 10:58:32] "GET /resumos?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 11:30:56] "POST /resumos/42/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 11:32:45] "POST /resumos/41/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 11:42:00] "GET /resumos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 11:49:33] "GET /plan HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 11:49:33] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 11:49:33] "GET /config HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 11:49:33] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 11:49:33] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 11:49:34] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 11:49:34] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 11:49:34] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 11:49:34] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 11:49:45] "GET /resumos?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 11:50:11] "POST /resumos/42/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 11:50:13] "POST /resumos/41/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:00:12] "GET /plan HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:00:13] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:00:13] "GET /config HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:00:13] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:00:13] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:00:14] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:00:15] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:00:15] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:00:15] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:00:19] "GET /resumos?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:00:36] "POST /resumos/41/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:10:10] "OPTIONS /resumos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:10:10] "PUT /resumos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:10:10] "GET /resumos?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:20:41] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:20:41] "GET /plan HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:20:41] "GET /config HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:20:41] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:20:41] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:20:41] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:20:42] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:20:42] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:20:42] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:21:04] "GET /historico HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:23:38] "GET /resumos?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:24:03] "POST /resumos/40/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:25:08] "OPTIONS /resumos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:25:08] "PUT /resumos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:25:08] "GET /resumos?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:26:27] "OPTIONS /resumos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:26:27] "PUT /resumos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:26:27] "GET /resumos?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:27:14] "POST /resumos/37/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:29:38] "POST /upload-img-inline HTTP/1.1" 201 -
+127.0.0.1 - - [21/Dec/2026 12:29:51] "GET /img/inline/ad9ca086-891b-41b2-8705-1acc80f1c672.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:29:57] "OPTIONS /resumos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:29:57] "PUT /resumos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:29:57] "GET /resumos?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:32:56] "OPTIONS /resumos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:32:56] "PUT /resumos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:32:56] "GET /resumos?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:35:21] "GET /plan HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:35:21] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:35:21] "GET /config HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:35:21] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:35:21] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:35:22] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:35:22] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:35:22] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:35:22] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:35:38] "GET /resumos?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:36:06] "POST /resumos/37/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:36:06] "GET /img/inline/ad9ca086-891b-41b2-8705-1acc80f1c672.jpg HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 12:37:14] "OPTIONS /resumos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:37:14] "PUT /resumos HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:37:14] "GET /resumos?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:37:30] "POST /resumos/365/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:47:01] "POST /resumos/405/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 12:50:43] "POST /resumos/364/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 13:05:24] "POST /resumos/25/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 14:35:28] "POST /resumos/24/leitura HTTP/1.1" 200 -
+ * Serving Flask app 'server'
+ * Debug mode: on
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.238:5000
+Press CTRL+C to quit
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+ * Serving Flask app 'server'
+ * Debug mode: on
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.200.103:5000
+Press CTRL+C to quit
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 129-843-620
+127.0.0.1 - - [23/Dec/2026 14:17:33] "GET /plan HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:17:33] "GET /editais HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:17:33] "GET /config HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:17:33] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:17:33] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:17:34] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:17:35] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:17:35] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:17:35] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:18:02] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:18:02] "GET /config HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:18:02] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:18:02] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:18:03] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:18:03] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:18:03] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:18:05] "GET /config HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:18:05] "GET /flashcards?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:18:05] "GET /assuntos HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:18:05] "GET /opcoes-dinamicas?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:18:05] "GET /questoes?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:18:06] "GET /perfis-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:18:06] "GET /textos HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:18:10] "GET /historico HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:32:29] "GET /resumos?edital_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:32:51] "POST /resumos/119/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:33:12] "POST /resumos/118/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:34:02] "POST /resumos/123/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:36:59] "POST /resumos/284/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:37:45] "POST /resumos/407/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:50:30] "POST /resumos/127/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:50:51] "POST /resumos/125/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:51:57] "POST /resumos/115/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:52:33] "POST /resumos/128/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:54:08] "POST /resumos/124/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:57:17] "POST /resumos/302/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:58:22] "POST /resumos/122/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:59:33] "POST /resumos/121/leitura HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 14:59:49] "POST /resumos/277/leitura HTTP/1.1" 200 -
+ * Serving Flask app 'server'
+ * Debug mode: on
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.200.103:5000
+Press CTRL+C to quit
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 129-843-620

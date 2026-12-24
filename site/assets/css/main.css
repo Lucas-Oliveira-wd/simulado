@@ -153,12 +153,14 @@ body.dark-mode .btn-padrao {
     color: var(--dark-text);
 }
 
-body {
+html, body{
     font-family: 'Segoe UI', sans-serif;
     margin: 0;
     background: var(--bg);
     color: #333;
-    line-height: 1.5
+    line-height: 1.5;
+    overflow-x: hidden;
+    max-width: 100%;
 }
 
 .container {
