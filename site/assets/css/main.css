@@ -728,6 +728,23 @@ h4 {
     white-space: pre-wrap;
 }
 
+/* [CÓDIGO INSERIDO] - Remove espaços excessivos de quebras de linha (\n) entre tags de listas e tabelas no editor rico */
+.rich-editor-box ul,
+.rich-editor-box ol,
+.rich-editor-box table {
+    white-space: normal;
+}
+
+.rich-editor-box ul,
+.rich-editor-box ol {
+    margin: 4px 0;
+    padding-left: 22px;
+}
+
+.rich-editor-box li {
+    margin: 2px 0;
+}
+
 .rich-editor-box:focus {
     outline: none;
     border-color: var(--primary, #27ae60);
